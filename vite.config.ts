@@ -15,12 +15,12 @@ export default defineConfig({
   },
   server: {
     port: 5194,
-    host: "0.0.0.0",
+    host: "::",
     strictPort: true,
   },
   preview: {
     port: 5194,
-    host: "0.0.0.0",
+    host: "::",
     strictPort: true,
   },
 })
