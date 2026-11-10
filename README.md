@@ -2,7 +2,7 @@
 
 Pixel Hills is an interactive virtual learning lab for chemistry, biology, physics, and the geography of Rwanda. It runs in the browser with React, Vite, and TypeScript.
 
-Accounts and courses stay in `localStorage`. Passwords are stored in plain text for the demo. There is no checkout. The seat prices on the home page are planning figures.
+Accounts and courses stay in `localStorage`. A password you create is stored only as a salted hash. There is no checkout. The seat prices on the home page are planning figures.
 
 ## Run it
 
@@ -25,12 +25,7 @@ npm run preview
 - **Physics.** Projectile motion with angle, speed, and gravity. Range, max height, and flight time use the no-drag formulas. Circuits, waves, and optics are listed and not simulated.
 - **Geography.** Rwanda's five provinces from the [geoBoundaries](https://www.geoboundaries.org) ADM1 file (CC BY 4.0), fetched when the page opens. A bundled copy is the next fallback, then a schematic. Districts, capitals, and a filterable set of places sit beside the map.
 - **Plans.** Foundations, intermediate, and advanced tracks for each subject, linked into the benches.
-- **Dashboard.** Sign up or log in as a student or a teacher. Students enroll and leave courses. Teachers publish and delete courses.
-
-Demo accounts, created on first visit:
-
-- Teacher: `teacher@lab.dev` / `teach123`
-- Student: `student@lab.dev` / `study123`
+- **Dashboard.** Open the seeded teacher or student with the demo buttons, or create your own account. Students enroll and leave courses. Teachers publish and delete courses. The demo profiles have no password.
 
 ## Project structure
 

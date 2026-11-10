@@ -12,6 +12,7 @@ import {
   enroll,
   enrollmentCount,
   isEnrolled,
+  enterDemo,
   login,
   logout,
   publishCourse,
@@ -39,8 +40,8 @@ export function DashboardPage() {
   return (
     <PageWrap>
       <PageIntro kicker="Dashboard" title={user ? `Hello, ${user.name.split(" ")[0]}.` : "Sign in on this browser."}>
-        Accounts, courses, and enrollments live in localStorage. Passwords are plain text. This is a demo, not a school
-        login. The seeded teacher is teacher@lab.dev / teach123. The seeded student is student@lab.dev / study123.
+        Accounts and courses stay in this browser. A password you create is stored only as a salted hash. Open the
+        seeded teacher or student with the buttons, or create your own account.
       </PageIntro>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -53,7 +54,28 @@ export function DashboardPage() {
             </Button>
           </>
         ) : (
-          <AuthPanel onDone={(message) => setNotice(message)} />
+          <div className="flex w-full flex-col gap-4">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                onClick={() => {
+                  const result = enterDemo("teacher")
+                  setNotice(result.ok ? "Opened the demo teacher." : result.message)
+                }}
+              >
+                Enter as demo teacher
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const result = enterDemo("student")
+                  setNotice(result.ok ? "Opened the demo student." : result.message)
+                }}
+              >
+                Enter as demo student
+              </Button>
+            </div>
+            <AuthPanel onDone={(message) => setNotice(message)} />
+          </div>
         )}
       </div>
       {notice ? (
@@ -260,13 +282,14 @@ function LoginForm({ onDone }: { onDone: (message: string) => void }) {
       className="space-y-3 rounded-2xl border border-line bg-card p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        const result = login(email, password)
-        if (!result.ok) {
-          setError(result.message)
-          return
-        }
-        setError(null)
-        onDone("Signed in.")
+        void login(email, password).then((result) => {
+          if (!result.ok) {
+            setError(result.message)
+            return
+          }
+          setError(null)
+          onDone("Signed in.")
+        })
       }}
     >
       <Field label="Email" id="login-email">
@@ -297,13 +320,14 @@ function SignupForm({ onDone }: { onDone: (message: string) => void }) {
       className="space-y-3 rounded-2xl border border-line bg-card p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        const result = signup({ name, email, password, role })
-        if (!result.ok) {
-          setError(result.message)
-          return
-        }
-        setError(null)
-        onDone("Account created on this browser, and you are signed in.")
+        void signup({ name, email, password, role }).then((result) => {
+          if (!result.ok) {
+            setError(result.message)
+            return
+          }
+          setError(null)
+          onDone("Account created on this browser, and you are signed in.")
+        })
       }}
     >
       <Field label="Name" id="signup-name">

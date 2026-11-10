@@ -7,8 +7,10 @@ export type User = {
   id: string
   name: string
   email: string
-  password: string
   role: Role
+  demo?: boolean
+  passwordSalt?: string
+  passwordHash?: string
 }
 
 export type Lesson = {
@@ -39,7 +41,8 @@ type Database = {
   sessionUserId: string | null
 }
 
-const KEY = "pixel-hills-lab-v1"
+const KEY = "pixel-hills-lab-v2"
+const LEGACY_KEY = "pixel-hills-lab-v1"
 
 const listeners = new Set<() => void>()
 
@@ -50,15 +53,15 @@ function seed(): Database {
         id: "teacher-ada",
         name: "Ada Mukamana",
         email: "teacher@lab.dev",
-        password: "teach123",
         role: "teacher",
+        demo: true,
       },
       {
         id: "student-jean",
         name: "Jean Habimana",
         email: "student@lab.dev",
-        password: "study123",
         role: "student",
+        demo: true,
       },
     ],
     courses: [
@@ -107,8 +110,19 @@ function seed(): Database {
   }
 }
 
+function randomSalt(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+}
+
+async function hashPassword(password: string, salt: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${password}`))
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
+}
+
 function load(): Database {
   if (typeof localStorage === "undefined") return seed()
+  localStorage.removeItem(LEGACY_KEY)
   const raw = localStorage.getItem(KEY)
   if (!raw) {
     const fresh = seed()
@@ -170,12 +184,22 @@ export function myCourses(studentId: string): Course[] {
 
 export type AuthResult = { ok: true } | { ok: false; message: string }
 
-export function login(email: string, password: string): AuthResult {
+export async function login(email: string, password: string): Promise<AuthResult> {
   const db = load()
   const user = db.users.find((row) => row.email.toLowerCase() === email.trim().toLowerCase())
-  if (!user || user.password !== password) {
-    return { ok: false, message: "That email and password do not match an account on this browser." }
-  }
+  const mismatch = { ok: false as const, message: "That email and password do not match an account on this browser." }
+  if (!user?.passwordHash || !user.passwordSalt) return mismatch
+  const hash = await hashPassword(password, user.passwordSalt)
+  if (hash !== user.passwordHash) return mismatch
+  db.sessionUserId = user.id
+  save(db)
+  return { ok: true }
+}
+
+export function enterDemo(role: Role): AuthResult {
+  const db = load()
+  const user = db.users.find((row) => row.demo && row.role === role)
+  if (!user) return { ok: false, message: "The demo profile is missing. Reset the demo data and try again." }
   db.sessionUserId = user.id
   save(db)
   return { ok: true }
@@ -187,24 +211,27 @@ export function logout() {
   })
 }
 
-export function signup(input: { name: string; email: string; password: string; role: Role }): AuthResult {
+export async function signup(input: { name: string; email: string; password: string; role: Role }): Promise<AuthResult> {
   const name = input.name.trim()
   const email = input.email.trim().toLowerCase()
   if (name.length < 2) return { ok: false, message: "Add a name." }
   if (!email.includes("@") || email.startsWith("@") || email.endsWith("@")) {
     return { ok: false, message: "Use an email address with an @." }
   }
-  if (input.password.length < 4) return { ok: false, message: "Use at least 4 characters. This demo stores them in plain text." }
+  if (input.password.length < 8) return { ok: false, message: "Use at least 8 characters." }
   const db = load()
   if (db.users.some((user) => user.email.toLowerCase() === email)) {
     return { ok: false, message: "An account with that email is already on this browser." }
   }
+  const passwordSalt = randomSalt()
+  const passwordHash = await hashPassword(input.password, passwordSalt)
   const user: User = {
     id: crypto.randomUUID(),
     name,
     email,
-    password: input.password,
     role: input.role,
+    passwordSalt,
+    passwordHash,
   }
   db.users.push(user)
   db.sessionUserId = user.id
