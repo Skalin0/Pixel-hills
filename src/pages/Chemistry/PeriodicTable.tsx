@@ -5,6 +5,7 @@ import {
   ElementCategory,
   elements,
 } from '../../data/elements'
+import { useI18n } from '../../i18n/LanguageContext'
 import ElementTile from './ElementTile'
 import './periodic-table.css'
 
@@ -21,6 +22,19 @@ export default function PeriodicTable({
   selectedNumbers,
   onSelectElement,
 }: PeriodicTableProps) {
+  const { t } = useI18n()
+  const labels: Record<ElementCategory, string> = {
+    'alkali-metal': t(CATEGORY_LABELS['alkali-metal'], 'Ibyuma bya alkali'),
+    'alkaline-earth-metal': t(CATEGORY_LABELS['alkaline-earth-metal'], 'Ibyuma by’isi ya alkali'),
+    lanthanoid: t(CATEGORY_LABELS.lanthanoid, 'Lantanoyide'),
+    actinoid: t(CATEGORY_LABELS.actinoid, 'Aktinoyide'),
+    'transition-metal': t(CATEGORY_LABELS['transition-metal'], 'Ibyuma by’inzibacyuho'),
+    'post-transition-metal': t(CATEGORY_LABELS['post-transition-metal'], 'Ibyuma bya nyuma y’inzibacyuho'),
+    metalloid: t(CATEGORY_LABELS.metalloid, 'Metaloyide'),
+    'other-nonmetal': t(CATEGORY_LABELS['other-nonmetal'], 'Ibitari ibyuma'),
+    'noble-gas': t(CATEGORY_LABELS['noble-gas'], 'Gaze nziza'),
+    unknown: t(CATEGORY_LABELS.unknown, 'Bitazwi'),
+  }
   return (
     <div className="periodic-table">
       <div className="key">
@@ -36,7 +50,7 @@ export default function PeriodicTable({
               }`}
               onClick={() => onToggleCategory(cat)}
             >
-              {CATEGORY_LABELS[cat]}
+              {labels[cat]}
             </button>
           )
         })}

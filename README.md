@@ -8,7 +8,8 @@
 - **Interactive periodic table** with all 118 elements, laid out on the real 18-column grid (including the lanthanoid/actinoid rows and placeholders).
 - **Category legend filter** — click a category (alkali metals, noble gasses, etc.) to highlight it and dim the rest.
 - **Element detail** — click any element to open an enlarged, animated Bohr-model atom with atomic number, mass, electron shells and a short description.
-- **Reaction Lab** — switch to reaction mode, pick **two elements**, and watch an animation of the atoms combining into a product, complete with a balanced equation and energy note (exothermic/endothermic). ~20 classic reactions are included (e.g. `2Na + Cl2 -> 2NaCl`, `2H2 + O2 -> 2H2O`).
+- **Reaction Lab** — the periodic table stays above the lab. Under it, pick **two elements** or open a suggested reaction. Compound reactions, including sulfuric acid, are chosen from a substance list (for example `H2SO4 + 2NaOH → Na2SO4 + 2H2O`, `Zn + H2SO4 → ZnSO4 + H2`, `Zn + CuSO4 → ZnSO4 + Cu`). About 20 element reactions remain (for example `2Na + Cl2 → 2NaCl`).
+- **Language** — the header has an **EN / KIN** switch. It changes the menus and the learning pages between English and Kinyarwanda. The choice is saved in the browser. Pre-test and post-test questions stay in English so both study groups still see the same paper.
 
 ### Biology — Human Anatomy Explorer
 - **Body-system explorer** — a front-view human figure with five selectable systems: Cardiovascular, Respiratory, Digestive, Nervous, and Skeletal. Selecting a system highlights it and dims the rest. Cardiovascular plays a heartbeat with blood leaving the heart and returning through the veins. Nervous shows electrical pulses traveling from the brain down the spinal cord. Digestive shows swallowed food moving down the esophagus into the stomach. The motion pauses when the browser asks for reduced motion.
@@ -23,8 +24,8 @@
 
 ### Geography — Discover Rwanda
 - **Interactive map** — Rwanda’s real outline, stored in the app from [geoBoundaries](https://www.geoboundaries.org) (CC BY 4.0). Provinces are ADM1, districts are ADM2, and sectors are ADM3. Choosing a province zooms to its districts. Choosing a district opens its sectors and highlights the one you pick. The map does not depend on a network request.
-- **Province, district, and sector explorer** — browse the five provinces (Kigali City, Northern, Southern, Eastern, Western), then a district, then a sector. Tourism cards narrow to the chosen district.
-- **Tourism highlights** — filterable cards for top attractions (Volcanoes NP, Akagera, Nyungwe, Lake Kivu, King's Palace, Kigali Genocide Memorial, and more) by province and category.
+- **Province, district, and sector explorer** — browse the five provinces, then a district, then a sector. The notes are for class: neighbours, relief, climate, the Nile and Congo basins, and what people grow or do.
+- **Lesson cards** — primary and secondary checks on place, water, administration, livelihoods, and ecosystems. Each card hides the answer until the student asks for it.
 
 ### Plans — Study plans by level
 - Choose a difficulty level (**Foundations**, **Intermediate**, **Advanced & Complex**) and follow a guided study track per subject, with topics, duration, and outcomes. Tracks link straight into the interactive modules.

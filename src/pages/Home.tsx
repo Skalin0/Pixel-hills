@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n/LanguageContext'
 import './Home.css'
 
 const features = [
@@ -11,10 +12,10 @@ const features = [
 ]
 
 const subjects = [
-  { cls: 'c-chem', to: '/chemistry', glyph: '\u2697', name: 'Chemistry', body: 'Clickable periodic table, a drag-to-build molecule editor, and reactions you can actually run.', lessons: '32 lessons', level: 'Beginner+' },
-  { cls: 'c-bio', to: '/biology', glyph: '\u2661', name: 'Biology', body: 'A clickable body \u2014 heart, lungs, brain \u2014 plus skeletal and nervous systems you can walk through.', lessons: '28 lessons', level: 'Beginner+' },
-  { cls: 'c-phys', to: '/physics', glyph: '\u21AF', name: 'Physics', body: 'A metre grid for projectile motion, plus circuits, waves, and optics you can change live.', lessons: '24 lessons', level: 'Intermediate' },
-  { cls: 'c-geo', to: '/geography', glyph: '\u25C9', name: 'Geography', body: 'Explore Rwanda \u2014 its provinces, districts, and the best places to visit for tourism.', lessons: '18 lessons', level: 'Beginner' },
+  { cls: 'c-chem', to: '/chemistry', glyph: '\u2697', name: 'Chemistry', nameRw: 'Kimiyu', body: 'A periodic table, suggested reactions, and compound reactions such as sulfuric acid with sodium hydroxide.', bodyRw: 'Imbonerahamwe, imihurire isaba, n’imihurire y’ibivanze nk’aside y’isulfurike na NaOH.', lessons: '32 lessons', lessonsRw: 'Amasomo 32', level: 'Beginner+', levelRw: 'Intangiriro+' },
+  { cls: 'c-bio', to: '/biology', glyph: '\u2661', name: 'Biology', nameRw: 'Ibinyabuzima', body: 'A clickable body — heart, lungs, brain — plus skeletal and nervous systems you can walk through.', bodyRw: 'Umubiri ukandwa — umutima, amahumyozi, ubwonko — n’amagufwa n’imitsi ushobora gukurikirana.', lessons: '28 lessons', lessonsRw: 'Amasomo 28', level: 'Beginner+', levelRw: 'Intangiriro+' },
+  { cls: 'c-phys', to: '/physics', glyph: '\u21AF', name: 'Physics', nameRw: 'Fiziki', body: 'A metre grid for projectile motion, plus circuits, waves, and optics you can change live.', bodyRw: 'Urusobe rwa metero ku bintu bikubiswe, hamwe n’amashanyarazi, imiraba, n’optiki uhindura ako kanya.', lessons: '24 lessons', lessonsRw: 'Amasomo 24', level: 'Intermediate', levelRw: 'Hagati' },
+  { cls: 'c-geo', to: '/geography', glyph: '\u25C9', name: 'Geography', nameRw: 'Jeografi', body: 'Study Rwanda on a real map: provinces, districts, sectors, rivers, climate, and how people use the land.', bodyRw: 'Iga Rwanda ku ikarita nyayo: intara, uturere, imirenge, inzuzi, ikirere, n’uko abantu bakoresha ubutaka.', lessons: '18 lessons', lessonsRw: 'Amasomo 18', level: 'Beginner', levelRw: 'Intangiriro' },
 ]
 
 const discounts = [
@@ -62,6 +63,7 @@ const plans: Plan[] = [
 ]
 
 export default function Home() {
+  const { t } = useI18n()
   return (
     <div className="pixel-landing">
       {/* Advertisement / promo bar */}
@@ -81,7 +83,8 @@ export default function Home() {
           <div>
             <span className="eyebrow mono">&#9679; LIVE SIMULATION ENGINE</span>
             <h1 className="display">
-              Stop reading about the reaction. <span className="accent">Watch it happen.</span>
+              {t('Stop reading about the reaction.', 'Reka gusoma imihurire gusa.')}{' '}
+              <span className="accent">{t('Watch it happen.', 'Yirebe ikora.')}</span>
             </h1>
             <p className="hero-sub">
               A science lab that lives in your browser. Titrate an acid, spin a molecule, walk
@@ -90,10 +93,10 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <Link className="btn-primary" to="/chemistry">
-                Enter the lab &rarr;
+                {t('Enter the lab', 'Injira mu laboratwari')} &rarr;
               </Link>
               <a className="btn-ghost" href="#subjects">
-                Browse subjects
+                {t('Browse subjects', 'Reba amasomo')}
               </a>
             </div>
           </div>
@@ -170,21 +173,21 @@ export default function Home() {
       {/* SUBJECTS */}
       <section className="section" id="subjects">
         <div className="wrap">
-          <div className="section-label">SUBJECTS</div>
-          <h2 className="display">Pick a subject. Walk into the lab.</h2>
+          <div className="section-label">{t('SUBJECTS', 'AMASOMO')}</div>
+          <h2 className="display">{t('Pick a subject. Walk into the lab.', 'Hitamo isomo. Injira mu laboratwari.')}</h2>
           <p className="section-sub">Each subject opens into its own interactive world &mdash; not a page of notes.</p>
           <div className="subject-grid">
             {subjects.map((s) => (
               <Link className={`subject-card ${s.cls}`} to={s.to} key={s.name}>
                 <div className="badge">MODULE</div>
                 <div className="glyph">{s.glyph}</div>
-                <h4>{s.name}</h4>
-                <p>{s.body}</p>
+                <h4>{t(s.name, s.nameRw)}</h4>
+                <p>{t(s.body, s.bodyRw)}</p>
                 <div className="stats">
-                  <span>{s.lessons}</span>
-                  <span>{s.level}</span>
+                  <span>{t(s.lessons, s.lessonsRw)}</span>
+                  <span>{t(s.level, s.levelRw)}</span>
                 </div>
-                <div className="start">Start learning &rarr;</div>
+                <div className="start">{t('Start learning', 'Tangira kwiga')} &rarr;</div>
               </Link>
             ))}
           </div>

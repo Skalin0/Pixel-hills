@@ -1,19 +1,21 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { useI18n } from '../../i18n/LanguageContext'
 import './Layout.css'
 
 const links = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/chemistry', label: 'Chemistry' },
-  { to: '/biology', label: 'Biology' },
-  { to: '/physics', label: 'Physics' },
-  { to: '/geography', label: 'Geography' },
-  { to: '/plans', label: 'Plans' },
+  { to: '/', en: 'Home', rw: 'Ahabanza', end: true },
+  { to: '/chemistry', en: 'Chemistry', rw: 'Kimiyu' },
+  { to: '/biology', en: 'Biology', rw: 'Ibinyabuzima' },
+  { to: '/physics', en: 'Physics', rw: 'Fiziki' },
+  { to: '/geography', en: 'Geography', rw: 'Jeografi' },
+  { to: '/plans', en: 'Plans', rw: 'Gahunda' },
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { user, logout, study } = useAuth()
+  const { lang, setLang, t } = useI18n()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -43,42 +45,31 @@ export default function Layout({ children }: { children: ReactNode }) {
           Pixel Hills
         </NavLink>
 
-        <button
-          className={`nav-toggle${menuOpen ? ' open' : ''}`}
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
         <div className={`nav-collapse${menuOpen ? ' open' : ''}`}>
           <nav className="app-nav">
             {links.map((link) => (
               <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
-                {link.label}
+                {t(link.en, link.rw)}
               </NavLink>
             ))}
             {user && (
               <NavLink to="/dashboard" className={navClass}>
-                Dashboard
+                {t('Dashboard', 'Ikibaho')}
               </NavLink>
             )}
             {study.participant && (
               <NavLink to="/tests" className={navClass}>
-                Tests
+                {t('Tests', 'Ibizamini')}
               </NavLink>
             )}
             {study.participant && (
               <NavLink to="/survey" className={navClass}>
-                Survey
+                {t('Survey', 'Ubushakashatsi')}
               </NavLink>
             )}
             {study.participant?.group === 'control' && (
               <NavLink to="/study-materials" className={navClass}>
-                Study materials
+                {t('Study materials', 'Ibikoresho by’isomo')}
               </NavLink>
             )}
           </nav>
@@ -91,22 +82,40 @@ export default function Layout({ children }: { children: ReactNode }) {
                   <span className={`auth-role-tag ${user.role}`}>{user.role}</span>
                 </span>
                 <button className="auth-logout" onClick={handleLogout}>
-                  Log out
+                  {t('Log out', 'Sohoka')}
                 </button>
               </>
             ) : (
               <NavLink to="/login" className="auth-login-btn">
-                Log in
+                {t('Log in', 'Injira')}
               </NavLink>
             )}
           </div>
         </div>
+        <div className="lang-toggle" role="group" aria-label={t('Language', 'Ururimi')}>
+          <button type="button" aria-pressed={lang === 'en'} className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
+            EN
+          </button>
+          <button type="button" aria-pressed={lang === 'rw'} className={lang === 'rw' ? 'on' : ''} onClick={() => setLang('rw')}>
+            KIN
+          </button>
+        </div>
+        <button
+          className={`nav-toggle${menuOpen ? ' open' : ''}`}
+          aria-label={t('Toggle navigation menu', 'Fungura cyangwa ufunge menu')}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </header>
 
       <main className="app-main">{children}</main>
 
       <footer className="app-footer">
-        Pixel Hills &middot; Chemistry &middot; Biology &middot; Physics &middot; Geography
+        Pixel Hills &middot; {t('Chemistry', 'Kimiyu')} &middot; {t('Biology', 'Ibinyabuzima')} &middot; {t('Physics', 'Fiziki')} &middot; {t('Geography', 'Jeografi')}
       </footer>
     </div>
   )

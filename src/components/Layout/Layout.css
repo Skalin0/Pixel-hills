@@ -77,6 +77,31 @@
   text-shadow: 0 0 12px currentColor;
 }
 
+.lang-toggle {
+  display: inline-flex;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.lang-toggle button {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  padding: 7px 10px;
+  min-width: 42px;
+}
+
+.lang-toggle button.on {
+  background: var(--post-transition-metal);
+  color: #04231d;
+}
+
 .app-nav {
   display: flex;
   gap: 6px;

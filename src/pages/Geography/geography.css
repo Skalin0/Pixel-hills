@@ -419,6 +419,32 @@
   margin-bottom: 3px;
 }
 
+.lesson-task {
+  margin: 0 0 16px;
+  line-height: 1.55;
+}
+
+.topic-filter {
+  margin: -8px 0 18px;
+}
+
+.answer-toggle {
+  margin-top: 12px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 650;
+}
+
+.lesson-answer {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(94, 234, 212, 0.08);
+}
+
 .geo-empty {
   color: var(--text-dim);
 }

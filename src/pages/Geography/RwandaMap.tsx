@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { ProvinceId, provinces } from '../../data/rwanda'
+import { useI18n } from '../../i18n/LanguageContext'
 import {
   DistrictShape,
   RWANDA_MAP_SIZE,
@@ -23,6 +24,14 @@ interface ViewBox {
   y: number
   w: number
   h: number
+}
+
+const PROVINCE_RW: Record<string, string> = {
+  Northern: 'Amajyaruguru',
+  Southern: 'Amajyepfo',
+  Eastern: 'Iburasirazuba',
+  Western: 'Iburengerazuba',
+  Kigali: 'Kigali',
 }
 
 function provinceColor(id: ProvinceId): string {
@@ -79,6 +88,7 @@ export default function RwandaMap({
     return { x: 0, y: 0, w: RWANDA_MAP_SIZE.width, h: RWANDA_MAP_SIZE.height }
   }, [districtsHere, sectorsHere])
 
+  const { lang } = useI18n()
   const labelSize = Math.max(8, view.w / 16)
 
   return (
@@ -111,6 +121,7 @@ export default function RwandaMap({
           : provinceShapes.map((shape) => {
               const fill = provinceColor(shape.id)
               const short = shape.name.replace(' Province', '').replace('City of ', '')
+              const label = lang === 'rw' ? (PROVINCE_RW[short] ?? short) : short
               return (
                 <g
                   key={shape.id}
@@ -134,7 +145,7 @@ export default function RwandaMap({
                     y={shape.ly}
                     style={{ fontSize: labelSize * 0.55, strokeWidth: labelSize * 0.045 }}
                   >
-                    {short}
+                    {label}
                   </text>
                 </g>
               )

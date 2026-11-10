@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useI18n } from '../../i18n/LanguageContext'
 import { useModuleActivity } from '../../study/useModuleActivity'
 import CircuitSim from './CircuitSim'
 import OpticsSim from './OpticsSim'
@@ -7,14 +8,15 @@ import WaveSim from './WaveSim'
 import './physics.css'
 
 const sections = [
-  { id: 'projectile-motion', label: 'Projectile motion' },
-  { id: 'simple-circuits', label: 'Simple circuits' },
-  { id: 'waves', label: 'Waves' },
-  { id: 'optics', label: 'Optics' },
+  { id: 'projectile-motion', en: 'Projectile motion', rw: 'Kugenda kw’ibintu bikubiswe' },
+  { id: 'simple-circuits', en: 'Simple circuits', rw: 'Amashanyarazi yoroshye' },
+  { id: 'waves', en: 'Waves', rw: 'Imiraba' },
+  { id: 'optics', en: 'Optics', rw: 'Optiki' },
 ]
 
 export default function Physics() {
   useModuleActivity('physics')
+  const { t } = useI18n()
 
   useEffect(() => {
     const id = window.location.hash.replace('#', '')
@@ -25,24 +27,26 @@ export default function Physics() {
   return (
     <div className="physics-page">
       <div className="physics-intro">
-        <h1>Physics &mdash; Simulations</h1>
+        <h1>{t('Physics — Simulations', 'Fiziki — imyitozo')}</h1>
         <p>
-          Change one quantity at a time and watch the picture respond. Distances on the projectile
-          and wave diagrams are in metres.
+          {t(
+            'Change one quantity at a time and watch the picture respond. Distances on the projectile and wave diagrams are in metres.',
+            'Hindura igipimo kimwe icyaricyo, urebe ishusho ihinduka. Intera ku mashusho y’ibintu bikubiswe no ku miraba ni metero.',
+          )}
         </p>
       </div>
 
       <nav className="physics-nav" aria-label="Physics simulations">
         {sections.map((section) => (
           <a key={section.id} href={`#${section.id}`}>
-            {section.label}
+            {t(section.en, section.rw)}
           </a>
         ))}
       </nav>
 
       <section className="sim-card" id="projectile-motion">
         <div className="sim-card-head">
-          <h2>Projectile motion</h2>
+          <h2>{t('Projectile motion', 'Kugenda kw’ibintu bikubiswe')}</h2>
           <p>
             A projectile launched at an angle follows a parabola. The metre grid covers the whole
             graph: read the distance across the ground and the height from the labels. The squares
@@ -54,7 +58,7 @@ export default function Physics() {
 
       <section className="sim-card" id="simple-circuits">
         <div className="sim-card-head">
-          <h2>Simple circuits</h2>
+          <h2>{t('Simple circuits', 'Amashanyarazi yoroshye')}</h2>
           <p>
             One battery, one switch, and one bulb in a single loop. Current is voltage divided by
             the bulb&apos;s resistance. Opening the switch breaks the loop, so the current falls to zero
@@ -66,7 +70,7 @@ export default function Physics() {
 
       <section className="sim-card" id="waves">
         <div className="sim-card-head">
-          <h2>Waves</h2>
+          <h2>{t('Waves', 'Imiraba')}</h2>
           <p>
             This is a transverse wave on an 8 metre line. Amplitude is how far a point moves from
             rest. Wavelength is the distance from one crest to the next. Wave speed is frequency
@@ -78,7 +82,7 @@ export default function Physics() {
 
       <section className="sim-card" id="optics">
         <div className="sim-card-head">
-          <h2>Optics</h2>
+          <h2>{t('Optics', 'Optiki')}</h2>
           <p>
             Three rays locate the image: one parallel to the axis, one through the centre, and one
             through a focus. Distances are in centimetres. A positive image distance is a real image.

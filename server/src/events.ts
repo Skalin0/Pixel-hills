@@ -31,7 +31,7 @@ const payloadByType: Record<EventType, z.ZodTypeAny> = {
   }),
   reaction_run: z.object({
     equation: z.string().trim().min(1).max(160),
-    pair: z.string().regex(/^[A-Z][a-z]{0,2}\+[A-Z][a-z]{0,2}$/),
+    pair: z.string().regex(/^[A-Z][A-Za-z0-9()]{0,16}\+[A-Z][A-Za-z0-9()]{0,16}$/),
   }),
   projectile_run: z.object({
     angle: z.number().min(0).max(90),

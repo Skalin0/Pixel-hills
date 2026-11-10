@@ -1,22 +1,36 @@
 import { CSSProperties, useMemo, useState } from 'react'
 import {
-  Attraction,
-  AttractionCategory,
-  attractionCategories,
-  attractions,
+  Lesson,
+  LessonLevel,
+  LessonTopic,
   Province,
   ProvinceId,
+  lessonTopics,
+  lessons,
   provinces,
 } from '../../data/rwanda'
 import { sectorShapes } from '../../maps/rwandaBoundaries'
+import { useI18n } from '../../i18n/LanguageContext'
 import RwandaMap from './RwandaMap'
 import './geography.css'
 
+const TOPIC_LABEL: Record<LessonTopic, [string, string]> = {
+  place: ['Place', 'Ahantu'],
+  relief: ['Relief', 'Imiterere y’ubutaka'],
+  climate: ['Climate', 'Ikirere'],
+  water: ['Water', 'Amazi'],
+  administration: ['Administration', 'Imiyoborere'],
+  livelihoods: ['Livelihoods', 'Ubuzima bw’abaturage'],
+  ecosystems: ['Ecosystems', 'Ibinyabuzima n’ahantu'],
+}
+
 export default function Geography() {
+  const { t, lang } = useI18n()
   const [province, setProvince] = useState<ProvinceId | 'all'>('all')
   const [district, setDistrict] = useState<string | null>(null)
   const [sector, setSector] = useState<string | null>(null)
-  const [category, setCategory] = useState<AttractionCategory | 'all'>('all')
+  const [topic, setTopic] = useState<LessonTopic | 'all'>('all')
+  const [level, setLevel] = useState<LessonLevel | 'all'>('all')
 
   const activeProvince: Province | undefined = provinces.find((p) => p.id === province)
 
@@ -29,13 +43,14 @@ export default function Geography() {
 
   const filtered = useMemo(
     () =>
-      attractions.filter(
-        (a) =>
-          (province === 'all' || a.province === province) &&
-          (district === null || a.district === district) &&
-          (category === 'all' || a.category === category),
-      ),
-    [province, district, category],
+      lessons.filter((lesson) => {
+        const placeOk =
+          province === 'all' ||
+          lesson.province === 'national' ||
+          (lesson.province === province && (district === null || lesson.district === null || lesson.district === district))
+        return placeOk && (topic === 'all' || lesson.topic === topic) && (level === 'all' || lesson.level === level)
+      }),
+    [province, district, topic, level],
   )
 
   const chooseProvince = (id: ProvinceId | 'all') => {
@@ -49,6 +64,8 @@ export default function Geography() {
     setDistrict((current) => (current === name ? null : name))
   }
 
+  const provinceLabel = (item: Province) => (lang === 'rw' ? item.nameRw : item.name)
+
   return (
     <div className="geo-page">
       <header className="geo-hero">
@@ -56,25 +73,26 @@ export default function Geography() {
           <span className="geo-flag" aria-hidden>
             &#127479;&#127484;
           </span>
-          <h1>Geography &mdash; Discover Rwanda</h1>
+          <h1>{t('Geography — study Rwanda', 'Jeografi — kwiga Rwanda')}</h1>
           <p>
-            The Land of a Thousand Hills. Explore Rwanda&rsquo;s five provinces, their districts, and
-            the top places to visit &mdash; from mountain gorillas in the north to Big Five safaris in
-            the east.
+            {t(
+              'A class map of Rwanda, not a tourist guide. Learn the neighbours, the hills, the two river basins, and how a province, a district, and a sector fit together.',
+              'Ikarita y’ishuri ya Rwanda, si inyandiko y’abakerarugendo. Iga abaturanyi, imisozi, imigezi ibiri, n’uko intara, akarere, n’umurenge bihurira.',
+            )}
           </p>
         </div>
         <div className="geo-hero-stats">
           <div>
             <span className="stat-num">5</span>
-            <span className="stat-cap">Provinces</span>
+            <span className="stat-cap">{t('Provinces', 'Intara')}</span>
           </div>
           <div>
             <span className="stat-num">30</span>
-            <span className="stat-cap">Districts</span>
+            <span className="stat-cap">{t('Districts', 'Uturere')}</span>
           </div>
           <div>
-            <span className="stat-num">4</span>
-            <span className="stat-cap">National parks</span>
+            <span className="stat-num">416</span>
+            <span className="stat-cap">{t('Sectors', 'Imirenge')}</span>
           </div>
         </div>
       </header>
@@ -85,7 +103,7 @@ export default function Geography() {
             className={`province-tab${province === 'all' ? ' active' : ''}`}
             onClick={() => chooseProvince('all')}
           >
-            All provinces
+            {t('All provinces', 'Intara zose')}
           </button>
           {provinces.map((p) => (
             <button
@@ -98,7 +116,7 @@ export default function Geography() {
               }
               onClick={() => chooseProvince(p.id)}
             >
-              {p.name}
+              {provinceLabel(p)}
             </button>
           ))}
         </div>
@@ -121,34 +139,51 @@ export default function Geography() {
                   onClick={() => chooseProvince(p.id)}
                 >
                   <span className="legend-swatch" style={{ background: p.color }} />
-                  {p.name.replace(' Province', '')}
+                  {provinceLabel(p).replace(' Province', '').replace('Intara y’', '')}
                 </button>
               ))}
             </div>
             <p className="map-hint">
               {district
-                ? `Sectors of ${district}. Tap a sector to highlight it on the real boundary.`
+                ? t(
+                    `Sectors of ${district}. Tap a sector to highlight its real boundary.`,
+                    `Imirenge ya ${district}. Kanda umurenge kugira ngo ubone umupaka wawo nyawo.`,
+                  )
                 : province !== 'all'
-                  ? 'The province is drawn from its real outline and split into districts. Tap a district to open its sectors.'
-                  : 'This is Rwanda’s real outline. Tap a province to highlight it.'}
+                  ? t(
+                      'This is the real province outline, split into districts. Tap a district to open its sectors.',
+                      'Uyu ni umupaka nyawo w’intara, ugabanyijemo uturere. Kanda akarere urebe imirenge yawo.',
+                    )
+                  : t(
+                      'This is Rwanda’s real outline. Tap a province to highlight it.',
+                      'Uyu ni umupaka nyawo wa Rwanda. Kanda intara kugira ngo iyerekane.',
+                    )}
             </p>
             <p className="map-attribution">
-              Province, district, and sector boundaries:{' '}
+              {t('Province, district, and sector boundaries', 'Imipaka y’intara, uturere, n’imirenge')}:{' '}
               <a href="https://www.geoboundaries.org" target="_blank" rel="noreferrer">
                 geoBoundaries
               </a>{' '}
-              (CC BY 4.0), simplified and kept in the app.
+              (CC BY 4.0)
             </p>
           </div>
 
           {activeProvince ? (
             <div className="province-detail" style={{ borderColor: activeProvince.color }}>
               <div className="province-detail-head">
-                <h2 style={{ color: activeProvince.color }}>{activeProvince.name}</h2>
-                <span className="province-capital">Capital: {activeProvince.capital}</span>
+                <h2 style={{ color: activeProvince.color }}>{provinceLabel(activeProvince)}</h2>
+                <span className="province-capital">
+                  {t('Capital', 'Umurwa mukuru')}: {activeProvince.capital}
+                </span>
               </div>
-              <p>{activeProvince.about}</p>
-              <div className="districts-title">Districts ({activeProvince.districts.length})</div>
+              <p>{lang === 'rw' ? activeProvince.aboutRw : activeProvince.about}</p>
+              <p className="lesson-task">
+                <strong>{t('In class', 'Mu ishuri')}: </strong>
+                {lang === 'rw' ? activeProvince.learnRw : activeProvince.learn}
+              </p>
+              <div className="districts-title">
+                {t('Districts', 'Uturere')} ({activeProvince.districts.length})
+              </div>
               <div className="district-chips">
                 {activeProvince.districts.map((d) => (
                   <button
@@ -170,8 +205,8 @@ export default function Geography() {
               {district ? (
                 <>
                   <div className="districts-title sectors-title">
-                    Sectors in {district}
-                    {sector ? ` — ${sector} highlighted` : ''} ({sectors.length})
+                    {t('Sectors in', 'Imirenge ya')} {district}
+                    {sector ? ` — ${sector}` : ''} ({sectors.length})
                   </div>
                   <div className="district-chips sector-chips">
                     {sectors.map((name) => (
@@ -196,11 +231,12 @@ export default function Geography() {
             </div>
           ) : (
             <div className="province-detail placeholder">
-              <h2>Rwanda &mdash; Land of a Thousand Hills</h2>
+              <h2>{t('Read the map like a student', 'Soma ikarita nk’umunyeshuri')}</h2>
               <p>
-                A small, mountainous country in East Africa with five provinces and 30 districts.
-                Select a province on the map or from the tabs above to see its districts and top
-                places to visit.
+                {t(
+                  'Start with the whole country. A province (intara) contains districts (uturere). A district contains sectors (imirenge). Highlighting a sector is how you check that you can find a place, not how you plan a trip.',
+                  'Tangira ku gihugu cyose. Intara igizwe n’uturere. Akarere kagizwe n’imirenge. Kugaragaza umurenge ni uko ugerageza ko ushobora kubona ahantu, si uko utegura urugendo.',
+                )}
               </p>
               <div className="district-chips">
                 {provinces.map((p) => (
@@ -209,7 +245,7 @@ export default function Geography() {
                     className="district-chip clickable"
                     onClick={() => chooseProvince(p.id)}
                   >
-                    {p.name.replace(' Province', '')}
+                    {provinceLabel(p)}
                   </button>
                 ))}
               </div>
@@ -220,32 +256,45 @@ export default function Geography() {
 
       <section className="geo-attractions">
         <div className="geo-filters">
-          <h2>Tourism highlights</h2>
+          <h2>{t('Lesson cards', 'Amakarita y’amasomo')}</h2>
           <div className="category-filter">
-            <button
-              className={`cat-btn${category === 'all' ? ' active' : ''}`}
-              onClick={() => setCategory('all')}
-            >
-              All
+            <button className={`cat-btn${level === 'all' ? ' active' : ''}`} onClick={() => setLevel('all')}>
+              {t('All levels', 'Amashuri yose')}
             </button>
-            {attractionCategories.map((c) => (
-              <button
-                key={c}
-                className={`cat-btn${category === c ? ' active' : ''}`}
-                onClick={() => setCategory(c)}
-              >
-                {c}
-              </button>
-            ))}
+            <button className={`cat-btn${level === 'primary' ? ' active' : ''}`} onClick={() => setLevel('primary')}>
+              {t('Primary', 'Amashuri abanza')}
+            </button>
+            <button
+              className={`cat-btn${level === 'secondary' ? ' active' : ''}`}
+              onClick={() => setLevel('secondary')}
+            >
+              {t('Secondary', 'Amashuri yisumbuye')}
+            </button>
           </div>
+        </div>
+        <div className="category-filter topic-filter">
+          <button className={`cat-btn${topic === 'all' ? ' active' : ''}`} onClick={() => setTopic('all')}>
+            {t('All topics', 'Ingingo zose')}
+          </button>
+          {lessonTopics.map((item) => (
+            <button
+              key={item}
+              className={`cat-btn${topic === item ? ' active' : ''}`}
+              onClick={() => setTopic(item)}
+            >
+              {t(TOPIC_LABEL[item][0], TOPIC_LABEL[item][1])}
+            </button>
+          ))}
         </div>
 
         {filtered.length === 0 ? (
-          <p className="geo-empty">No attractions match this filter yet.</p>
+          <p className="geo-empty">
+            {t('No lesson matches this filter yet.', 'Nta somo rihuye n’iyi shungura.')}
+          </p>
         ) : (
           <div className="attraction-grid">
-            {filtered.map((a) => (
-              <AttractionCard key={a.name} attraction={a} />
+            {filtered.map((lesson) => (
+              <LessonCard key={lesson.id} lesson={lesson} />
             ))}
           </div>
         )}
@@ -254,22 +303,35 @@ export default function Geography() {
   )
 }
 
-function AttractionCard({ attraction }: { attraction: Attraction }) {
-  const prov = provinces.find((p) => p.id === attraction.province)
+function LessonCard({ lesson }: { lesson: Lesson }) {
+  const { t, lang } = useI18n()
+  const [open, setOpen] = useState(false)
+  const prov = provinces.find((p) => p.id === lesson.province)
+  const place =
+    lesson.province === 'national'
+      ? t('Whole country', 'Igihugu cyose')
+      : `${lesson.district ? `${lesson.district} · ` : ''}${prov ? (lang === 'rw' ? prov.nameRw : prov.name) : ''}`
+
   return (
-    <article className="attraction-card" style={{ '--pc': prov?.color } as CSSProperties}>
+    <article className="attraction-card" style={{ '--pc': prov?.color ?? '#5eead4' } as CSSProperties}>
       <div className="attraction-top">
-        <span className="attraction-cat">{attraction.category}</span>
-        <span className="attraction-loc">
-          {attraction.district} &middot; {prov?.name}
+        <span className="attraction-cat">
+          {lesson.level === 'primary' ? t('Primary', 'Amashuri abanza') : t('Secondary', 'Amashuri yisumbuye')}
+          {' · '}
+          {t(TOPIC_LABEL[lesson.topic][0], TOPIC_LABEL[lesson.topic][1])}
         </span>
+        <span className="attraction-loc">{place}</span>
       </div>
-      <h3>{attraction.name}</h3>
-      <p>{attraction.description}</p>
+      <h3>{lang === 'rw' ? lesson.titleRw : lesson.title}</h3>
+      <p>{lang === 'rw' ? lesson.textRw : lesson.text}</p>
       <div className="attraction-best">
-        <span className="best-label">Best for</span>
-        {attraction.bestFor}
+        <span className="best-label">{t('Check', 'Ikibazo')}</span>
+        {lang === 'rw' ? lesson.checkRw : lesson.check}
       </div>
+      <button type="button" className="answer-toggle" onClick={() => setOpen((value) => !value)}>
+        {open ? t('Hide answer', 'Hisha igisubizo') : t('Show answer', 'Erekana igisubizo')}
+      </button>
+      {open ? <p className="lesson-answer">{lang === 'rw' ? lesson.answerRw : lesson.answer}</p> : null}
     </article>
   )
 }

@@ -1,12 +1,22 @@
 import { useState } from 'react'
 import { SYSTEM_KEYS, SYSTEMS, SystemKey } from '../../data/bodySystems'
+import { useI18n } from '../../i18n/LanguageContext'
 import { logEvent } from '../../study/logEvent'
 import { useModuleActivity } from '../../study/useModuleActivity'
 import BodySvg from './BodySvg'
 import './biology.css'
 
+const SYSTEM_RW: Record<SystemKey, string> = {
+  cardiovascular: 'Umutima n’amaraso',
+  respiratory: 'Imyuka',
+  digestive: 'Ibyo kurya',
+  nervous: 'Imitsi',
+  skeletal: 'Amagufwa',
+}
+
 export default function Biology() {
   useModuleActivity('biology')
+  const { t } = useI18n()
   const [activeSystem, setActiveSystem] = useState<SystemKey | null>(null)
   const [activeOrgan, setActiveOrgan] = useState<string | null>(null)
   const [coMode, setCoMode] = useState(false)
@@ -51,10 +61,10 @@ export default function Biology() {
         <div className="bio-topbar">
           <h2 className="module-heading">
             <span className="dot" style={{ background: 'var(--accent-crimson)' }} />
-            Human Biology Anatomy Explorer
+            {t('Human Biology Anatomy Explorer', 'Ibinyabuzima — umubiri w’umuntu')}
           </h2>
           <button type="button" className="btn btn-clear demo-co" onClick={detectCO}>
-            Demo: CO Warning
+            {t('Demo: CO Warning', 'Igerageza: umugani wa CO')}
           </button>
         </div>
 
@@ -71,7 +81,7 @@ export default function Biology() {
                 onClick={() => toggleSystem(key)}
               >
                 <span className="swatch" style={{ background: sys.color }} />
-                {sys.label}
+                {t(sys.label, SYSTEM_RW[key])}
               </button>
             )
           })}
@@ -129,6 +139,7 @@ interface InfoPanelProps {
 }
 
 function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset }: InfoPanelProps) {
+  const { t } = useI18n()
   if (coMode) {
     return (
       <>
@@ -153,7 +164,7 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
           why carbon monoxide detectors are essential wherever fuel is burned indoors.
         </div>
         <button className="btn btn-clear" style={{ marginTop: 14, width: '100%' }} onClick={onReset}>
-          Reset Biology View
+          {t('Reset Biology View', 'Subiza ibinyabuzima')}
         </button>
       </>
     )
@@ -184,7 +195,7 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
           ))}
         </ul>
         <button className="btn btn-clear" style={{ marginTop: 10, width: '100%' }} onClick={onBackToSystem}>
-          &larr; Back to full system overview
+          &larr; {t('Back to full system overview', 'Subira ku murongo w’umubiri wose')}
         </button>
       </>
     )
@@ -211,9 +222,10 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
         </ul>
         <div className="section-label">Tap an Organ</div>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-          With this system highlighted, tap a structure in the figure for organ-specific detail.
-          Cardiovascular shows the heartbeat and blood flow, nervous shows signals leaving the brain,
-          and digestive shows food moving down to the stomach.
+          {t(
+            'With this system highlighted, tap a structure in the figure for organ-specific detail. Cardiovascular shows the heartbeat and blood flow, nervous shows signals leaving the brain, and digestive shows food moving down to the stomach.',
+            'Iyo uyu murongo uhisemo, kanda ku gice cy’umubiri urebe ibisobanuro. Umutima n’amaraso bigaragaza kubyina k’umutima n’amaraso, imitsi igaragaza udushya duturuka mu bwonko, ibyo kurya bigaragaza ibiryo bijya mu nda.',
+          )}
         </p>
       </>
     )
@@ -221,7 +233,10 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
 
   return (
     <div className="empty-state">
-      Select a body system above, or tap an organ once a system is active, to learn how it works.
+      {t(
+        'Select a body system above, or tap an organ once a system is active, to learn how it works.',
+        'Hitamo umubiri w’umurongo hejuru, cyangwa ukande ku gice iyo umurongo uhisemo, kugira ngo wige uko ukora.',
+      )}
     </div>
   )
 }

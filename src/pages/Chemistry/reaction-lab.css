@@ -34,7 +34,87 @@
 .reaction-hint {
   color: var(--text-dim);
   line-height: 1.5;
-  margin: 0;
+  margin: 0 0 10px;
+}
+
+.reaction-subhead {
+  margin: 16px 0 8px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.suggestion-list,
+.compound-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggestion-chip,
+.compound-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 8px 10px;
+  max-width: 280px;
+}
+
+.suggestion-chip:hover,
+.compound-chip:hover {
+  border-color: var(--post-transition-metal);
+}
+
+.suggestion-eq,
+.compound-chip strong {
+  font-size: 0.92rem;
+}
+
+.suggestion-cap,
+.compound-chip span {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.compound-chip.on {
+  border-color: var(--post-transition-metal);
+  background: rgba(94, 234, 212, 0.16);
+  color: #04231d;
+}
+
+.compound-chip.on span {
+  color: #134e4a;
+}
+
+.react-formula {
+  min-width: 140px;
+  min-height: 110px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.react-formula strong {
+  font-size: 1.35rem;
+}
+
+.react-formula span {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-align: center;
 }
 
 /* ---- Animated stage ---- */
