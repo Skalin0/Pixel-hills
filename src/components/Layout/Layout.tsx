@@ -13,7 +13,7 @@ const links = [
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const { user, logout } = useAuth()
+  const { user, logout, study } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -64,6 +64,11 @@ export default function Layout({ children }: { children: ReactNode }) {
             {user && (
               <NavLink to="/dashboard" className={navClass}>
                 Dashboard
+              </NavLink>
+            )}
+            {study.participant?.group === 'control' && (
+              <NavLink to="/study-materials" className={navClass}>
+                Study materials
               </NavLink>
             )}
           </nav>

@@ -188,6 +188,60 @@
   font-size: 0.88rem;
 }
 
+.policy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 16px 0;
+}
+
+.policy-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.policy-row select,
+.participant-table select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--bg-color);
+  color: var(--text);
+}
+
+.policy-row .auth-submit {
+  width: auto;
+  padding: 10px 16px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.participant-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.participant-table th,
+.participant-table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--panel-border);
+  vertical-align: top;
+}
+
+.participant-table th {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 @media (max-width: 860px) {
   .teacher-layout {
     grid-template-columns: 1fr;

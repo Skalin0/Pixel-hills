@@ -1,3 +1,5 @@
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { type Express, type NextFunction, type Request, type Response } from 'express'
@@ -6,6 +8,8 @@ import { makeDummyHash } from './passwords.ts'
 import { authRouter } from './routes/auth.ts'
 import { coursesRouter } from './routes/courses.ts'
 import { enrollmentsRouter } from './routes/enrollments.ts'
+import { researcherRouter } from './routes/researcher.ts'
+import { studyRouter } from './routes/study.ts'
 
 export interface AppOptions {
   db: Sqlite
@@ -15,6 +19,7 @@ export interface AppOptions {
   clientOrigins: string[]
   authRateLimit: number
   trustProxy: boolean
+  contentDir?: string
 }
 
 export function createApp(options: AppOptions): Express {
@@ -53,8 +58,12 @@ export function createApp(options: AppOptions): Express {
       authRateLimit: options.authRateLimit,
     }),
   )
+  const contentDir =
+    options.contentDir ?? join(dirname(fileURLToPath(import.meta.url)), '../../content')
   app.use('/api/courses', coursesRouter(options.db, options.jwtSecret))
   app.use('/api/enrollments', enrollmentsRouter(options.db, options.jwtSecret))
+  app.use('/api/study', studyRouter(options.db, options.jwtSecret, contentDir))
+  app.use('/api/researcher', researcherRouter(options.db, options.jwtSecret))
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'unknown error'

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img">
+  <rect width="640" height="200" fill="#171b22"/>
+  <circle cx="120" cy="100" r="36" fill="#fd8572"/>
+  <circle cx="190" cy="100" r="28" fill="#52ee61"/>
+  <text x="230" y="108" fill="#e8ecf3" font-size="28" font-family="sans-serif">’</text>
+  <circle cx="320" cy="100" r="42" fill="#4cddf3"/>
+  <text x="390" y="108" fill="#9aa3b2" font-size="16" font-family="sans-serif">Placeholder  replace this image</text>
+</svg>

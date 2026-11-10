@@ -1,0 +1,48 @@
+{
+  "title": "Study materials",
+  "intro": "These notes are the textbook path for this study. Replace the paragraphs and images with the materials your control group should read. Image files belong in public/study-materials/.",
+  "sections": [
+    {
+      "id": "reactions",
+      "title": "Chemical reactions",
+      "paragraphs": [
+        "A chemical reaction rearranges atoms. The atoms you start with are the reactants. The atoms you finish with are the products. Mass is not created or destroyed, so a balanced equation has the same number of each atom on both sides.",
+        "Some reactions release heat (exothermic). Others take heat in (endothermic). The reaction lab in this app is not part of the textbook path."
+      ],
+      "images": [
+        {
+          "src": "/study-materials/reactions.svg",
+          "alt": "Placeholder diagram of two reactants becoming one product"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Human body systems",
+      "paragraphs": [
+        "The body keeps itself alive through systems that work together. The heart and blood vessels move oxygen and nutrients. The lungs exchange gases. The digestive system breaks food down. The nervous system coordinates the others. Bones support and protect the organs.",
+        "Read each system’s job, then the way it depends on the others. The interactive body explorer is not part of the textbook path."
+      ],
+      "images": [
+        {
+          "src": "/study-materials/body.svg",
+          "alt": "Placeholder diagram of the heart, lungs, and brain"
+        }
+      ]
+    },
+    {
+      "id": "motion",
+      "title": "Projectile motion",
+      "paragraphs": [
+        "A projectile is launched with a speed at an angle. Its horizontal velocity stays constant if we ignore air resistance. Gravity changes only the vertical velocity, so the path is a parabola.",
+        "Range, maximum height, and time in the air depend on the launch speed, the angle, and the strength of gravity. The live simulation is not part of the textbook path."
+      ],
+      "images": [
+        {
+          "src": "/study-materials/motion.svg",
+          "alt": "Placeholder diagram of a parabolic projectile path"
+        }
+      ]
+    }
+  ]
+}

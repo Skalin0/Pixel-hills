@@ -33,7 +33,7 @@
 - **Teachers** — publish courses (title, description, subject, and a list of lessons), see how many students enrolled, and delete their own courses.
 - **Starter data** — `npm run seed` creates development accounts and three courses the first time the course table is empty.
 
-The lab modules (chemistry, biology, physics, geography, plans) still run in the browser and do not need an account.
+The periodic table, geography, and study plans still run in the browser without an account. Visitors who are not logged in can also open the reaction lab, the body explorer, and the physics simulation. A logged-in **control** student cannot: those three modules are refused by the API and replaced with the study materials page. A control student who logs out is treated as a visitor again, because the simulations themselves still live in the browser.
 
 ## Getting started
 
@@ -68,7 +68,7 @@ There is no passwordless demo button.
 | `npm run dev:server` | API only |
 | `npm run dev` | Lab UI only |
 | `npm run seed` | Development accounts and starter courses |
-| `npm test` | API tests (auth and role checks) |
+| `npm test` | API tests for auth, roles, consent, and group access |
 | `npm run build` | Typecheck the UI and the API, then build the UI |
 | `npm run preview` | Serve the built UI |
 
@@ -81,7 +81,20 @@ npm run preview
 
 The preview server also proxies `/api`, so the API process still has to be running.
 
-## Architecture (phase 1)
+## Study flow (phase 2)
+
+A student who logs in and has not accepted the current consent form is taken to `/consent` and cannot open the rest of the app. Decline logs them out and does not create a participant. Agree stores the consent version and the time, creates an anonymous ID such as `P-0001`, and assigns a group.
+
+New students follow the researcher’s assignment setting:
+
+- **Balanced random** gives the next student the group that currently has fewer people. When the counts are equal, the choice is a coin flip. The two groups never differ by more than one.
+- **This class: virtual lab** or **This class: textbook only** puts every student who consents while that setting is saved into the same group. Use this when a whole class should be together. The researcher can also change one participant’s group afterwards. The time and the method (`random` or `manual`) are stored.
+
+The researcher dashboard lists participant ID, group, consent version, and completion. Completion stays “In progress” until a later phase marks the study finished. Names and emails are not on that list.
+
+Edit the wording in `content/consent.json`. Bump `version` when the wording changes so earlier acceptances are no longer enough. Edit `content/study-materials.json` and put images in `public/study-materials/`. Paths must look like `/study-materials/reactions.svg`.
+
+## Architecture (phase 1 and 2)
 
 ```
 browser (React, port 5194)
@@ -95,7 +108,8 @@ shared/domain.ts          user, course, and enrollment types
 server/migrations/        numbered SQL files, applied once
 server/src/index.ts       starts the API
 server/src/seed.ts        development accounts and starter courses
-server/src/routes/        auth, courses, enrollments
+server/src/routes/        auth, courses, enrollments, study, researcher
+content/                  consent text and textbook materials (edit these)
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
 src/data/store.ts         cache the dashboards read; writes go to the API
 src/auth/AuthContext.tsx  login, signup, logout, session check
@@ -129,4 +143,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: consent, group assignment, pre/post tests, event logs, survey, and export.
+- Study: pre/post tests, event logs, survey, and export. Consent and group assignment are in place.

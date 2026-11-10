@@ -1,0 +1,12 @@
+{
+  "version": "1",
+  "title": "Informed consent",
+  "paragraphs": [
+    "Replace this text with your own consent form. When you change the wording, change version as well so students who already accepted are asked to read the new form.",
+    "You are invited to take part in a study about whether an interactive virtual lab helps students understand lab-based science better than textbook-only study.",
+    "If you agree, you will be placed in one of two groups. One group uses the interactive lab. The other group studies the same topics from written materials. Both groups will later take the same short tests. The group is assigned by the study, not chosen by you.",
+    "The study stores an anonymous participant ID, your group, the time you accepted this form, and later your test answers and how you used the lab. Your name and email are kept only so you can log in. They are not written on the research records or the export.",
+    "Taking part is voluntary. If you do not agree, choose Decline and you will be logged out. You will not be added to the study. You may also ask the researcher to delete your study records later.",
+    "This draft needs your own ethics wording, your supervisor’s contact, and the name of the approving committee before you collect real data."
+  ]
+}

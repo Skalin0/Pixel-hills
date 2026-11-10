@@ -3,10 +3,11 @@ import { useAuth } from '../../auth/AuthContext'
 import { loadCatalog } from '../../data/store'
 import StudentDashboard from './StudentDashboard'
 import TeacherDashboard from './TeacherDashboard'
+import ResearcherDashboard from './ResearcherDashboard'
 import './dashboard.css'
 
 export default function Dashboard() {
-  const { user } = useAuth()
+  const { user, study } = useAuth()
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [message, setMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -38,8 +39,17 @@ export default function Dashboard() {
           <p className="dashboard-role">
             You are signed in as a <strong>{user.role}</strong>.
           </p>
+          {study.participant && (
+            <p className="dashboard-role">
+              Participant ID <strong>{study.participant.id}</strong>
+              {' · '}
+              {study.participant.group === 'lab' ? 'virtual lab group' : 'textbook group'}
+            </p>
+          )}
         </div>
       </header>
+
+      {user.role === 'researcher' && <ResearcherDashboard />}
 
       {status === 'loading' && <p className="dash-empty">Loading your courses…</p>}
       {status === 'error' && (

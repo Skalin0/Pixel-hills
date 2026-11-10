@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChemElement, ElementCategory } from '../../data/elements'
+import { useModuleGate } from '../../study/ModuleGate'
 import PeriodicTable from './PeriodicTable'
 import ElementDetail from './ElementDetail'
 import ReactionLab from './ReactionLab'
@@ -12,6 +14,8 @@ export default function Chemistry() {
   const [activeCategory, setActiveCategory] = useState<ElementCategory | null>(null)
   const [detailElement, setDetailElement] = useState<ChemElement | null>(null)
   const [reactionPicks, setReactionPicks] = useState<ChemElement[]>([])
+  const [blockedNote, setBlockedNote] = useState(false)
+  const reactionGate = useModuleGate('reaction-lab')
 
   const toggleCategory = (cat: ElementCategory) => {
     setActiveCategory((current) => (current === cat ? null : cat))
@@ -33,6 +37,13 @@ export default function Chemistry() {
   }
 
   const switchMode = (next: Mode) => {
+    if (next === 'reaction' && (reactionGate === 'control' || reactionGate === 'consent' || reactionGate === 'error')) {
+      setMode('explore')
+      setBlockedNote(true)
+      setReactionPicks([])
+      return
+    }
+    setBlockedNote(false)
     setMode(next)
     setDetailElement(null)
     setReactionPicks([])
@@ -57,10 +68,18 @@ export default function Chemistry() {
           <button
             className={mode === 'reaction' ? 'mode-btn active' : 'mode-btn'}
             onClick={() => switchMode('reaction')}
+            disabled={reactionGate === 'loading'}
           >
             Reaction Lab
           </button>
         </div>
+        {blockedNote && (
+          <p>
+            The reaction lab is not available for your study group.{' '}
+            <Link to="/study-materials">Open the study materials</Link>
+            {reactionGate === 'consent' ? ' after you accept the consent form.' : '.'}
+          </p>
+        )}
       </div>
 
       <div className={`chemistry-layout ${mode === 'reaction' ? 'with-lab' : ''}`}>
@@ -73,7 +92,7 @@ export default function Chemistry() {
           />
         </div>
 
-        {mode === 'reaction' && (
+        {mode === 'reaction' && reactionGate === 'allowed' && (
           <ReactionLab selected={reactionPicks} onClear={() => setReactionPicks([])} />
         )}
       </div>

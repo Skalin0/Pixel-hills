@@ -1,0 +1,40 @@
+.materials-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.materials-head h1,
+.materials-section h2 {
+  margin-bottom: 8px;
+}
+
+.materials-page p {
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.materials-section {
+  margin-top: 28px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.materials-section figure {
+  margin: 16px 0 0;
+}
+
+.materials-section img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: var(--bg-color);
+}
+
+.materials-section figcaption {
+  margin-top: 8px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}

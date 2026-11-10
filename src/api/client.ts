@@ -3,11 +3,13 @@ import { isRole, isSubject } from '../../shared/domain'
 
 export class ApiError extends Error {
   readonly status: number
+  readonly code: string | null
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code: string | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
   }
 }
 
@@ -23,6 +25,11 @@ function parseJson(text: string): unknown {
 function errorMessage(data: unknown): string {
   if (isRecord(data) && typeof data.error === 'string' && data.error.length > 0) return data.error
   return 'Request failed.'
+}
+
+function errorCode(data: unknown): string | null {
+  if (isRecord(data) && typeof data.code === 'string' && data.code.length > 0) return data.code
+  return null
 }
 
 export async function apiRequest(path: string, init?: RequestInit): Promise<unknown> {
@@ -49,7 +56,7 @@ export async function apiRequest(path: string, init?: RequestInit): Promise<unkn
       throw new ApiError(response.status, 'The server sent a response that was not JSON.')
     }
   }
-  if (!response.ok) throw new ApiError(response.status, errorMessage(data))
+  if (!response.ok) throw new ApiError(response.status, errorMessage(data), errorCode(data))
   return data
 }
 

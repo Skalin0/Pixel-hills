@@ -3,6 +3,14 @@
 
 export type Role = 'student' | 'teacher' | 'researcher'
 
+export type StudyGroup = 'lab' | 'control'
+
+export type AssignmentMethod = 'random' | 'manual'
+
+export type StudyStatus = 'in_progress' | 'completed'
+
+export type StudyModule = 'reaction-lab' | 'biology' | 'physics'
+
 export type Subject = 'Chemistry' | 'Biology' | 'Physics' | 'General'
 
 export interface User {
