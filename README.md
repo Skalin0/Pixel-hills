@@ -1,38 +1,76 @@
 # Pixel Hills
 
-Pixel Hills is an interactive virtual learning lab for chemistry, biology, physics, and the geography of Rwanda. It runs in the browser with React, Vite, and TypeScript.
+**Pixel Hills** is an interactive virtual learning lab for **Chemistry**, **Biology**, and **Physics**, built with React + Vite + TypeScript. The marketing landing page includes promotional offers and volume-discount tiers for schools, enterprises, and governments.
 
-Accounts and courses stay in `localStorage`. A password you create is stored only as a salted hash. There is no checkout. The seat prices on the home page are planning figures.
+## Features
 
-## Run it
+### Chemistry (complete)
+- **Interactive periodic table** with all 118 elements, laid out on the real 18-column grid (including the lanthanoid/actinoid rows and placeholders).
+- **Category legend filter** — click a category (alkali metals, noble gasses, etc.) to highlight it and dim the rest.
+- **Element detail** — click any element to open an enlarged, animated Bohr-model atom with atomic number, mass, electron shells and a short description.
+- **Reaction Lab** — switch to reaction mode, pick **two elements**, and watch an animation of the atoms combining into a product, complete with a balanced equation and energy note (exothermic/endothermic). ~20 classic reactions are included (e.g. `2Na + Cl2 -> 2NaCl`, `2H2 + O2 -> 2H2O`).
+
+### Biology — Human Anatomy Explorer
+- **Body-system explorer** — a detailed front-view SVG silhouette with five selectable systems: Cardiovascular, Respiratory, Digestive, Nervous, and Skeletal. Selecting a system highlights it and dims the rest.
+- **Organ drill-down** — with a system active, click an organ (heart, lungs, brain, spine, stomach, etc.) to read its fundamental purpose, a 3-step physiological cycle, and inter-system dependencies.
+- **System Bridge demo** — a "Demo: CO Warning" button triggers a carbon-monoxide alert banner; "Simulate Impact" shows how CO affects the cardiovascular and respiratory systems, tinting the affected organs.
+
+### Physics (early preview)
+- **Projectile motion simulation** — adjust angle, speed and gravity with live sliders and watch the trajectory + a ball animate, with computed range, max height and flight time.
+- A roadmap card lists the next planned simulations (circuits, waves, optics).
+
+### Geography — Discover Rwanda
+- **Interactive map** — a geographically accurate, clickable map of Rwanda's five provinces, rendered from real ADM1 boundary data ([geoBoundaries](https://www.geoboundaries.org), CC BY 4.0) fetched at runtime and projected to SVG. Falls back to a schematic if offline.
+- **Province & district explorer** — browse the five provinces (Kigali City, Northern, Southern, Eastern, Western), each with its districts and capital.
+- **Tourism highlights** — filterable cards for top attractions (Volcanoes NP, Akagera, Nyungwe, Lake Kivu, King's Palace, Kigali Genocide Memorial, and more) by province and category.
+
+### Plans — Study plans by level
+- Choose a difficulty level (**Foundations**, **Intermediate**, **Advanced & Complex**) and follow a guided study track per subject, with topics, duration, and outcomes. Tracks link straight into the interactive modules.
+
+### Dashboard (accounts, courses, enrollment)
+- **Mock auth** — sign up or log in as a **student** or **teacher**. Accounts and sessions are stored in `localStorage` (no backend). Passwords are stored only as a salted hash.
+- **Students** — browse the course catalog, enroll/leave courses, and see "My Courses".
+- **Teachers** — publish standalone courses (title, description, subject, and a list of lessons), see how many students enrolled, and delete their courses.
+- **Demo teacher:** the login page has an “Enter as the demo teacher” button. It opens Dr. Ada Meyer’s account without a password. A few starter courses are seeded on first run.
+
+> The data layer in `src/data/store.ts` is intentionally isolated so it can later be swapped for a real backend/API without touching the UI.
+
+## Getting started
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:5194](http://localhost:5194).
+Then open the printed local URL (usually `http://localhost:5173`).
+
+### Build for production
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## What you can do
-
-- **Chemistry.** All 118 elements on the 18-column table, including the lanthanide and actinide rows. Filter by category, open a Bohr model, or pick two elements in the reaction lab. About twenty combinations include a balanced equation and an energy note.
-- **Biology.** A front-view figure with cardiovascular, respiratory, digestive, nervous, and skeletal systems. Open an organ for its job, a three-step cycle, and what it depends on. The CO warning marks the heart and lungs.
-- **Physics.** Projectile motion with angle, speed, and gravity. Range, max height, and flight time use the no-drag formulas. Circuits, waves, and optics are listed and not simulated.
-- **Geography.** Rwanda's five provinces from the [geoBoundaries](https://www.geoboundaries.org) ADM1 file (CC BY 4.0), fetched when the page opens. A bundled copy is the next fallback, then a schematic. Districts, capitals, and a filterable set of places sit beside the map.
-- **Plans.** Foundations, intermediate, and advanced tracks for each subject, linked into the benches.
-- **Dashboard.** Open the seeded teacher or student with the demo buttons, or create your own account. Students enroll and leave courses. Teachers publish and delete courses. The demo profiles have no password.
-
 ## Project structure
 
 ```
 src/
-  components/     layout, Bohr model, body diagram, UI primitives
-  data/           elements, reactions, anatomy, Rwanda, plans, local store
-  pages/          home, four benches, plans, dashboard
-public/geo/       bundled geoBoundaries extract
+  components/
+    AtomModel/       # reusable animated Bohr-model atom
+    Layout/          # top nav + page chrome
+  data/
+    elements.ts      # all 118 elements (typed)
+    reactions.ts     # curated reaction dataset
+    organs.ts        # organ data for biology
+  pages/
+    Home.tsx
+    Chemistry/       # periodic table, element detail, reaction lab
+    Biology/         # anatomy viewer + organ panel
+    Physics/         # projectile simulation + roadmap
 ```
+
+## Roadmap
+- Chemistry: more reactions, reaction categories, search.
+- Biology: full organ set and additional body layers, zoomable regions.
+- Physics: circuits, waves and optics simulations.
+- Platform: accounts, saved progress, and quizzes.

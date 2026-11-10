@@ -1,0 +1,192 @@
+.reaction-lab {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.reaction-lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.reaction-lab-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.reaction-clear {
+  background: none;
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.reaction-clear:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.reaction-hint {
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---- Animated stage ---- */
+.reaction-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  margin: 8px 0 18px;
+}
+
+.react-atom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform 1200ms ease, opacity 500ms ease;
+}
+
+.react-atom-name {
+  font-size: 0.8rem;
+  color: currentColor;
+}
+
+.react-plus {
+  font-size: 1.6rem;
+  color: var(--text-dim);
+  transition: opacity 400ms;
+}
+
+/* approach: atoms drift toward the centre */
+.phase-approach .react-atom-a {
+  transform: translateX(30px);
+}
+.phase-approach .react-atom-b {
+  transform: translateX(-30px);
+}
+
+/* combine: atoms overlap and fade */
+.phase-combine .react-atom-a {
+  transform: translateX(60px) scale(0.85);
+  opacity: 0.35;
+}
+.phase-combine .react-atom-b {
+  transform: translateX(-60px) scale(0.85);
+  opacity: 0.35;
+}
+.phase-combine .react-plus {
+  opacity: 0;
+}
+
+/* done: reactant atoms hide, product appears */
+.phase-done .react-atom {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.phase-done .react-plus {
+  opacity: 0;
+}
+
+.react-product {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  animation: product-pop 500ms ease;
+}
+
+.react-product-formula {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--metalloid);
+  text-shadow: 0 0 24px currentColor;
+}
+
+@keyframes product-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ---- Result panel ---- */
+.reaction-result {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 16px;
+}
+
+.reaction-equation {
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.reaction-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.reaction-badge {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.reaction-badge.exothermic {
+  background: rgba(253, 133, 114, 0.18);
+  color: var(--transition-metal);
+}
+
+.reaction-badge.endothermic {
+  background: rgba(117, 159, 255, 0.18);
+  color: var(--noble-gas);
+}
+
+.reaction-desc {
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+.reaction-replay {
+  background: none;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+.reaction-replay:hover {
+  border-color: var(--metalloid);
+  color: var(--metalloid);
+}
+
+.reaction-nodata {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 16px;
+  color: var(--text);
+}
+
+.reaction-nodata-sub {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}

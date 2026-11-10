@@ -1,0 +1,425 @@
+.geo-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.geo-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.1), rgba(96, 165, 250, 0.08));
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 28px;
+}
+
+.geo-flag {
+  font-size: 2rem;
+}
+
+.geo-hero-text h1 {
+  margin: 8px 0 8px;
+  font-size: 2rem;
+}
+
+.geo-hero-text p {
+  color: var(--text-dim);
+  max-width: 620px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.geo-hero-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.geo-hero-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-num {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--post-transition-metal);
+}
+
+.stat-cap {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+}
+
+/* Provinces */
+.province-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.province-tab {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: 150ms;
+}
+
+.province-tab:hover {
+  border-color: var(--pc, var(--post-transition-metal));
+}
+
+.province-tab.active {
+  color: var(--bg-color);
+}
+
+.province-explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+.map-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.rwanda-map {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.map-region {
+  cursor: pointer;
+}
+
+.map-region path {
+  transition: fill-opacity 180ms ease, stroke-width 180ms ease, filter 180ms ease;
+}
+
+.map-region:hover path {
+  fill-opacity: 0.6;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.map-region.active path {
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+.map-region.dim path {
+  fill-opacity: 0.14 !important;
+}
+
+.map-label {
+  transition: opacity 180ms ease;
+}
+
+.map-label.dim {
+  opacity: 0.25;
+}
+
+.region-name {
+  fill: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 2.4px;
+}
+
+.capital-dot {
+  fill: #ffffff;
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 1;
+}
+
+.capital-name {
+  fill: #e8ecf3;
+  font-size: 8.5px;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 2px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: none;
+  color: var(--text-dim);
+}
+
+.legend-item.active,
+.legend-item:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.map-hint {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.map-attribution {
+  margin: 6px 0 0;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-align: center;
+  opacity: 0.75;
+}
+
+.map-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.map-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 300px;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.map-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--panel-border);
+  border-top-color: var(--post-transition-metal);
+  animation: map-spin 800ms linear infinite;
+}
+
+@keyframes map-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.province-detail {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-left-width: 4px;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.province-detail.placeholder {
+  border-left-width: 1px;
+}
+
+.districts-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.district-chip.clickable {
+  cursor: pointer;
+}
+
+.district-chip.clickable:hover {
+  border-color: var(--post-transition-metal);
+  color: var(--post-transition-metal);
+}
+
+.province-detail-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.province-detail-head h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.province-capital {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.province-detail p {
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.district-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.district-chip {
+  font-size: 0.82rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+}
+
+/* Attractions */
+.geo-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.geo-filters h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: none;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cat-btn.active,
+.cat-btn:hover {
+  color: var(--post-transition-metal);
+  border-color: var(--post-transition-metal);
+}
+
+.attraction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.attraction-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-top: 3px solid var(--pc, var(--post-transition-metal));
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.attraction-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.attraction-cat {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  color: var(--pc, var(--post-transition-metal));
+}
+
+.attraction-loc {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-align: right;
+}
+
+.attraction-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.attraction-card p {
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin: 0 0 14px;
+  flex: 1;
+}
+
+.attraction-best {
+  font-size: 0.85rem;
+  color: var(--text);
+  border-top: 1px solid var(--panel-border);
+  padding-top: 12px;
+}
+
+.best-label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+
+.geo-empty {
+  color: var(--text-dim);
+}
+
+@media (max-width: 820px) {
+  .province-explorer {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .geo-hero-stats {
+    width: 100%;
+    justify-content: space-around;
+  }
+}

@@ -1,41 +1,35 @@
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom"
-import { SiteChrome } from "@/components/Layout/SiteChrome.tsx"
-import { PageWrap } from "@/components/PageIntro.tsx"
-import { Button } from "@/components/ui/button.tsx"
-import { BiologyPage } from "@/pages/BiologyPage.tsx"
-import { ChemistryPage } from "@/pages/ChemistryPage.tsx"
-import { DashboardPage } from "@/pages/DashboardPage.tsx"
-import { GeographyPage } from "@/pages/GeographyPage.tsx"
-import { HomePage } from "@/pages/HomePage.tsx"
-import { PhysicsPage } from "@/pages/PhysicsPage.tsx"
-import { PlansPage } from "@/pages/PlansPage.tsx"
+import { Routes, Route } from 'react-router-dom'
+import Layout from './components/Layout/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
+import Home from './pages/Home'
+import Chemistry from './pages/Chemistry/Chemistry'
+import Biology from './pages/Biology/Biology'
+import Physics from './pages/Physics/Physics'
+import Geography from './pages/Geography/Geography'
+import Plans from './pages/Plans/Plans'
+import Login from './pages/Auth/Login'
+import Dashboard from './pages/Dashboard/Dashboard'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <Layout>
       <Routes>
-        <Route element={<SiteChrome />}>
-          <Route index element={<HomePage />} />
-          <Route path="chemistry" element={<ChemistryPage />} />
-          <Route path="biology" element={<BiologyPage />} />
-          <Route path="physics" element={<PhysicsPage />} />
-          <Route path="geography" element={<GeographyPage />} />
-          <Route path="plans" element={<PlansPage />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route
-            path="*"
-            element={
-              <PageWrap>
-                <h1 className="font-display text-4xl font-semibold">That page is not on the lab map.</h1>
-                <p className="mt-3 text-muted">The benches are chemistry, biology, physics, geography, plans, and the dashboard.</p>
-                <Button asChild className="mt-6">
-                  <Link to="/">Back to Pixel Hills</Link>
-                </Button>
-              </PageWrap>
-            }
-          />
-        </Route>
+        <Route path="/" element={<Home />} />
+        <Route path="/chemistry" element={<Chemistry />} />
+        <Route path="/biology" element={<Biology />} />
+        <Route path="/physics" element={<Physics />} />
+        <Route path="/geography" element={<Geography />} />
+        <Route path="/plans" element={<Plans />} />
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-    </BrowserRouter>
+    </Layout>
   )
 }

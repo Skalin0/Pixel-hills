@@ -1,199 +1,213 @@
-export type Energy = "exothermic" | "endothermic"
+export type ReactionType = 'exothermic' | 'endothermic'
 
-export type Reaction = {
-  id: string
-  pair: [string, string]
+export interface Reaction {
+  /** The two reactant element symbols. */
+  reactants: [string, string]
+  productName: string
+  productFormula: string
+  /** A balanced chemical equation, e.g. "2Na + Cl2 -> 2NaCl". */
   equation: string
-  product: string
-  energy: Energy
-  note: string
+  energy: ReactionType
+  description: string
 }
 
-export const REACTIONS: Reaction[] = [
+/** Build a stable lookup key from two symbols, order-independent. */
+export function pairKey(a: string, b: string): string {
+  return [a, b].sort().join('-')
+}
+
+const reactionList: Reaction[] = [
   {
-    id: "nacl",
-    pair: ["Na", "Cl"],
-    equation: "2Na + Cl₂ → 2NaCl",
-    product: "NaCl",
-    energy: "exothermic",
-    note: "Sodium gives up an electron and chlorine takes it. Forming the ionic lattice releases energy.",
+    reactants: ['Na', 'Cl'],
+    productName: 'Sodium chloride (table salt)',
+    productFormula: 'NaCl',
+    equation: '2Na + Cl\u2082 \u2192 2NaCl',
+    energy: 'exothermic',
+    description:
+      'Sodium gives up its single outer electron to chlorine, forming ionic bonds. The reaction is violent and releases bright yellow light.',
   },
   {
-    id: "h2o",
-    pair: ["H", "O"],
-    equation: "2H₂ + O₂ → 2H₂O",
-    product: "H₂O",
-    energy: "exothermic",
-    note: "Hydrogen burns in oxygen. The O–H bonds in water hold less energy than the bonds that broke, so the mix heats up.",
+    reactants: ['H', 'O'],
+    productName: 'Water',
+    productFormula: 'H2O',
+    equation: '2H\u2082 + O\u2082 \u2192 2H\u2082O',
+    energy: 'exothermic',
+    description:
+      'Hydrogen burns in oxygen, sharing electrons in covalent bonds and releasing a large amount of energy as heat and light.',
   },
   {
-    id: "mgo",
-    pair: ["Mg", "O"],
-    equation: "2Mg + O₂ → 2MgO",
-    product: "MgO",
-    energy: "exothermic",
-    note: "Magnesium ribbon burns with a white flame and leaves a white oxide ash.",
+    reactants: ['H', 'Cl'],
+    productName: 'Hydrogen chloride',
+    productFormula: 'HCl',
+    equation: 'H\u2082 + Cl\u2082 \u2192 2HCl',
+    energy: 'exothermic',
+    description:
+      'Hydrogen and chlorine combine explosively in light to form hydrogen chloride gas, which dissolves in water to make hydrochloric acid.',
   },
   {
-    id: "fe2o3",
-    pair: ["Fe", "O"],
-    equation: "4Fe + 3O₂ → 2Fe₂O₃",
-    product: "Fe₂O₃",
-    energy: "exothermic",
-    note: "This is the slow rust reaction sped up. Iron(III) oxide is the red-brown product.",
+    reactants: ['Mg', 'O'],
+    productName: 'Magnesium oxide',
+    productFormula: 'MgO',
+    equation: '2Mg + O\u2082 \u2192 2MgO',
+    energy: 'exothermic',
+    description:
+      'Magnesium burns with a brilliant white flame, transferring electrons to oxygen to form a white powdery oxide.',
   },
   {
-    id: "al2o3",
-    pair: ["Al", "O"],
-    equation: "4Al + 3O₂ → 2Al₂O₃",
-    product: "Al₂O₃",
-    energy: "exothermic",
-    note: "The oxide layer is thin and tight, which is why aluminium looks stable in air.",
+    reactants: ['C', 'O'],
+    productName: 'Carbon dioxide',
+    productFormula: 'CO2',
+    equation: 'C + O\u2082 \u2192 CO\u2082',
+    energy: 'exothermic',
+    description:
+      'Carbon burns in oxygen to release energy and form carbon dioxide, the gas we exhale and plants absorb.',
   },
   {
-    id: "co2",
-    pair: ["C", "O"],
-    equation: "C + O₂ → CO₂",
-    product: "CO₂",
-    energy: "exothermic",
-    note: "Complete combustion of carbon. A limited air supply would stop at carbon monoxide instead.",
+    reactants: ['H', 'N'],
+    productName: 'Ammonia',
+    productFormula: 'NH3',
+    equation: 'N\u2082 + 3H\u2082 \u2192 2NH\u2083',
+    energy: 'exothermic',
+    description:
+      'In the Haber process, nitrogen and hydrogen combine under pressure to form ammonia, the basis of modern fertilizers.',
   },
   {
-    id: "nh3",
-    pair: ["N", "H"],
-    equation: "N₂ + 3H₂ → 2NH₃",
-    product: "NH₃",
-    energy: "exothermic",
-    note: "The Haber combination is exothermic, but the nitrogen triple bond means it still needs a catalyst, pressure, and heat to run at a useful rate.",
+    reactants: ['Fe', 'O'],
+    productName: 'Iron(III) oxide (rust)',
+    productFormula: 'Fe2O3',
+    equation: '4Fe + 3O\u2082 \u2192 2Fe\u2082O\u2083',
+    energy: 'exothermic',
+    description:
+      'Iron reacts slowly with oxygen and moisture to form reddish-brown rust.',
   },
   {
-    id: "kcl",
-    pair: ["K", "Cl"],
-    equation: "2K + Cl₂ → 2KCl",
-    product: "KCl",
-    energy: "exothermic",
-    note: "Potassium is more eager to lose its outer electron than sodium is, so the combination is vigorous.",
+    reactants: ['Ca', 'O'],
+    productName: 'Calcium oxide (quicklime)',
+    productFormula: 'CaO',
+    equation: '2Ca + O\u2082 \u2192 2CaO',
+    energy: 'exothermic',
+    description:
+      'Calcium burns in oxygen to form quicklime, widely used in cement and steelmaking.',
   },
   {
-    id: "zns",
-    pair: ["Zn", "S"],
-    equation: "Zn + S → ZnS",
-    product: "ZnS",
-    energy: "exothermic",
-    note: "A classic bench reaction: powdered zinc and sulfur flash when heated and leave zinc sulfide.",
+    reactants: ['K', 'Cl'],
+    productName: 'Potassium chloride',
+    productFormula: 'KCl',
+    equation: '2K + Cl\u2082 \u2192 2KCl',
+    energy: 'exothermic',
+    description:
+      'Potassium reacts vigorously with chlorine, forming a salt used as a fertilizer and salt substitute.',
   },
   {
-    id: "fes",
-    pair: ["Fe", "S"],
-    equation: "Fe + S → FeS",
-    product: "FeS",
-    energy: "exothermic",
-    note: "Heated iron filings and sulfur glow and fuse into iron(II) sulfide, which a magnet will not pick up.",
+    reactants: ['Li', 'Cl'],
+    productName: 'Lithium chloride',
+    productFormula: 'LiCl',
+    equation: '2Li + Cl\u2082 \u2192 2LiCl',
+    energy: 'exothermic',
+    description:
+      'Lithium donates an electron to chlorine, forming a hygroscopic salt used in dehumidifiers.',
   },
   {
-    id: "hcl",
-    pair: ["H", "Cl"],
-    equation: "H₂ + Cl₂ → 2HCl",
-    product: "HCl",
-    energy: "exothermic",
-    note: "A spark or light is enough to set the mixture off. Hydrogen chloride dissolves to make hydrochloric acid.",
+    reactants: ['Na', 'O'],
+    productName: 'Sodium oxide',
+    productFormula: 'Na2O',
+    equation: '4Na + O\u2082 \u2192 2Na\u2082O',
+    energy: 'exothermic',
+    description:
+      'Sodium tarnishes quickly in air as it reacts with oxygen to form a white oxide.',
   },
   {
-    id: "cao",
-    pair: ["Ca", "O"],
-    equation: "2Ca + O₂ → 2CaO",
-    product: "CaO",
-    energy: "exothermic",
-    note: "Calcium oxide is quicklime. Adding water later slakes it to calcium hydroxide.",
+    reactants: ['Al', 'O'],
+    productName: 'Aluminium oxide',
+    productFormula: 'Al2O3',
+    equation: '4Al + 3O\u2082 \u2192 2Al\u2082O\u2083',
+    energy: 'exothermic',
+    description:
+      'Aluminium forms a thin, tough oxide layer that protects the metal underneath from further corrosion.',
   },
   {
-    id: "mgcl2",
-    pair: ["Mg", "Cl"],
-    equation: "Mg + Cl₂ → MgCl₂",
-    product: "MgCl₂",
-    energy: "exothermic",
-    note: "Magnesium burns in chlorine with a bright flame and leaves the chloride salt.",
+    reactants: ['H', 'S'],
+    productName: 'Hydrogen sulfide',
+    productFormula: 'H2S',
+    equation: 'H\u2082 + S \u2192 H\u2082S',
+    energy: 'exothermic',
+    description:
+      'Hydrogen and sulfur form a toxic gas famous for its rotten-egg smell.',
   },
   {
-    id: "p4o10",
-    pair: ["P", "O"],
-    equation: "P₄ + 5O₂ → P₄O₁₀",
-    product: "P₄O₁₀",
-    energy: "exothermic",
-    note: "White phosphorus ignites in air. The oxide is the anhydride of phosphoric acid.",
+    reactants: ['Cu', 'O'],
+    productName: 'Copper(II) oxide',
+    productFormula: 'CuO',
+    equation: '2Cu + O\u2082 \u2192 2CuO',
+    energy: 'exothermic',
+    description:
+      'Heated copper reacts with oxygen, its shiny surface turning black with copper oxide.',
   },
   {
-    id: "so2",
-    pair: ["S", "O"],
-    equation: "S + O₂ → SO₂",
-    product: "SO₂",
-    energy: "exothermic",
-    note: "Sulfur burns with a blue flame. The sharp gas is sulfur dioxide.",
+    reactants: ['Zn', 'O'],
+    productName: 'Zinc oxide',
+    productFormula: 'ZnO',
+    equation: '2Zn + O\u2082 \u2192 2ZnO',
+    energy: 'exothermic',
+    description:
+      'Zinc burns with a blue-green flame to form zinc oxide, used in sunscreen and ointments.',
   },
   {
-    id: "li2o",
-    pair: ["Li", "O"],
-    equation: "4Li + O₂ → 2Li₂O",
-    product: "Li₂O",
-    energy: "exothermic",
-    note: "Lithium is the alkali metal that prefers the plain oxide, rather than a peroxide, when it burns in air.",
+    reactants: ['C', 'H'],
+    productName: 'Methane',
+    productFormula: 'CH4',
+    equation: 'C + 2H\u2082 \u2192 CH\u2084',
+    energy: 'exothermic',
+    description:
+      'Carbon and hydrogen combine to form methane, the main component of natural gas.',
   },
   {
-    id: "ag2s",
-    pair: ["Ag", "S"],
-    equation: "2Ag + S → Ag₂S",
-    product: "Ag₂S",
-    energy: "exothermic",
-    note: "This is the black tarnish on silver. Sulfur compounds in air are enough to start it.",
+    reactants: ['Ca', 'Cl'],
+    productName: 'Calcium chloride',
+    productFormula: 'CaCl2',
+    equation: 'Ca + Cl\u2082 \u2192 CaCl\u2082',
+    energy: 'exothermic',
+    description:
+      'Calcium reacts with chlorine to form a salt used for de-icing roads and drying gases.',
   },
   {
-    id: "alcl3",
-    pair: ["Al", "Cl"],
-    equation: "2Al + 3Cl₂ → 2AlCl₃",
-    product: "AlCl₃",
-    energy: "exothermic",
-    note: "Hot aluminium reacts with chlorine to make aluminium chloride, a Lewis acid used in synthesis.",
+    reactants: ['H', 'F'],
+    productName: 'Hydrogen fluoride',
+    productFormula: 'HF',
+    equation: 'H\u2082 + F\u2082 \u2192 2HF',
+    energy: 'exothermic',
+    description:
+      'Hydrogen and fluorine react explosively even in the dark, forming hydrogen fluoride.',
   },
   {
-    id: "h2s",
-    pair: ["H", "S"],
-    equation: "H₂ + S → H₂S",
-    product: "H₂S",
-    energy: "exothermic",
-    note: "Hydrogen sulfide is the gas that smells of rotten eggs. It is toxic well before the smell feels strong.",
+    reactants: ['O', 'S'],
+    productName: 'Sulfur dioxide',
+    productFormula: 'SO2',
+    equation: 'S + O\u2082 \u2192 SO\u2082',
+    energy: 'exothermic',
+    description:
+      'Sulfur burns in oxygen with a blue flame to form sulfur dioxide, a pungent gas linked to acid rain.',
   },
   {
-    id: "fecl3",
-    pair: ["Fe", "Cl"],
-    equation: "2Fe + 3Cl₂ → 2FeCl₃",
-    product: "FeCl₃",
-    energy: "exothermic",
-    note: "Hot iron and chlorine give iron(III) chloride, not the chloride of iron(II).",
-  },
-  {
-    id: "no",
-    pair: ["N", "O"],
-    equation: "N₂ + O₂ → 2NO",
-    product: "NO",
-    energy: "endothermic",
-    note: "Breaking the nitrogen triple bond costs more than the new bonds return. The combination runs only at high temperature, as in a lightning bolt or an engine.",
-  },
-  {
-    id: "cs2",
-    pair: ["C", "S"],
-    equation: "C + 2S → CS₂",
-    product: "CS₂",
-    energy: "endothermic",
-    note: "Carbon disulfide is one of the few common compounds whose formation from the elements absorbs heat.",
+    reactants: ['K', 'O'],
+    productName: 'Potassium oxide',
+    productFormula: 'K2O',
+    equation: '4K + O\u2082 \u2192 2K\u2082O',
+    energy: 'exothermic',
+    description:
+      'Potassium reacts rapidly with oxygen; the metal must be stored under oil to keep it from oxidizing.',
   },
 ]
 
-const index = new Map<string, Reaction>()
-for (const reaction of REACTIONS) {
-  const key = [...reaction.pair].sort().join("|")
-  index.set(key, reaction)
+const reactionMap: Record<string, Reaction> = Object.fromEntries(
+  reactionList.map((r) => [pairKey(r.reactants[0], r.reactants[1]), r]),
+)
+
+export function getReaction(a: string, b: string): Reaction | undefined {
+  return reactionMap[pairKey(a, b)]
 }
 
-export function findReaction(symbolA: string, symbolB: string): Reaction | undefined {
-  return index.get([symbolA, symbolB].sort().join("|"))
-}
+/** All element symbols that appear in at least one known reaction. */
+export const reactiveSymbols = new Set(
+  reactionList.flatMap((r) => r.reactants),
+)

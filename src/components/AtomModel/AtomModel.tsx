@@ -1,64 +1,67 @@
-import { CATEGORY_META, type ElementRecord } from "@/data/elements.ts"
+import { CSSProperties } from 'react'
+import './AtomModel.css'
 
-type AtomModelProps = {
-  symbol: string
+interface AtomModelProps {
+  /** Electron shells, innermost first. */
   shells: number[]
+  /** Overall diameter in pixels. */
   size?: number
-  category?: ElementRecord["category"]
-  label?: string
+  /** Whether the orbitals should spin. */
+  animate?: boolean
+  /** Optional nucleus label, e.g. the element symbol. */
+  nucleusLabel?: string
+  className?: string
 }
 
-export function AtomModel({ symbol, shells, size = 220, category, label }: AtomModelProps) {
-  const cx = size / 2
-  const cy = size / 2
-  const maxRadius = size / 2 - 10
-  const nucleus = Math.max(16, size * 0.11)
-  const accent = category ? CATEGORY_META[category].swatch : "#1f6b4a"
+/**
+ * A Bohr-style atom: concentric orbitals with evenly spaced, rotating electrons.
+ * Faithful to the original CSS art, but electron angles/orbital sizing are
+ * computed inline instead of via large Sass loops.
+ */
+export default function AtomModel({
+  shells,
+  size = 220,
+  animate = true,
+  nucleusLabel,
+  className,
+}: AtomModelProps) {
+  const shellCount = shells.length
 
   return (
-    <figure className="flex flex-col items-center" aria-label={label ?? `${symbol} Bohr model`}>
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img">
-        <circle cx={cx} cy={cy} r={nucleus + 8} fill={accent} opacity={0.12} />
-        {shells.map((count, index) => {
-          const radius = nucleus + 14 + ((maxRadius - nucleus - 14) * (index + 1)) / shells.length
-          const dot = count > 18 ? 2.1 : count > 8 ? 3 : 3.6
-          return (
-            <g
-              key={`${index}-${count}`}
-              className={index % 2 === 0 ? "shell-spin" : "shell-spin reverse"}
-              style={{ ["--spin" as string]: `${11 + index * 3.5}s` }}
-            >
-              <circle cx={cx} cy={cy} r={radius} fill="none" stroke={accent} strokeOpacity={0.45} strokeWidth={1} />
-              {Array.from({ length: count }, (_, electron) => {
-                const angle = (electron / count) * Math.PI * 2 - Math.PI / 2
-                return (
-                  <circle
-                    key={electron}
-                    cx={cx + Math.cos(angle) * radius}
-                    cy={cy + Math.sin(angle) * radius}
-                    r={dot}
-                    fill={accent}
-                  />
-                )
-              })}
-            </g>
-          )
-        })}
-        <circle cx={cx} cy={cy} r={nucleus} fill="#1c1915" />
-        <text
-          x={cx}
-          y={cy}
-          textAnchor="middle"
-          dominantBaseline="central"
-          fill="#f3efe6"
-          fontFamily="Space Grotesk, sans-serif"
-          fontSize={nucleus * 0.72}
-          fontWeight={600}
-        >
-          {symbol}
-        </text>
-      </svg>
-      {label ? <figcaption className="mt-1 text-center font-mono text-[11px] text-muted">{label}</figcaption> : null}
-    </figure>
+    <div
+      className={`atom-model${className ? ` ${className}` : ''}`}
+      style={{ width: size, height: size }}
+    >
+      <div className="atom-nucleus">{nucleusLabel}</div>
+
+      {shells.map((electronCount, shellIndex) => {
+        // Innermost orbital is smallest; each outer shell grows toward the edge.
+        const inset = ((shellIndex + 1) / (shellCount + 1)) * 50
+        const duration = 22 - shellIndex * 2.4
+        const orbitalStyle: CSSProperties = {
+          inset: `${inset}%`,
+          animationDuration: `${Math.max(duration, 6)}s`,
+          animationDirection: shellIndex % 2 === 0 ? 'normal' : 'reverse',
+          animationPlayState: animate ? 'running' : 'paused',
+        }
+
+        return (
+          <div className="orbital" style={orbitalStyle} key={shellIndex}>
+            {Array.from({ length: electronCount }).map((_, i) => {
+              const angle = (360 / electronCount) * i
+              return (
+                <div
+                  className="electron"
+                  key={i}
+                  style={{ transform: `rotate(${angle}deg)` }}
+                >
+                  <span className="electron-dot" />
+                </div>
+              )
+            })}
+          </div>
+        )
+      })}
+    </div>
   )
 }

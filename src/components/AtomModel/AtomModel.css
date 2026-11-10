@@ -1,0 +1,53 @@
+.atom-model {
+  position: relative;
+  color: inherit;
+}
+
+.atom-nucleus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font-weight: 700;
+  font-size: 1rem;
+  color: currentColor;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.atom-model .orbital {
+  position: absolute;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.35;
+  animation-name: atom-rotate;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.atom-model .electron {
+  position: absolute;
+  inset: 0;
+}
+
+.atom-model .electron-dot {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  opacity: 0.9;
+}
+
+@keyframes atom-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

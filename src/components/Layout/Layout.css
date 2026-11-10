@@ -1,0 +1,229 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: rgba(23, 27, 34, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--panel-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-collapse {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* Hamburger button (hidden on desktop) */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: none;
+}
+
+.nav-toggle span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 200ms ease, opacity 150ms ease;
+}
+
+.nav-toggle.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.brand-mark {
+  color: var(--post-transition-metal);
+  font-size: 1.4rem;
+  text-shadow: 0 0 12px currentColor;
+}
+
+.app-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-weight: 500;
+  transition: 160ms;
+}
+
+.nav-link:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link.active {
+  color: var(--bg-color);
+  background: var(--post-transition-metal);
+}
+
+.app-auth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.auth-role-tag {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.auth-role-tag.teacher {
+  color: var(--lanthanoid);
+}
+
+.auth-role-tag.student {
+  color: var(--metalloid);
+}
+
+.auth-logout {
+  background: none;
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+}
+
+.auth-logout:hover {
+  color: var(--text);
+  border-color: var(--text-dim);
+}
+
+.auth-login-btn {
+  background: var(--post-transition-metal);
+  color: var(--bg-color);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+}
+
+.app-footer {
+  padding: 18px 24px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--panel-border);
+}
+
+/* ---- Responsive: hamburger menu ---- */
+@media (max-width: 860px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-collapse {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px 24px 22px;
+    background: rgba(20, 24, 30, 0.98);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--panel-border);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+
+    /* Collapsed by default */
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 260ms ease, opacity 200ms ease, padding 260ms ease;
+  }
+
+  .nav-collapse.open {
+    max-height: 80vh;
+    padding-top: 16px;
+    padding-bottom: 22px;
+    opacity: 1;
+    pointer-events: auto;
+    overflow-y: auto;
+  }
+
+  .app-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+
+  .app-auth {
+    justify-content: space-between;
+    border-top: 1px solid var(--panel-border);
+    padding-top: 14px;
+  }
+
+  .auth-login-btn {
+    text-align: center;
+    flex: 1;
+  }
+}

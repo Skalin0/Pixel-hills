@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react"
+// A tiny localStorage-backed data layer that mimics a backend for the dashboard.
+// Everything here is client-side and meant for demo/learning use only.
+// Account passwords are stored as a salted hash, never as the password itself.
 
-export type Role = "student" | "teacher"
-export type Subject = "Chemistry" | "Biology" | "Physics" | "Geography"
+export type Role = 'student' | 'teacher'
 
-export type User = {
+export type Subject = 'Chemistry' | 'Biology' | 'Physics' | 'General'
+
+export interface User {
   id: string
   name: string
   email: string
@@ -13,319 +16,195 @@ export type User = {
   passwordHash?: string
 }
 
-export type Lesson = {
-  id: string
-  title: string
-  minutes: number
-}
-
-export type Course = {
+export interface Course {
   id: string
   title: string
   description: string
   subject: Subject
   teacherId: string
   teacherName: string
-  lessons: Lesson[]
+  lessons: string[]
+  createdAt: number
 }
 
-export type Enrollment = {
+export interface Enrollment {
+  userId: string
   courseId: string
-  studentId: string
+  enrolledAt: number
 }
 
-type Database = {
-  users: User[]
-  courses: Course[]
-  enrollments: Enrollment[]
-  sessionUserId: string | null
-}
+const KEYS = {
+  users: 'vll_users',
+  courses: 'vll_courses',
+  enrollments: 'vll_enrollments',
+  session: 'vll_session',
+} as const
 
-const KEY = "pixel-hills-lab-v2"
-const LEGACY_KEY = "pixel-hills-lab-v1"
+export const SUBJECTS: Subject[] = ['Chemistry', 'Biology', 'Physics', 'General']
 
-const listeners = new Set<() => void>()
-
-function seed(): Database {
-  return {
-    users: [
-      {
-        id: "teacher-ada",
-        name: "Ada Mukamana",
-        email: "teacher@lab.dev",
-        role: "teacher",
-        demo: true,
-      },
-      {
-        id: "student-jean",
-        name: "Jean Habimana",
-        email: "student@lab.dev",
-        role: "student",
-        demo: true,
-      },
-    ],
-    courses: [
-      {
-        id: "course-salt",
-        title: "Salt, shells, and a flame",
-        description: "A short chemistry course that starts on the periodic table and ends with the sodium–chlorine combination.",
-        subject: "Chemistry",
-        teacherId: "teacher-ada",
-        teacherName: "Ada Mukamana",
-        lessons: [
-          { id: "l1", title: "Find a metal and a halogen", minutes: 20 },
-          { id: "l2", title: "Read a shell diagram", minutes: 25 },
-          { id: "l3", title: "Combine sodium and chlorine", minutes: 20 },
-        ],
-      },
-      {
-        id: "course-breath",
-        title: "One breath, two systems",
-        description: "Follow a breath from the diaphragm to the blood, then see what carbon monoxide interrupts.",
-        subject: "Biology",
-        teacherId: "teacher-ada",
-        teacherName: "Ada Mukamana",
-        lessons: [
-          { id: "l4", title: "Mark the respiratory organs", minutes: 25 },
-          { id: "l5", title: "Where the heart sits", minutes: 20 },
-          { id: "l6", title: "Run the CO warning", minutes: 15 },
-        ],
-      },
-      {
-        id: "course-arc",
-        title: "Flat-ground projectiles",
-        description: "Launch under Earth, Moon, and a high-g preset. No drag, on purpose, so the formulas stay checkable.",
-        subject: "Physics",
-        teacherId: "teacher-ada",
-        teacherName: "Ada Mukamana",
-        lessons: [
-          { id: "l7", title: "Angle and range", minutes: 20 },
-          { id: "l8", title: "Swap the gravity", minutes: 20 },
-          { id: "l9", title: "Recompute T by hand", minutes: 15 },
-        ],
-      },
-    ],
-    enrollments: [{ courseId: "course-arc", studentId: "student-jean" }],
-    sessionUserId: null,
-  }
-}
-
-function randomSalt(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")
-}
-
-async function hashPassword(password: string, salt: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${salt}:${password}`))
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")
-}
-
-function load(): Database {
-  if (typeof localStorage === "undefined") return seed()
-  localStorage.removeItem(LEGACY_KEY)
-  const raw = localStorage.getItem(KEY)
-  if (!raw) {
-    const fresh = seed()
-    localStorage.setItem(KEY, JSON.stringify(fresh))
-    return fresh
-  }
+function read<T>(key: string, fallback: T): T {
   try {
-    const parsed = JSON.parse(raw) as Database
-    if (!parsed.users || !parsed.courses || !parsed.enrollments) throw new Error("bad shape")
-    return parsed
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : fallback
   } catch {
-    const fresh = seed()
-    localStorage.setItem(KEY, JSON.stringify(fresh))
-    return fresh
+    return fallback
   }
 }
 
-function save(db: Database) {
-  localStorage.setItem(KEY, JSON.stringify(db))
-  listeners.forEach((listener) => listener())
+function write<T>(key: string, value: T): void {
+  localStorage.setItem(key, JSON.stringify(value))
 }
 
-function update(mutator: (db: Database) => void) {
-  const db = load()
-  mutator(db)
-  save(db)
-}
-
-export function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
+export function newId(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
   }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
 
-export function currentUser(): User | null {
-  const db = load()
-  if (!db.sessionUserId) return null
-  return db.users.find((user) => user.id === db.sessionUserId) ?? null
+export function randomSalt(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export function allCourses(): Course[] {
-  return load().courses
+export async function hashPassword(password: string, salt: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`${salt}:${password}`),
+  )
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export function enrollmentCount(courseId: string): number {
-  return load().enrollments.filter((row) => row.courseId === courseId).length
+/* ---------------- Users ---------------- */
+export function getUsers(): User[] {
+  return read<User[]>(KEYS.users, [])
 }
 
-export function isEnrolled(courseId: string, studentId: string): boolean {
-  return load().enrollments.some((row) => row.courseId === courseId && row.studentId === studentId)
+export function saveUsers(users: User[]): void {
+  write(KEYS.users, users)
 }
 
-export function myCourses(studentId: string): Course[] {
-  const db = load()
-  const ids = new Set(db.enrollments.filter((row) => row.studentId === studentId).map((row) => row.courseId))
-  return db.courses.filter((course) => ids.has(course.id))
+export function findUserByEmail(email: string): User | undefined {
+  return getUsers().find((u) => u.email.toLowerCase() === email.toLowerCase())
 }
 
-export type AuthResult = { ok: true } | { ok: false; message: string }
-
-export async function login(email: string, password: string): Promise<AuthResult> {
-  const db = load()
-  const user = db.users.find((row) => row.email.toLowerCase() === email.trim().toLowerCase())
-  const mismatch = { ok: false as const, message: "That email and password do not match an account on this browser." }
-  if (!user?.passwordHash || !user.passwordSalt) return mismatch
-  const hash = await hashPassword(password, user.passwordSalt)
-  if (hash !== user.passwordHash) return mismatch
-  db.sessionUserId = user.id
-  save(db)
-  return { ok: true }
+export function addUser(user: User): void {
+  const users = getUsers()
+  users.push(user)
+  saveUsers(users)
 }
 
-export function enterDemo(role: Role): AuthResult {
-  const db = load()
-  const user = db.users.find((row) => row.demo && row.role === role)
-  if (!user) return { ok: false, message: "The demo profile is missing. Reset the demo data and try again." }
-  db.sessionUserId = user.id
-  save(db)
-  return { ok: true }
+/* ---------------- Session ---------------- */
+export function getSessionUserId(): string | null {
+  return read<string | null>(KEYS.session, null)
 }
 
-export function logout() {
-  update((db) => {
-    db.sessionUserId = null
-  })
+export function setSessionUserId(id: string | null): void {
+  write(KEYS.session, id)
 }
 
-export async function signup(input: { name: string; email: string; password: string; role: Role }): Promise<AuthResult> {
-  const name = input.name.trim()
-  const email = input.email.trim().toLowerCase()
-  if (name.length < 2) return { ok: false, message: "Add a name." }
-  if (!email.includes("@") || email.startsWith("@") || email.endsWith("@")) {
-    return { ok: false, message: "Use an email address with an @." }
-  }
-  if (input.password.length < 8) return { ok: false, message: "Use at least 8 characters." }
-  const db = load()
-  if (db.users.some((user) => user.email.toLowerCase() === email)) {
-    return { ok: false, message: "An account with that email is already on this browser." }
-  }
-  const passwordSalt = randomSalt()
-  const passwordHash = await hashPassword(input.password, passwordSalt)
-  const user: User = {
-    id: crypto.randomUUID(),
-    name,
-    email,
-    role: input.role,
-    passwordSalt,
-    passwordHash,
-  }
-  db.users.push(user)
-  db.sessionUserId = user.id
-  save(db)
-  return { ok: true }
+/* ---------------- Courses ---------------- */
+export function getCourses(): Course[] {
+  return read<Course[]>(KEYS.courses, [])
 }
 
-export function publishCourse(input: {
-  title: string
-  description: string
-  subject: Subject
-  lessons: { title: string; minutes: number }[]
-}): AuthResult {
-  const teacher = currentUser()
-  if (!teacher || teacher.role !== "teacher") {
-    return { ok: false, message: "Sign in as a teacher to publish." }
-  }
-  const title = input.title.trim()
-  const description = input.description.trim()
-  const lessons = input.lessons
-    .map((lesson) => ({ title: lesson.title.trim(), minutes: lesson.minutes }))
-    .filter((lesson) => lesson.title.length > 0)
-  if (title.length < 3) return { ok: false, message: "Give the course a title." }
-  if (description.length < 10) return { ok: false, message: "Add a description of at least a sentence." }
-  if (lessons.length === 0) return { ok: false, message: "Add at least one lesson." }
-  if (lessons.some((lesson) => lesson.minutes < 5 || lesson.minutes > 180)) {
-    return { ok: false, message: "Keep each lesson between 5 and 180 minutes." }
-  }
-  update((db) => {
-    db.courses.unshift({
-      id: crypto.randomUUID(),
-      title,
-      description,
-      subject: input.subject,
-      teacherId: teacher.id,
-      teacherName: teacher.name,
-      lessons: lessons.map((lesson) => ({ id: crypto.randomUUID(), ...lesson })),
+export function saveCourses(courses: Course[]): void {
+  write(KEYS.courses, courses)
+}
+
+export function addCourse(course: Course): void {
+  const courses = getCourses()
+  courses.unshift(course)
+  saveCourses(courses)
+}
+
+export function deleteCourse(courseId: string): void {
+  saveCourses(getCourses().filter((c) => c.id !== courseId))
+  saveEnrollments(getEnrollments().filter((e) => e.courseId !== courseId))
+}
+
+/* ---------------- Enrollments ---------------- */
+export function getEnrollments(): Enrollment[] {
+  return read<Enrollment[]>(KEYS.enrollments, [])
+}
+
+export function saveEnrollments(enrollments: Enrollment[]): void {
+  write(KEYS.enrollments, enrollments)
+}
+
+export function isEnrolled(userId: string, courseId: string): boolean {
+  return getEnrollments().some((e) => e.userId === userId && e.courseId === courseId)
+}
+
+export function enroll(userId: string, courseId: string): void {
+  if (isEnrolled(userId, courseId)) return
+  const enrollments = getEnrollments()
+  enrollments.push({ userId, courseId, enrolledAt: Date.now() })
+  saveEnrollments(enrollments)
+}
+
+export function unenroll(userId: string, courseId: string): void {
+  saveEnrollments(
+    getEnrollments().filter((e) => !(e.userId === userId && e.courseId === courseId)),
+  )
+}
+
+export function countEnrollments(courseId: string): number {
+  return getEnrollments().filter((e) => e.courseId === courseId).length
+}
+
+/* ---------------- Seeding ---------------- */
+// Populate a demo teacher and a few starter courses the first time the app runs,
+// so a freshly registered student has something to enroll in.
+export function seedIfEmpty(): void {
+  if (getUsers().length === 0) {
+    const teacherId = newId()
+    addUser({
+      id: teacherId,
+      name: 'Dr. Ada Meyer',
+      email: 'teacher@lab.dev',
+      role: 'teacher',
+      demo: true,
     })
-  })
-  return { ok: true }
-}
 
-export function deleteCourse(courseId: string): AuthResult {
-  const teacher = currentUser()
-  if (!teacher) return { ok: false, message: "Sign in first." }
-  const db = load()
-  const course = db.courses.find((row) => row.id === courseId)
-  if (!course || course.teacherId !== teacher.id) {
-    return { ok: false, message: "You can only delete a course you published." }
-  }
-  db.courses = db.courses.filter((row) => row.id !== courseId)
-  db.enrollments = db.enrollments.filter((row) => row.courseId !== courseId)
-  save(db)
-  return { ok: true }
-}
-
-export function enroll(courseId: string): AuthResult {
-  const student = currentUser()
-  if (!student || student.role !== "student") {
-    return { ok: false, message: "Sign in as a student to enroll." }
-  }
-  const db = load()
-  if (!db.courses.some((course) => course.id === courseId)) {
-    return { ok: false, message: "That course is no longer on this browser." }
-  }
-  if (db.enrollments.some((row) => row.courseId === courseId && row.studentId === student.id)) {
-    return { ok: true }
-  }
-  db.enrollments.push({ courseId, studentId: student.id })
-  save(db)
-  return { ok: true }
-}
-
-export function unenroll(courseId: string): AuthResult {
-  const student = currentUser()
-  if (!student) return { ok: false, message: "Sign in first." }
-  update((db) => {
-    db.enrollments = db.enrollments.filter((row) => !(row.courseId === courseId && row.studentId === student.id))
-  })
-  return { ok: true }
-}
-
-export function resetDemo() {
-  localStorage.removeItem(KEY)
-  save(seed())
-}
-
-export function useLabStore() {
-  const [, setTick] = useState(0)
-  useEffect(() => subscribe(() => setTick((tick) => tick + 1)), [])
-  const user = currentUser()
-  return {
-    user,
-    courses: allCourses(),
-    mine: user?.role === "student" ? myCourses(user.id) : [],
+    if (getCourses().length === 0) {
+      const now = Date.now()
+      const demoCourses: Course[] = [
+        {
+          id: newId(),
+          title: 'Foundations of Chemistry',
+          description:
+            'Meet the elements, learn to read the periodic table, and understand how atoms bond and react.',
+          subject: 'Chemistry',
+          teacherId,
+          teacherName: 'Dr. Ada Meyer',
+          lessons: ['The periodic table', 'Atomic structure', 'Ionic vs covalent bonds', 'Everyday reactions'],
+          createdAt: now,
+        },
+        {
+          id: newId(),
+          title: 'Human Body Basics',
+          description:
+            'Tour the human body layer by layer and discover what each major organ does to keep you alive.',
+          subject: 'Biology',
+          teacherId,
+          teacherName: 'Dr. Ada Meyer',
+          lessons: ['Body systems overview', 'The heart & circulation', 'Lungs & breathing', 'Nutrition for organs'],
+          createdAt: now - 1000,
+        },
+        {
+          id: newId(),
+          title: 'Motion & Forces',
+          description:
+            'Explore how objects move. Experiment with projectile motion, speed, angle and gravity.',
+          subject: 'Physics',
+          teacherId,
+          teacherName: 'Dr. Ada Meyer',
+          lessons: ['Speed & velocity', 'Projectile motion', 'Gravity', 'Putting it together'],
+          createdAt: now - 2000,
+        },
+      ]
+      saveCourses(demoCourses)
+    }
   }
 }

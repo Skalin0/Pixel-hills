@@ -1,0 +1,111 @@
+.detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(8, 10, 14, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: detail-fade 200ms ease;
+}
+
+.detail-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: center;
+  max-width: 640px;
+  width: 100%;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid currentColor;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+
+.detail-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.detail-close:hover {
+  color: var(--text);
+}
+
+.detail-visual {
+  flex: 0 0 240px;
+  display: flex;
+  justify-content: center;
+}
+
+.detail-info {
+  flex: 1;
+  min-width: 220px;
+  color: var(--text);
+}
+
+.detail-category {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: currentColor;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.detail-info h2 {
+  margin: 4px 0 18px;
+  font-size: 1.8rem;
+}
+
+.detail-symbol {
+  color: currentColor;
+  text-shadow: 0 0 12px currentColor;
+}
+
+.detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.detail-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.detail-summary {
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin: 0;
+}
+
+@keyframes detail-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

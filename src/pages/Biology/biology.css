@@ -1,0 +1,405 @@
+/* BioChem Lab — Biology Module Styles (scoped to .biochem-biology) */
+
+.biochem-biology {
+  --bg-primary: #1e293b;
+  --bg-secondary: #0f172a;
+  --bg-panel: #25334a;
+  --bg-tile: #2c3b55;
+  --border-soft: #334155;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-emerald: #10b981;
+  --accent-crimson: #dc143c;
+  --accent-cyan: #06b6d4;
+  --accent-amber: #f59e0b;
+  --accent-violet: #8b5cf6;
+  --accent-bone: #ddd0b8;
+
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: calc(100vh - 130px);
+}
+
+.biochem-biology .module-view {
+  padding: 18px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.biochem-biology .bio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.biochem-biology h2.module-heading {
+  font-size: 18px;
+  margin: 4px 0 16px 0;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.biochem-biology h2.module-heading .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.biochem-biology .panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.biochem-biology .btn {
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-height: 48px;
+}
+.biochem-biology .btn-clear {
+  background: var(--bg-tile);
+  color: var(--text-primary);
+  border: 1px solid var(--border-soft);
+}
+.biochem-biology .btn-clear:hover {
+  background: #3a4a68;
+}
+.biochem-biology .demo-co {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+/* ---------- Layout ---------- */
+.biochem-biology .bio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.biochem-biology .system-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.biochem-biology .sys-btn {
+  border: 1.5px solid var(--border-soft);
+  background: var(--bg-tile);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.3s ease;
+  min-height: 44px;
+}
+.biochem-biology .sys-btn .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.biochem-biology .sys-btn:hover {
+  transform: translateY(-1px);
+}
+.biochem-biology .sys-btn.active {
+  color: #0b1220;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25) inset;
+}
+
+.biochem-biology .body-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.04), transparent 72%);
+  border-radius: 16px;
+  padding: 12px;
+  min-height: 440px;
+  overflow: hidden;
+}
+.biochem-biology #bodySvg {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+}
+.biochem-biology .body-outline {
+  transition: opacity 0.3s ease;
+}
+.biochem-biology #bodySvg.system-focus .body-outline {
+  opacity: 0.45;
+}
+
+.biochem-biology .system-group {
+  opacity: 0.3;
+  transition: all 0.3s ease;
+}
+.biochem-biology .system-group.active-system {
+  opacity: 1;
+}
+.biochem-biology #bodySvg.system-focus .system-group:not(.active-system) {
+  opacity: 0.12;
+}
+
+.biochem-biology #sys-cardiovascular .organ-shape {
+  fill: var(--accent-crimson);
+  stroke: #fca5a5;
+}
+.biochem-biology #sys-cardiovascular .vessel-path {
+  stroke: var(--accent-crimson);
+  fill: none;
+}
+.biochem-biology #sys-respiratory .organ-shape {
+  fill: var(--accent-cyan);
+  stroke: #67e8f9;
+}
+.biochem-biology #sys-respiratory .airway-path {
+  stroke: var(--accent-cyan);
+  fill: none;
+}
+.biochem-biology #sys-digestive .organ-shape {
+  fill: var(--accent-amber);
+  stroke: #fcd34d;
+}
+.biochem-biology #sys-digestive .digest-path {
+  stroke: var(--accent-amber);
+  fill: none;
+}
+.biochem-biology #sys-nervous .organ-shape {
+  fill: var(--accent-violet);
+  stroke: #c4b5fd;
+}
+.biochem-biology #sys-nervous .nerve-path {
+  stroke: var(--accent-violet);
+  fill: none;
+}
+.biochem-biology #sys-skeletal .organ-shape {
+  fill: var(--accent-bone);
+  stroke: #f5edd8;
+}
+.biochem-biology #sys-skeletal .bone-path {
+  stroke: #f5edd8;
+  fill: var(--accent-bone);
+}
+.biochem-biology #sys-skeletal .bone-joint {
+  fill: #c9baa0;
+  stroke: #f5edd8;
+}
+
+.biochem-biology .organ-shape {
+  transition: all 0.3s ease;
+  cursor: default;
+  pointer-events: none;
+}
+.biochem-biology .system-group.active-system .organ-shape,
+.biochem-biology .system-group.active-system g.organ-shape {
+  cursor: pointer;
+  pointer-events: all;
+}
+.biochem-biology .system-group.active-system .organ-shape:hover {
+  filter: brightness(1.28) drop-shadow(0 0 4px currentColor);
+}
+.biochem-biology .organ-shape.organ-selected {
+  filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+  stroke-width: 2.2;
+}
+
+/* ---------- Carbon monoxide warning state ---------- */
+.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .organ-shape,
+.biochem-biology #bodySvg.co-highlight #sys-respiratory .organ-shape {
+  filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.9));
+}
+.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .organ-shape:not([fill='none']),
+.biochem-biology #bodySvg.co-highlight #sys-respiratory .organ-shape:not([fill='none']) {
+  fill: #ea580c;
+}
+.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .vessel-path,
+.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .airway-path,
+.biochem-biology #bodySvg.co-highlight #sys-respiratory .airway-path {
+  stroke: #ea580c;
+}
+
+/* ---------- Info panel ---------- */
+.biochem-biology #bio-info-panel {
+  background: var(--bg-secondary);
+  border-radius: 14px;
+  padding: 20px;
+  border: 1px solid var(--border-soft);
+  max-height: 560px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.biochem-biology #bio-info-panel h3 {
+  margin-top: 0;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.biochem-biology #bio-info-panel .section-label {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin: 16px 0 6px 0;
+  font-weight: 700;
+}
+.biochem-biology #bio-info-panel p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #dbe4f0;
+  margin: 4px 0;
+}
+.biochem-biology #bio-info-panel ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.biochem-biology #bio-info-panel ol li {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #dbe4f0;
+  margin-bottom: 8px;
+}
+.biochem-biology #bio-info-panel ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.biochem-biology #bio-info-panel li {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #dbe4f0;
+  margin-bottom: 6px;
+}
+.biochem-biology #bio-info-panel li strong {
+  color: var(--text-primary);
+}
+.biochem-biology .empty-state {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 40px 10px;
+}
+
+.biochem-biology .impact-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(220, 20, 60, 0.12);
+  border: 1px solid rgba(220, 20, 60, 0.4);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* ---------- System Bridge banner ---------- */
+.biochem-biology .bridge-banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) translateY(-140%);
+  top: 14px;
+  z-index: 200;
+  width: min(560px, 92vw);
+  background: linear-gradient(135deg, #7f1d1d, #431414);
+  border: 1px solid #f87171;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.biochem-biology .bridge-banner.show {
+  transform: translateX(-50%) translateY(0);
+}
+.biochem-biology .bridge-banner .warn-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.biochem-biology .bridge-banner .msg {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.biochem-biology .bridge-banner .msg strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.biochem-biology .bridge-banner button {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 12.5px;
+  background: #fecaca;
+  color: #450a0a;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 40px;
+  transition: all 0.3s ease;
+}
+.biochem-biology .bridge-banner button:hover {
+  background: #fff;
+}
+.biochem-biology .bridge-banner .dismiss {
+  background: transparent;
+  color: #fecaca;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 9px 10px;
+}
+
+@media (max-width: 1024px) {
+  .biochem-biology .module-view {
+    padding: 14px;
+  }
+  .biochem-biology .bio-layout {
+    gap: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .biochem-biology .bio-layout {
+    grid-template-columns: 1fr;
+  }
+  .biochem-biology .body-stage {
+    min-height: 360px;
+  }
+  .biochem-biology #bio-info-panel {
+    max-height: none;
+  }
+}
+@media (max-width: 600px) {
+  .biochem-biology .system-toolbar {
+    gap: 6px;
+  }
+  .biochem-biology .sys-btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+    padding: 10px 10px;
+    font-size: 12px;
+  }
+  .biochem-biology .body-stage {
+    min-height: 320px;
+    padding: 8px;
+  }
+  .biochem-biology #bodySvg {
+    max-width: 280px;
+  }
+}

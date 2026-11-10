@@ -1,0 +1,64 @@
+.chemistry-page {
+  padding: 28px 24px 56px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.chemistry-intro {
+  margin-bottom: 20px;
+}
+
+.chemistry-intro h1 {
+  margin: 0 0 6px;
+  font-size: 2rem;
+}
+
+.chemistry-intro p {
+  color: var(--text-dim);
+  margin: 0 0 14px;
+  max-width: 640px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+}
+
+.mode-btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.mode-btn.active {
+  background: var(--post-transition-metal);
+  color: var(--bg-color);
+}
+
+.chemistry-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.chemistry-layout.with-lab {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+}
+
+.table-wrap {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .chemistry-layout.with-lab {
+    grid-template-columns: 1fr;
+  }
+}
