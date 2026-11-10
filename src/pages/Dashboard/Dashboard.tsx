@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { loadCatalog } from '../../data/store'
 import StudentDashboard from './StudentDashboard'
@@ -44,6 +45,8 @@ export default function Dashboard() {
               Participant ID <strong>{study.participant.id}</strong>
               {' · '}
               {study.participant.group === 'lab' ? 'virtual lab group' : 'textbook group'}
+              {' · '}
+              <Link to="/tests">Study tests</Link>
             </p>
           )}
         </div>

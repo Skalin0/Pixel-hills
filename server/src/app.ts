@@ -10,6 +10,7 @@ import { coursesRouter } from './routes/courses.ts'
 import { enrollmentsRouter } from './routes/enrollments.ts'
 import { researcherRouter } from './routes/researcher.ts'
 import { studyRouter } from './routes/study.ts'
+import { testsRouter } from './routes/tests.ts'
 
 export interface AppOptions {
   db: Sqlite
@@ -64,6 +65,7 @@ export function createApp(options: AppOptions): Express {
   app.use('/api/enrollments', enrollmentsRouter(options.db, options.jwtSecret))
   app.use('/api/study', studyRouter(options.db, options.jwtSecret, contentDir))
   app.use('/api/researcher', researcherRouter(options.db, options.jwtSecret))
+  app.use('/api/tests', testsRouter(options.db, options.jwtSecret, contentDir))
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'unknown error'

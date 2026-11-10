@@ -1,0 +1,81 @@
+{
+  "topic": "human-body-systems",
+  "placeholder": true,
+  "questions": [
+    {
+      "id": "bio-01",
+      "prompt": "Placeholder question. Which system moves blood around the body?",
+      "choices": ["Digestive", "Cardiovascular", "Skeletal", "Respiratory only"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. The heart and blood vessels circulate blood."
+    },
+    {
+      "id": "bio-02",
+      "prompt": "Placeholder question. What is the main job of the lungs?",
+      "choices": ["Pump blood", "Exchange gases", "Digest food", "Support the body"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. The lungs take in oxygen and release carbon dioxide."
+    },
+    {
+      "id": "bio-03",
+      "prompt": "Placeholder question. Which organ pumps blood?",
+      "choices": ["Stomach", "Heart", "Brain", "Femur"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. The heart is the pump of the cardiovascular system."
+    },
+    {
+      "id": "bio-04",
+      "prompt": "Placeholder question. Which system breaks food into nutrients?",
+      "choices": ["Digestive", "Skeletal", "Nervous", "Respiratory"],
+      "correctIndex": 0,
+      "explanation": "Placeholder explanation. The digestive system breaks food down."
+    },
+    {
+      "id": "bio-05",
+      "prompt": "Placeholder question. Which system coordinates the other systems using signals?",
+      "choices": ["Skeletal", "Digestive", "Nervous", "Respiratory"],
+      "correctIndex": 2,
+      "explanation": "Placeholder explanation. The nervous system sends signals that coordinate the body."
+    },
+    {
+      "id": "bio-06",
+      "prompt": "Placeholder question. Bones are part of which system?",
+      "choices": ["Skeletal", "Digestive", "Respiratory", "Circulatory only"],
+      "correctIndex": 0,
+      "explanation": "Placeholder explanation. The skeleton supports and protects organs."
+    },
+    {
+      "id": "bio-07",
+      "prompt": "Placeholder question. Which organ is the main control centre of the nervous system?",
+      "choices": ["Lung", "Liver", "Brain", "Kidney"],
+      "correctIndex": 2,
+      "explanation": "Placeholder explanation. The brain receives and sends nerve signals."
+    },
+    {
+      "id": "bio-08",
+      "prompt": "Placeholder question. Oxygen moves from the lungs into what?",
+      "choices": ["The bones", "The blood", "The stomach acid", "The hair"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. Oxygen enters the blood to be carried to the body."
+    },
+    {
+      "id": "bio-09",
+      "prompt": "Placeholder question. Why does the heart depend on the lungs?",
+      "choices": [
+        "The lungs digest its food",
+        "The lungs supply oxygen for the blood it pumps",
+        "The lungs replace the heart",
+        "The lungs hold the bones in place"
+      ],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. The cardiovascular and respiratory systems work together."
+    },
+    {
+      "id": "bio-10",
+      "prompt": "Placeholder question. Which pair both help keep organs in place and protected?",
+      "choices": ["Skin colour and hair", "Bones and muscles of the trunk", "Only the stomach", "Only the nose"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. The skeleton, with the muscles around it, supports and protects organs."
+    }
+  ]
+}

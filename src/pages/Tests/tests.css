@@ -1,0 +1,127 @@
+.tests-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.tests-page h1 {
+  margin-bottom: 8px;
+}
+
+.tests-lead {
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.test-card {
+  margin-top: 18px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.test-card h2 {
+  margin: 0 0 6px;
+}
+
+.test-card p {
+  margin: 0 0 14px;
+  color: var(--text-dim);
+}
+
+.test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.test-actions select,
+.question-card {
+  width: 100%;
+}
+
+.test-actions select {
+  max-width: 280px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--bg-color);
+  color: var(--text);
+}
+
+.test-actions .auth-submit {
+  width: auto;
+  padding: 10px 16px;
+}
+
+.question-card {
+  margin-top: 18px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.question-progress {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.choice-btn {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--bg-color);
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.choice-btn[aria-pressed='true'] {
+  border-color: var(--post-transition-metal);
+  color: var(--post-transition-metal);
+}
+
+.question-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tests-page .auth-submit {
+  border: none;
+  border-radius: 10px;
+  background: var(--post-transition-metal);
+  color: var(--bg-color);
+  font-weight: 700;
+  padding: 12px 16px;
+}
+
+.tests-page .text-btn {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.tests-page .auth-submit:disabled,
+.tests-page .text-btn:disabled {
+  opacity: 0.45;
+}
+
+.question-nav .auth-submit,
+.question-nav .text-btn {
+  width: auto;
+  min-width: 120px;
+}

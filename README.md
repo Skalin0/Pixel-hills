@@ -68,7 +68,7 @@ There is no passwordless demo button.
 | `npm run dev:server` | API only |
 | `npm run dev` | Lab UI only |
 | `npm run seed` | Development accounts and starter courses |
-| `npm test` | API tests for auth, roles, consent, and group access |
+| `npm test` | API tests for auth, roles, consent, groups, and the quiz rules |
 | `npm run build` | Typecheck the UI and the API, then build the UI |
 | `npm run preview` | Serve the built UI |
 
@@ -92,9 +92,17 @@ New students follow the researcher’s assignment setting:
 
 The researcher dashboard lists participant ID, group, consent version, and completion. Completion stays “In progress” until a later phase marks the study finished. Names and emails are not on that list.
 
+## Tests (phase 3)
+
+Question banks live in `content/questions/`. Each file is one topic. A question has an id, a prompt, two or more choices, one `correctIndex`, and an optional explanation. The sample banks are placeholders: each prompt starts with “Placeholder question.” Replace them with your own items, and do not change an id after a student has started a test.
+
+The pre-test and the post-test use the same question ids. Each attempt stores a shuffle seed plus the question order and the option order, so the order can be rebuilt. A student can submit the pre-test once and the post-test once. The post-test stays locked until the pre-test is submitted. Practice can be repeated, by topic or across all topics.
+
+Every answer is stored with the original choice index, whether it was correct, the start time, the submit time, and the duration. The duration is submit time minus start time, so it includes time spent away from the page. Pre-test and post-test results show a neutral “submitted” screen with no score and no answers. Practice shows the score only, not the correct options. Explanations stay in the question file for you; they are not sent to the browser.
+
 Edit the wording in `content/consent.json`. Bump `version` when the wording changes so earlier acceptances are no longer enough. Edit `content/study-materials.json` and put images in `public/study-materials/`. Paths must look like `/study-materials/reactions.svg`.
 
-## Architecture (phase 1 and 2)
+## Architecture (phase 1 to 3)
 
 ```
 browser (React, port 5194)
@@ -108,8 +116,8 @@ shared/domain.ts          user, course, and enrollment types
 server/migrations/        numbered SQL files, applied once
 server/src/index.ts       starts the API
 server/src/seed.ts        development accounts and starter courses
-server/src/routes/        auth, courses, enrollments, study, researcher
-content/                  consent text and textbook materials (edit these)
+server/src/routes/        auth, courses, enrollments, study, researcher, tests
+content/                  consent text, textbook materials, and question banks
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
 src/data/store.ts         cache the dashboards read; writes go to the API
 src/auth/AuthContext.tsx  login, signup, logout, session check
@@ -143,4 +151,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: pre/post tests, event logs, survey, and export. Consent and group assignment are in place.
+- Study: event logs, survey, and export. Consent, groups, and the pre/post tests are in place.

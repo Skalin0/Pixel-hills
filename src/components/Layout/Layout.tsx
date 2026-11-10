@@ -66,6 +66,11 @@ export default function Layout({ children }: { children: ReactNode }) {
                 Dashboard
               </NavLink>
             )}
+            {study.participant && (
+              <NavLink to="/tests" className={navClass}>
+                Tests
+              </NavLink>
+            )}
             {study.participant?.group === 'control' && (
               <NavLink to="/study-materials" className={navClass}>
                 Study materials

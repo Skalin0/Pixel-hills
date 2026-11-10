@@ -1,0 +1,91 @@
+{
+  "topic": "chemical-reactions",
+  "placeholder": true,
+  "questions": [
+    {
+      "id": "chem-01",
+      "prompt": "Placeholder question. In a chemical equation, where are the reactants written?",
+      "choices": ["On the left", "On the right", "Above the arrow", "Below the arrow"],
+      "correctIndex": 0,
+      "explanation": "Placeholder explanation. Reactants are written on the left of the arrow."
+    },
+    {
+      "id": "chem-02",
+      "prompt": "Placeholder question. What are the substances formed by a reaction called?",
+      "choices": ["Reactants", "Products", "Catalysts", "Mixtures"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. Products are the substances made by the reaction."
+    },
+    {
+      "id": "chem-03",
+      "prompt": "Placeholder question. A balanced equation has the same number of each kind of what on both sides?",
+      "choices": ["Molecules only", "Atoms", "Containers", "Flames"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. Balancing keeps the atom count the same on both sides."
+    },
+    {
+      "id": "chem-04",
+      "prompt": "Placeholder question. A reaction that releases heat is called what?",
+      "choices": ["Endothermic", "Exothermic", "Neutral", "Reversible only"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. Exothermic reactions give out heat."
+    },
+    {
+      "id": "chem-05",
+      "prompt": "Placeholder question. A reaction that takes heat in is called what?",
+      "choices": ["Exothermic", "Endothermic", "Explosive", "Physical"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. Endothermic reactions absorb heat."
+    },
+    {
+      "id": "chem-06",
+      "prompt": "Placeholder question. Which statement matches the law of conservation of mass?",
+      "choices": [
+        "Mass can appear from nowhere",
+        "Mass is lost as heat",
+        "Total mass of reactants equals total mass of products",
+        "Only gases have mass"
+      ],
+      "correctIndex": 2,
+      "explanation": "Placeholder explanation. Atoms are rearranged, not created or destroyed."
+    },
+    {
+      "id": "chem-07",
+      "prompt": "Placeholder question. In 2H2 + O2 -> 2H2O, what is the product?",
+      "choices": ["Hydrogen", "Oxygen", "Water", "Salt"],
+      "correctIndex": 2,
+      "explanation": "Placeholder explanation. Water is the product of that reaction."
+    },
+    {
+      "id": "chem-08",
+      "prompt": "Placeholder question. What does a catalyst do?",
+      "choices": [
+        "It is used up as a reactant",
+        "It speeds the reaction and is not used up",
+        "It stops every reaction",
+        "It changes the products into new elements"
+      ],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. A catalyst changes the rate without being consumed."
+    },
+    {
+      "id": "chem-09",
+      "prompt": "Placeholder question. Sodium and chlorine forming sodium chloride is an example of what?",
+      "choices": ["A physical change only", "A chemical reaction", "Dissolving only", "Melting"],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. A new substance is formed, so it is a chemical reaction."
+    },
+    {
+      "id": "chem-10",
+      "prompt": "Placeholder question. Why must a symbol equation be balanced before you use it?",
+      "choices": [
+        "So it looks longer",
+        "So it shows that atoms are conserved",
+        "So the arrow points left",
+        "So it names only one element"
+      ],
+      "correctIndex": 1,
+      "explanation": "Placeholder explanation. Balancing shows conservation of atoms."
+    }
+  ]
+}

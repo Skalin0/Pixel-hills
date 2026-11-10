@@ -11,6 +11,16 @@ export type StudyStatus = 'in_progress' | 'completed'
 
 export type StudyModule = 'reaction-lab' | 'biology' | 'physics'
 
+export type QuestionTopic = 'chemical-reactions' | 'projectile-motion' | 'human-body-systems'
+
+export type TestKind = 'pre' | 'post' | 'practice'
+
+export const QUESTION_TOPICS: { id: QuestionTopic; label: string }[] = [
+  { id: 'chemical-reactions', label: 'Chemical reactions' },
+  { id: 'projectile-motion', label: 'Projectile motion' },
+  { id: 'human-body-systems', label: 'Human body systems' },
+]
+
 export type Subject = 'Chemistry' | 'Biology' | 'Physics' | 'General'
 
 export interface User {

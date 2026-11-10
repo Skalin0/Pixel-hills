@@ -13,6 +13,8 @@ import Login from './pages/Auth/Login'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Consent from './pages/Consent/Consent'
 import StudyMaterials from './pages/StudyMaterials/StudyMaterials'
+import Tests from './pages/Tests/Tests'
+import TakeTest from './pages/Tests/TakeTest'
 import { ModuleGate } from './study/ModuleGate'
 
 function StudentConsentGate({ children }: { children: ReactNode }) {
@@ -69,6 +71,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <StudyMaterials />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tests"
+            element={
+              <ProtectedRoute>
+                <Tests />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tests/:attemptId"
+            element={
+              <ProtectedRoute>
+                <TakeTest />
               </ProtectedRoute>
             }
           />
