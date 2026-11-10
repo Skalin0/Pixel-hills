@@ -1,3 +1,4 @@
+// Kinyarwanda names and descriptions are a machine draft and need native-speaker review.
 import type { ReactionType } from './reactions'
 
 export interface Compound {

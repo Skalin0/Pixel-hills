@@ -79,6 +79,7 @@
 .choice-btn {
   text-align: left;
   padding: 12px 14px;
+  min-height: 44px;
   border-radius: 12px;
   border: 1px solid var(--panel-border);
   background: var(--bg-color);
@@ -86,7 +87,7 @@
   line-height: 1.4;
 }
 
-.choice-btn[aria-pressed='true'] {
+.choice-btn[aria-checked='true'] {
   border-color: var(--post-transition-metal);
   color: var(--post-transition-metal);
 }
@@ -124,4 +125,25 @@
 .question-nav .text-btn {
   width: auto;
   min-width: 120px;
+  min-height: 44px;
+}
+
+.form-note {
+  color: var(--text);
+  margin: 8px 0 0;
+}
+
+@media (max-width: 640px) {
+  .tests-page {
+    padding: 16px 12px;
+  }
+
+  .question-nav {
+    flex-direction: column;
+  }
+
+  .question-nav .auth-submit,
+  .question-nav .text-btn {
+    width: 100%;
+  }
 }

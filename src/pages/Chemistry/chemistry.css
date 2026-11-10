@@ -50,4 +50,6 @@
 
 .table-wrap {
   min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }

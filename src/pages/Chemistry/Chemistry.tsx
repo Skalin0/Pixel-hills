@@ -82,43 +82,28 @@ export default function Chemistry() {
   return (
     <div className="chemistry-page">
       <div className="chemistry-intro">
-        <h1>{t('Chemistry', 'Kimiyu')}</h1>
-        <p>
-          {mode === 'explore'
-            ? t(
-                'Click any element to inspect its animated atom. Use the legend to filter by category.',
-                'Kanda ku kinyabutabire icyo ari cyo cyose urebe atome yaryo. Koresha ibimenyetso kugira ngo ushake icyiciro.',
-              )
-            : t(
-                'The table stays on top. Under it, open a suggested reaction or combine two compounds such as H2SO4.',
-                'Imbonerahamwe iguma hejuru. Hasi yayo, fungura imihurire isaba cyangwa uhuze ibivanze bibiri nk’urugero H2SO4.',
-              )}
-        </p>
+        <h1>{t('chem.title')}</h1>
+        <p>{mode === 'explore' ? t('chem.exploreHelp') : t('chem.reactionHelp')}</p>
         <div className="mode-switch">
           <button
             className={mode === 'explore' ? 'mode-btn active' : 'mode-btn'}
             onClick={() => switchMode('explore')}
           >
-            {t('Explore', 'Sura')}
+            {t('chem.explore')}
           </button>
           <button
             className={mode === 'reaction' ? 'mode-btn active' : 'mode-btn'}
             onClick={() => switchMode('reaction')}
             disabled={reactionGate === 'loading'}
           >
-            {t('Reaction Lab', 'Laboratwari y’imihurire')}
+            {t('chem.lab')}
           </button>
         </div>
         {blockedNote && (
           <p>
-            {t(
-              'The reaction lab is not available for your study group.',
-              'Laboratwari y’imihurire ntiboneka ku itsinda ryawe ry’ubushakashatsi.',
-            )}{' '}
-            <Link to="/study-materials">{t('Open the study materials', 'Fungura ibikoresho by’isomo')}</Link>
-            {reactionGate === 'consent'
-              ? t(' after you accept the consent form.', ' nyuma yo kwemera urupapuro rw’ubwumvikane.')
-              : '.'}
+            {t('chem.blocked')}{' '}
+            <Link to="/study-materials">{t('chem.materials')}</Link>
+            {reactionGate === 'consent' ? t('chem.afterConsent') : '.'}
           </p>
         )}
       </div>

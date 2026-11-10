@@ -1,5 +1,6 @@
 // School geography of Rwanda: provinces, districts, and lesson cards.
 // The map still uses the real boundaries. These notes are for class, not for tourists.
+// Kinyarwanda lesson text is a machine draft and needs native-speaker review.
 
 export type ProvinceId = 'kigali' | 'northern' | 'southern' | 'eastern' | 'western'
 

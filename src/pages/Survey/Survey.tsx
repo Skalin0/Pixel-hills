@@ -1,17 +1,20 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
+import { useI18n } from '../../i18n/LanguageContext'
+import type { MessageKey } from '../../i18n/locales/en'
 import { fetchSurvey, submitSurvey, type ReadySurvey, type SurveyItem } from '../../survey/api'
 import './survey.css'
 
-const SECTION_LABELS: Record<SurveyItem['section'], string> = {
-  sus: 'System usability',
-  experience: 'Your experience',
-  materials: 'About the materials',
-  comment: 'Comments, optional',
+const SECTION_KEY: Record<SurveyItem['section'], MessageKey> = {
+  sus: 'survey.sus',
+  experience: 'survey.experience',
+  materials: 'survey.materials',
+  comment: 'survey.comment',
 }
 
 export default function Survey() {
   const { user, study, reloadStudy } = useAuth()
+  const { t } = useI18n()
   const [view, setView] = useState<
     | ReadySurvey
     | { state: 'locked'; form: string }
@@ -63,8 +66,8 @@ export default function Survey() {
   if (user?.role !== 'student') {
     return (
       <div className="survey-page">
-        <h1>Survey</h1>
-        <p className="survey-lead">The survey is for students who have joined the study.</p>
+        <h1>{t('survey.title')}</h1>
+        <p className="survey-lead">{t('survey.studentsOnly')}</p>
       </div>
     )
   }
@@ -80,7 +83,7 @@ export default function Survey() {
   if (!view) {
     return (
       <div className="survey-page">
-        <p className="survey-lead">Loading the survey…</p>
+        <p className="survey-lead">{t('survey.loading')}</p>
       </div>
     )
   }
@@ -88,8 +91,8 @@ export default function Survey() {
   if (view.state === 'locked') {
     return (
       <div className="survey-page">
-        <h1>Survey</h1>
-        <p className="survey-lead">Submit the post-test first. The survey opens after that, and you can send it once.</p>
+        <h1>{t('survey.title')}</h1>
+        <p className="survey-lead">{t('survey.locked')}</p>
       </div>
     )
   }
@@ -98,8 +101,8 @@ export default function Survey() {
     return (
       <div className="survey-page">
         <section className="survey-item">
-          <h1>Submitted</h1>
-          <p className="survey-lead">Thank you. Your responses have been submitted. The score is not shown.</p>
+          <h1>{t('test.done')}</h1>
+          <p className="survey-lead">{t('survey.thanks')}</p>
         </section>
       </div>
     )
@@ -136,7 +139,7 @@ export default function Survey() {
         const selectedLabel = view.likert.find((choice) => choice.value === selected)?.label
         return (
           <div key={item.id}>
-            {showSection && <p className="survey-section-label">{SECTION_LABELS[item.section]}</p>}
+            {showSection && <p className="survey-section-label">{t(SECTION_KEY[item.section])}</p>}
             <fieldset className="survey-item">
               <legend>
                 {index + 1}. {item.prompt}
@@ -159,7 +162,7 @@ export default function Survey() {
                     ))}
                   </div>
                   <p className="likert-current">
-                    {typeof selected === 'number' && selectedLabel ? `${selected} · ${selectedLabel}` : 'Choose 1 to 5'}
+                    {typeof selected === 'number' && selectedLabel ? `${selected} · ${selectedLabel}` : t('survey.choose')}
                   </p>
                 </>
               ) : (
@@ -177,7 +180,7 @@ export default function Survey() {
       })}
       {error && <p className="form-error">{error}</p>}
       <button type="submit" className="auth-submit" disabled={busy || !complete}>
-        Submit survey
+        {t('survey.submit')}
       </button>
     </form>
   )

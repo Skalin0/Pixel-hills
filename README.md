@@ -9,7 +9,7 @@
 - **Category legend filter** — click a category (alkali metals, noble gasses, etc.) to highlight it and dim the rest.
 - **Element detail** — click any element to open an enlarged, animated Bohr-model atom with atomic number, mass, electron shells and a short description.
 - **Reaction Lab** — the periodic table stays above the lab. Under it, pick **two elements** or open a suggested reaction. Compound reactions, including sulfuric acid, are chosen from a substance list (for example `H2SO4 + 2NaOH → Na2SO4 + 2H2O`, `Zn + H2SO4 → ZnSO4 + H2`, `Zn + CuSO4 → ZnSO4 + Cu`). About 20 element reactions remain (for example `2Na + Cl2 → 2NaCl`).
-- **Language** — the header has an **EN / KIN** switch. It changes the menus and the learning pages between English and Kinyarwanda. The choice is saved in the browser. Pre-test and post-test questions stay in English so both study groups still see the same paper.
+- **Language** — the header has an **EN / KIN** switch. Menus and lab chrome come from `src/i18n/locales/en.ts` and `src/i18n/locales/rw.ts`. The Kinyarwanda file is a machine draft. While KIN is on, a banner says it needs native-speaker review. The choice is saved in the browser. Pre-test and post-test questions stay in English so both study groups still see the same paper.
 
 ### Biology — Human Anatomy Explorer
 - **Body-system explorer** — a front-view human figure with five selectable systems: Cardiovascular, Respiratory, Digestive, Nervous, and Skeletal. Selecting a system highlights it and dims the rest. Cardiovascular plays a heartbeat with blood leaving the heart and returning through the veins. Nervous shows electrical pulses traveling from the brain down the spinal cord. Digestive shows swallowed food moving down the esophagus into the stomach. The motion pauses when the browser asks for reduced motion.
@@ -141,7 +141,15 @@ A comment that starts with `=` is prefixed with a quote so a spreadsheet does no
 
 Edit the wording in `content/consent.json`. Bump `version` when the wording changes so earlier acceptances are no longer enough. Edit `content/study-materials.json` and put images in `public/study-materials/`. Paths must look like `/study-materials/reactions.svg`.
 
-## Architecture (phase 1 to 6)
+## Offline use (phase 7)
+
+A production build registers `public/sw.js`. The worker caches the app shell and same-origin files (the labs, the Rwanda map, the icons) and never caches `/api`. In development the worker is not registered, so Vite can still refresh the page.
+
+Quiz answers, and the open paper, are written to this browser as the student works. If Submit cannot reach the server, one copy of that attempt is kept in `localStorage`. A refresh without a network still shows that saved paper, or the “do not start this test again” message if Submit was already pressed. Coming back online sends that copy once. A response that says the test was already submitted is treated as success, so a lost reply does not create a second test. The student is told not to start the test again. Activity events already waited in the browser; they now flush as soon as the connection returns.
+
+On a narrow phone the periodic table scrolls sideways so the tiles stay large enough to tap. Map regions and the active body organs can be reached with the keyboard. Focus is drawn with a visible outline, and dim text is lighter on the dark background.
+
+## Architecture (phase 1 to 7)
 
 ```
 browser (React, port 5194)
@@ -161,6 +169,9 @@ content/                  consent text, textbook materials, question banks, and 
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
 src/data/store.ts         cache the dashboards read; writes go to the API
 src/auth/AuthContext.tsx  login, signup, logout, session check
+src/i18n/locales/       English UI strings and the machine-drafted Kinyarwanda
+src/study/submissionQueue.ts  one queued quiz submit per attempt
+public/sw.js            production cache for the app shell; API stays on the network
 ```
 
 A login request checks the body with zod, compares the password with bcrypt, and sets a signed JWT in an httpOnly cookie named `ph_session`. Later requests load the user from SQLite, so the role is never trusted from the browser. Students cannot create courses. Teachers can delete only their own courses. Researcher accounts can delete any course. Each person can list only their own enrollment rows.
@@ -191,4 +202,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: offline use, language, and accessibility. Consent, groups, tests, the activity log, the survey, and the export are in place.
+- Study: unit tests for scoring and group logic, a CI build, and the ethics and deployment notes. Offline use, the language files, and the accessibility pass are in place.

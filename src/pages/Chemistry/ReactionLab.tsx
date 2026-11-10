@@ -12,6 +12,7 @@ import {
 } from '../../data/compounds'
 import AtomModel from '../../components/AtomModel/AtomModel'
 import { useI18n } from '../../i18n/LanguageContext'
+import type { MessageKey } from '../../i18n/locales/en'
 import { logEvent } from '../../study/logEvent'
 import { useModuleActivity } from '../../study/useModuleActivity'
 import './reaction-lab.css'
@@ -26,14 +27,14 @@ interface ReactionLabProps {
 
 type Phase = 'idle' | 'approach' | 'combine' | 'done'
 
-const KIND_LABEL: Record<CompoundReaction['kind'], [string, string]> = {
-  neutralisation: ['Neutralisation', 'Ihungabanya'],
-  'acid-metal': ['Acid and metal', 'Aside n’icyuma'],
-  'acid-carbonate': ['Acid and carbonate', 'Aside na karubonate'],
-  displacement: ['Displacement', 'Igisimburo'],
-  precipitation: ['Precipitation', 'Umukungugu'],
-  reduction: ['Reduction', 'Kugabanya'],
-  combination: ['Combination', 'Guhuza'],
+const KIND_KEY: Record<CompoundReaction['kind'], MessageKey> = {
+  neutralisation: 'chem.neutralisation',
+  'acid-metal': 'chem.acidMetal',
+  'acid-carbonate': 'chem.acidCarbonate',
+  displacement: 'chem.displacement',
+  precipitation: 'chem.precipitation',
+  reduction: 'chem.reduction',
+  combination: 'chem.combination',
 }
 
 export default function ReactionLab({
@@ -94,17 +95,17 @@ export default function ReactionLab({
   const showCompoundStage = Boolean(compoundA && compoundB && !showElementStage)
 
   return (
-    <section className="reaction-lab" aria-label={t('Reaction lab', 'Laboratwari y’imihurire')}>
+    <section className="reaction-lab" aria-label={t('chem.lab')}>
       <div className="reaction-lab-header">
-        <h2>{t('Reaction lab', 'Laboratwari y’imihurire')}</h2>
+        <h2>{t('chem.lab')}</h2>
         {(selected.length > 0 || compoundFormulas.length > 0) && (
           <button className="reaction-clear" type="button" onClick={onClear}>
-            {t('Clear', 'Siba')}
+            {t('chem.clear')}
           </button>
         )}
       </div>
 
-      <h3 className="reaction-subhead">{t('Suggested reactions', 'Imihurire isaba')}</h3>
+      <h3 className="reaction-subhead">{t('chem.suggestions')}</h3>
       <div className="suggestion-list">
         {reactionSuggestions.map((suggestion) => (
           <button
@@ -119,13 +120,8 @@ export default function ReactionLab({
         ))}
       </div>
 
-      <h3 className="reaction-subhead">{t('Build a compound reaction', 'Kora imihurire y’ibivanze')}</h3>
-      <p className="reaction-hint">
-        {t(
-          'Pick two substances below, such as H2SO4 and NaOH. Or pick two elements in the table above.',
-          'Hitamo ibintu bibiri hano hepfo, nk’urugero H2SO4 na NaOH. Cyangwa hitamo ibinyabutabire bibiri ku mbonerahamwe iri hejuru.',
-        )}
-      </p>
+      <h3 className="reaction-subhead">{t('chem.build')}</h3>
+      <p className="reaction-hint">{t('chem.buildHelp')}</p>
       <div className="compound-board">
         {compounds.map((compound) => {
           const on = compoundFormulas.includes(compound.formula)
@@ -146,14 +142,12 @@ export default function ReactionLab({
 
       {selected.length === 1 && (
         <p className="reaction-hint">
-          {t('Selected', 'Wahisemo')}: <strong className={a.category}>{a.name}</strong>.{' '}
-          {t('Choose one more element.', 'Hitamo ikindi kinyabutabire.')}
+          {t('chem.selected')}: <strong className={a.category}>{a.name}</strong>. {t('chem.moreElement')}
         </p>
       )}
       {compoundFormulas.length === 1 && compoundA && (
         <p className="reaction-hint">
-          {t('Selected', 'Wahisemo')}: <strong>{compoundA.formula}</strong>.{' '}
-          {t('Choose one more compound.', 'Hitamo ikindi kivanze.')}
+          {t('chem.selected')}: <strong>{compoundA.formula}</strong>. {t('chem.moreCompound')}
         </p>
       )}
 
@@ -179,11 +173,11 @@ export default function ReactionLab({
         <Result
           equation={elementReaction.equation}
           badge={elementReaction.energy}
-          badgeLabel={t(elementReaction.energy, elementReaction.energy === 'exothermic' ? 'Isohora ubushyuhe' : 'Irya ubushyuhe')}
+          badgeLabel={t(elementReaction.energy === 'exothermic' ? 'chem.exothermic' : 'chem.endothermic')}
           title={elementReaction.productName}
           description={elementReaction.description}
           onReplay={replay}
-          replayLabel={t('Replay animation', 'Subiramo animation')}
+          replayLabel={t('chem.replay')}
         />
       )}
 
@@ -191,22 +185,22 @@ export default function ReactionLab({
         <Result
           equation={compoundReaction.equation}
           badge={compoundReaction.energy}
-          badgeLabel={t(KIND_LABEL[compoundReaction.kind][0], KIND_LABEL[compoundReaction.kind][1])}
+          badgeLabel={t(KIND_KEY[compoundReaction.kind])}
           title={lang === 'rw' ? compoundReaction.productNameRw : compoundReaction.productName}
           description={lang === 'rw' ? compoundReaction.descriptionRw : compoundReaction.description}
           onReplay={replay}
-          replayLabel={t('Replay animation', 'Subiramo animation')}
+          replayLabel={t('chem.replay')}
         />
       )}
 
       {showElementStage && !elementReaction && (
         <div className="reaction-nodata">
           <p>
-            {t('No reaction data yet for', 'Nta mihurire dufite kuri')}{' '}
+            {t('chem.noElement')}{' '}
             <strong className={a.category}>{a.symbol}</strong> + <strong className={b.category}>{b.symbol}</strong>.
           </p>
           <p className="reaction-nodata-sub">
-            {t('Try a suggestion, or a pair like Na + Cl.', 'Gerageza icyifuzo, cyangwa Na + Cl.')}
+            {t('chem.tryElement')}
           </p>
         </div>
       )}
@@ -214,14 +208,11 @@ export default function ReactionLab({
       {showCompoundStage && !compoundReaction && compoundA && compoundB && (
         <div className="reaction-nodata">
           <p>
-            {t('No school reaction is listed for', 'Nta mihurire y’ishuri iri kuri')}{' '}
+            {t('chem.noCompound')}{' '}
             <strong>{compoundA.formula}</strong> + <strong>{compoundB.formula}</strong>.
           </p>
           <p className="reaction-nodata-sub">
-            {t(
-              'Try H2SO4 with NaOH, Zn, or CaCO3.',
-              'Gerageza H2SO4 na NaOH, Zn, cyangwa CaCO3.',
-            )}
+            {t('chem.tryCompound')}
           </p>
         </div>
       )}

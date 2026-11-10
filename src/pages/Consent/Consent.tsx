@@ -1,11 +1,13 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { useI18n } from '../../i18n/LanguageContext'
 import { acceptConsent, fetchConsentForm, type ConsentForm } from '../../study/api'
 import './consent.css'
 
 export default function Consent() {
   const { study, reloadStudy, logout } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [form, setForm] = useState<ConsentForm | null>(null)
   const [agreed, setAgreed] = useState(false)
@@ -50,11 +52,11 @@ export default function Consent() {
   return (
     <div className="consent-page">
       <form className="consent-card" onSubmit={accept}>
-        <h1>{form?.title ?? 'Informed consent'}</h1>
+        <h1>{form?.title ?? t('consent.fallback')}</h1>
         {form ? (
           form.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
         ) : (
-          <p className="consent-muted">Loading the consent form…</p>
+          <p className="consent-muted">{t('consent.loading')}</p>
         )}
         <label className="consent-check">
           <input
@@ -62,18 +64,18 @@ export default function Consent() {
             checked={agreed}
             onChange={(event) => setAgreed(event.target.checked)}
           />
-          <span>I have read this form and I agree to take part.</span>
+          <span>{t('consent.agreeCheck')}</span>
         </label>
         {error && <p className="form-error">{error}</p>}
         <div className="consent-actions">
           <button type="submit" className="auth-submit" disabled={!form || !agreed || busy}>
-            I agree
+            {t('consent.agree')}
           </button>
           <button type="button" className="consent-decline" onClick={decline} disabled={busy}>
-            Decline
+            {t('consent.decline')}
           </button>
         </div>
-        <p className="consent-muted">You cannot continue in the study without agreeing. Decline logs you out.</p>
+        <p className="consent-muted">{t('consent.note')}</p>
       </form>
     </div>
   )

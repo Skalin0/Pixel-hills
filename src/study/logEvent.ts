@@ -159,3 +159,14 @@ export async function flushEvents(): Promise<void> {
     sending = false
   }
 }
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    retryDelay = FLUSH_DELAY_MS
+    if (flushTimer) {
+      window.clearTimeout(flushTimer)
+      flushTimer = 0
+    }
+    void flushEvents()
+  })
+}

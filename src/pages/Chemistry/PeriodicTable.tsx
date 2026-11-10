@@ -1,11 +1,11 @@
 import {
-  CATEGORY_LABELS,
   CATEGORY_ORDER,
   ChemElement,
   ElementCategory,
   elements,
 } from '../../data/elements'
 import { useI18n } from '../../i18n/LanguageContext'
+import type { MessageKey } from '../../i18n/locales/en'
 import ElementTile from './ElementTile'
 import './periodic-table.css'
 
@@ -23,17 +23,29 @@ export default function PeriodicTable({
   onSelectElement,
 }: PeriodicTableProps) {
   const { t } = useI18n()
+  const labelKey: Record<ElementCategory, MessageKey> = {
+    'alkali-metal': 'chem.alkali',
+    'alkaline-earth-metal': 'chem.alkaline',
+    lanthanoid: 'chem.lanthanoid',
+    actinoid: 'chem.actinoid',
+    'transition-metal': 'chem.transition',
+    'post-transition-metal': 'chem.post',
+    metalloid: 'chem.metalloid',
+    'other-nonmetal': 'chem.nonmetal',
+    'noble-gas': 'chem.noble',
+    unknown: 'chem.unknown',
+  }
   const labels: Record<ElementCategory, string> = {
-    'alkali-metal': t(CATEGORY_LABELS['alkali-metal'], 'Ibyuma bya alkali'),
-    'alkaline-earth-metal': t(CATEGORY_LABELS['alkaline-earth-metal'], 'Ibyuma by’isi ya alkali'),
-    lanthanoid: t(CATEGORY_LABELS.lanthanoid, 'Lantanoyide'),
-    actinoid: t(CATEGORY_LABELS.actinoid, 'Aktinoyide'),
-    'transition-metal': t(CATEGORY_LABELS['transition-metal'], 'Ibyuma by’inzibacyuho'),
-    'post-transition-metal': t(CATEGORY_LABELS['post-transition-metal'], 'Ibyuma bya nyuma y’inzibacyuho'),
-    metalloid: t(CATEGORY_LABELS.metalloid, 'Metaloyide'),
-    'other-nonmetal': t(CATEGORY_LABELS['other-nonmetal'], 'Ibitari ibyuma'),
-    'noble-gas': t(CATEGORY_LABELS['noble-gas'], 'Gaze nziza'),
-    unknown: t(CATEGORY_LABELS.unknown, 'Bitazwi'),
+    'alkali-metal': t(labelKey['alkali-metal']),
+    'alkaline-earth-metal': t(labelKey['alkaline-earth-metal']),
+    lanthanoid: t(labelKey.lanthanoid),
+    actinoid: t(labelKey.actinoid),
+    'transition-metal': t(labelKey['transition-metal']),
+    'post-transition-metal': t(labelKey['post-transition-metal']),
+    metalloid: t(labelKey.metalloid),
+    'other-nonmetal': t(labelKey['other-nonmetal']),
+    'noble-gas': t(labelKey['noble-gas']),
+    unknown: t(labelKey.unknown),
   }
   return (
     <div className="periodic-table">

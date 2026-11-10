@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { KeyboardEvent, useMemo } from 'react'
 import { ProvinceId, provinces } from '../../data/rwanda'
 import { useI18n } from '../../i18n/LanguageContext'
 import {
@@ -32,6 +32,12 @@ const PROVINCE_RW: Record<string, string> = {
   Eastern: 'Iburasirazuba',
   Western: 'Iburengerazuba',
   Kigali: 'Kigali',
+}
+
+function onRegionKey(event: KeyboardEvent<SVGGElement>, action: () => void): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  action()
 }
 
 function provinceColor(id: ProvinceId): string {
@@ -127,7 +133,11 @@ export default function RwandaMap({
                   key={shape.id}
                   className="map-region"
                   style={{ color: fill }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={shape.name}
                   onClick={() => onSelectProvince(shape.id)}
+                  onKeyDown={(event) => onRegionKey(event, () => onSelectProvince(shape.id))}
                 >
                   <title>{shape.name}</title>
                   <path
@@ -165,7 +175,15 @@ function DistrictRegion({
 }) {
   const fill = provinceColor(shape.province)
   return (
-    <g className="map-region" style={{ color: fill }} onClick={onSelect}>
+    <g
+      className="map-region"
+      style={{ color: fill }}
+      role="button"
+      tabIndex={0}
+      aria-label={`${shape.name} district`}
+      onClick={onSelect}
+      onKeyDown={(event) => onRegionKey(event, onSelect)}
+    >
       <title>{shape.name} district</title>
       <path
         d={shape.d}
@@ -204,7 +222,16 @@ function SectorRegion({
   const fill = provinceColor(shape.province)
   const cls = `map-region${active ? ' active' : ''}${dim ? ' dim' : ''}`
   return (
-    <g className={cls} style={{ color: fill }} onClick={onSelect}>
+    <g
+      className={cls}
+      style={{ color: fill }}
+      role="button"
+      tabIndex={0}
+      aria-pressed={active}
+      aria-label={`${shape.name} sector, ${shape.district}`}
+      onClick={onSelect}
+      onKeyDown={(event) => onRegionKey(event, onSelect)}
+    >
       <title>{shape.name} sector, {shape.district}</title>
       <path
         d={shape.d}

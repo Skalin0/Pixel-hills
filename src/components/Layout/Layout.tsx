@@ -2,15 +2,16 @@ import { ReactNode, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/LanguageContext'
+import type { MessageKey } from '../../i18n/locales/en'
 import './Layout.css'
 
-const links = [
-  { to: '/', en: 'Home', rw: 'Ahabanza', end: true },
-  { to: '/chemistry', en: 'Chemistry', rw: 'Kimiyu' },
-  { to: '/biology', en: 'Biology', rw: 'Ibinyabuzima' },
-  { to: '/physics', en: 'Physics', rw: 'Fiziki' },
-  { to: '/geography', en: 'Geography', rw: 'Jeografi' },
-  { to: '/plans', en: 'Plans', rw: 'Gahunda' },
+const links: Array<{ to: string; label: MessageKey; end?: boolean }> = [
+  { to: '/', label: 'nav.home', end: true },
+  { to: '/chemistry', label: 'nav.chemistry' },
+  { to: '/biology', label: 'nav.biology' },
+  { to: '/physics', label: 'nav.physics' },
+  { to: '/geography', label: 'nav.geography' },
+  { to: '/plans', label: 'nav.plans' },
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -37,6 +38,9 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main">
+        {t('a11y.skip')}
+      </a>
       <header className="app-header">
         <NavLink to="/" className="brand" onClick={() => setMenuOpen(false)}>
           <span className="brand-mark" aria-hidden>
@@ -49,27 +53,27 @@ export default function Layout({ children }: { children: ReactNode }) {
           <nav className="app-nav">
             {links.map((link) => (
               <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
-                {t(link.en, link.rw)}
+                {t(link.label)}
               </NavLink>
             ))}
             {user && (
               <NavLink to="/dashboard" className={navClass}>
-                {t('Dashboard', 'Ikibaho')}
+                {t('nav.dashboard')}
               </NavLink>
             )}
             {study.participant && (
               <NavLink to="/tests" className={navClass}>
-                {t('Tests', 'Ibizamini')}
+                {t('nav.tests')}
               </NavLink>
             )}
             {study.participant && (
               <NavLink to="/survey" className={navClass}>
-                {t('Survey', 'Ubushakashatsi')}
+                {t('nav.survey')}
               </NavLink>
             )}
             {study.participant?.group === 'control' && (
               <NavLink to="/study-materials" className={navClass}>
-                {t('Study materials', 'Ibikoresho by’isomo')}
+                {t('nav.materials')}
               </NavLink>
             )}
           </nav>
@@ -82,17 +86,17 @@ export default function Layout({ children }: { children: ReactNode }) {
                   <span className={`auth-role-tag ${user.role}`}>{user.role}</span>
                 </span>
                 <button className="auth-logout" onClick={handleLogout}>
-                  {t('Log out', 'Sohoka')}
+                  {t('nav.logout')}
                 </button>
               </>
             ) : (
               <NavLink to="/login" className="auth-login-btn">
-                {t('Log in', 'Injira')}
+                {t('nav.login')}
               </NavLink>
             )}
           </div>
         </div>
-        <div className="lang-toggle" role="group" aria-label={t('Language', 'Ururimi')}>
+        <div className="lang-toggle" role="group" aria-label={t('lang.label')}>
           <button type="button" aria-pressed={lang === 'en'} className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
             EN
           </button>
@@ -102,7 +106,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
         <button
           className={`nav-toggle${menuOpen ? ' open' : ''}`}
-          aria-label={t('Toggle navigation menu', 'Fungura cyangwa ufunge menu')}
+          aria-label={t('lang.menu')}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((o) => !o)}
         >
@@ -112,10 +116,18 @@ export default function Layout({ children }: { children: ReactNode }) {
         </button>
       </header>
 
-      <main className="app-main">{children}</main>
+      {lang === 'rw' && (
+        <p className="lang-review" role="status">
+          {t('lang.review')}
+        </p>
+      )}
+
+      <main id="main" className="app-main">
+        {children}
+      </main>
 
       <footer className="app-footer">
-        Pixel Hills &middot; {t('Chemistry', 'Kimiyu')} &middot; {t('Biology', 'Ibinyabuzima')} &middot; {t('Physics', 'Fiziki')} &middot; {t('Geography', 'Jeografi')}
+        Pixel Hills &middot; {t('nav.chemistry')} &middot; {t('nav.biology')} &middot; {t('nav.physics')} &middot; {t('nav.geography')}
       </footer>
     </div>
   )

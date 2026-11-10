@@ -1,4 +1,6 @@
 import { ReactNode, createContext, useContext, useEffect, useMemo, useState } from 'react'
+import en, { type MessageKey } from './locales/en'
+import rw from './locales/rw'
 
 export type Lang = 'en' | 'rw'
 
@@ -7,10 +9,18 @@ const STORAGE_KEY = 'ph-lang'
 interface LanguageValue {
   lang: Lang
   setLang: (lang: Lang) => void
-  t: (en: string, rw: string) => string
+  t: (key: MessageKey, vars?: Record<string, string | number>) => string
 }
 
 const LanguageContext = createContext<LanguageValue | null>(null)
+
+function fill(template: string, vars?: Record<string, string | number>): string {
+  if (!vars) return template
+  return template.replace(/\{(\w+)\}/g, (_match, name: string) => {
+    const value = vars[name]
+    return value === undefined ? '' : String(value)
+  })
+}
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
@@ -34,7 +44,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     () => ({
       lang,
       setLang,
-      t: (en, rw) => (lang === 'rw' ? rw : en),
+      t: (key, vars) => fill(lang === 'rw' ? rw[key] : en[key], vars),
     }),
     [lang],
   )

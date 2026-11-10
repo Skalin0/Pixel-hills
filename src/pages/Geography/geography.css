@@ -109,6 +109,11 @@
   cursor: pointer;
 }
 
+.map-region:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .map-region path {
   transition: fill-opacity 180ms ease, stroke-width 180ms ease, filter 180ms ease;
 }

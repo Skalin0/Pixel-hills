@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { useI18n } from '../../i18n/LanguageContext'
 import { Role } from '../../data/store'
 import './login.css'
 
@@ -8,6 +9,7 @@ type Tab = 'login' | 'signup'
 
 export default function Login() {
   const { login, signup } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('login')
   const [name, setName] = useState('')
@@ -38,26 +40,26 @@ export default function Login() {
             className={tab === 'login' ? 'auth-tab active' : 'auth-tab'}
             onClick={() => { setTab('login'); setError(null) }}
           >
-            Log in
+            {t('auth.login')}
           </button>
           <button
             className={tab === 'signup' ? 'auth-tab active' : 'auth-tab'}
             onClick={() => { setTab('signup'); setError(null) }}
           >
-            Sign up
+            {t('auth.signup')}
           </button>
         </div>
 
         <form onSubmit={submit} className="auth-form">
           {tab === 'signup' && (
             <label className="auth-field">
-              <span>Name</span>
+              <span>{t('auth.name')}</span>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" />
             </label>
           )}
 
           <label className="auth-field">
-            <span>Email</span>
+            <span>{t('auth.email')}</span>
             <input
               type="email"
               value={email}
@@ -67,7 +69,7 @@ export default function Login() {
           </label>
 
           <label className="auth-field">
-            <span>Password</span>
+            <span>{t('auth.password')}</span>
             <input
               type="password"
               value={password}
@@ -78,21 +80,21 @@ export default function Login() {
 
           {tab === 'signup' && (
             <div className="auth-field">
-              <span>I am a...</span>
+              <span>{t('auth.role')}</span>
               <div className="role-picker">
                 <button
                   type="button"
                   className={role === 'student' ? 'role-opt active' : 'role-opt'}
                   onClick={() => setRole('student')}
                 >
-                  Student
+                  {t('auth.student')}
                 </button>
                 <button
                   type="button"
                   className={role === 'teacher' ? 'role-opt active' : 'role-opt'}
                   onClick={() => setRole('teacher')}
                 >
-                  Teacher
+                  {t('auth.teacher')}
                 </button>
               </div>
             </div>
@@ -101,7 +103,7 @@ export default function Login() {
           {error && <p className="auth-error">{error}</p>}
 
           <button type="submit" className="auth-submit">
-            {tab === 'login' ? 'Log in' : 'Create account'}
+            {tab === 'login' ? t('auth.login') : t('auth.create')}
           </button>
         </form>
       </div>

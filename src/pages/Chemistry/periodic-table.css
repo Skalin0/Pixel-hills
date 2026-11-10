@@ -221,3 +221,13 @@
     display: none;
   }
 }
+
+@media (max-width: 720px) {
+  .periodic-table {
+    min-width: 760px;
+  }
+
+  .element {
+    font-size: 11px;
+  }
+}

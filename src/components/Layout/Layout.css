@@ -183,6 +183,15 @@
   font-weight: 600;
 }
 
+.lang-review {
+  margin: 0;
+  padding: 8px 16px;
+  background: #3a2a12;
+  color: #ffe7b3;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .app-main {
   flex: 1;
 }
@@ -197,6 +206,14 @@
 
 /* ---- Responsive: hamburger menu ---- */
 @media (max-width: 860px) {
+  .app-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
   .nav-toggle {
     display: flex;
   }

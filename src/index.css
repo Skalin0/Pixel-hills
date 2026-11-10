@@ -17,7 +17,30 @@
   --panel: #171b22;
   --panel-border: #2a2f3a;
   --text: #e8ecf3;
-  --text-dim: #9aa3b2;
+  /* Light enough to read on the dark panels, including small labels. */
+  --text-dim: #c5cedb;
+}
+
+:focus-visible {
+  outline: 2px solid var(--post-transition-metal);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 200;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--post-transition-metal);
+  color: var(--bg-color);
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 * {

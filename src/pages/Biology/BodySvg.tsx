@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react'
+import { CSSProperties, KeyboardEvent } from 'react'
 import { SystemKey } from '../../data/bodySystems'
 
 interface BodySvgProps {
@@ -40,7 +40,18 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
   const organClass = (sys: SystemKey, organ: string, extra = ''): string =>
     `organ-shape${extra ? ` ${extra}` : ''}${isSel(sys, organ) ? ' organ-selected' : ''}`
 
-  const click = (sys: SystemKey, organ: string) => () => onSelectOrgan(sys, organ)
+  const organProps = (sys: SystemKey, organ: string) => ({
+    onClick: () => onSelectOrgan(sys, organ),
+    onKeyDown: (event: KeyboardEvent<SVGElement>) => {
+      if (!groupActive(sys)) return
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      onSelectOrgan(sys, organ)
+    },
+    tabIndex: groupActive(sys) ? 0 : -1,
+    role: 'button' as const,
+    'aria-pressed': isSel(sys, organ),
+  })
 
   const svgClass = `${activeSystem || coMode ? 'system-focus' : ''}${coMode ? ' co-highlight' : ''}`
   const showBlood = groupActive('cardiovascular')
@@ -117,7 +128,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
       </g>
 
       <g id="sys-skeletal" className={`system-group${groupActive('skeletal') ? ' active-system' : ''}`} data-system="skeletal">
-        <g className={organClass('skeletal', 'skull')} onClick={click('skeletal', 'skull')}>
+        <g className={organClass('skeletal', 'skull')} {...organProps('skeletal', 'skull')}>
           <title>Skull</title>
           <path d="M160 34 C132 34 116 56 118 82 C120 104 132 118 144 122 L148 136 L172 136 L176 122 C188 118 202 104 202 82 C204 56 188 34 160 34 Z" />
           <path d="M154 92 L160 106 L166 92 Z" fill="#2c241c" opacity="0.45" />
@@ -125,7 +136,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           <ellipse cx="146" cy="78" rx="8" ry="6" fill="#2a241c" opacity="0.4" />
           <ellipse cx="174" cy="78" rx="8" ry="6" fill="#2a241c" opacity="0.4" />
         </g>
-        <g className={organClass('skeletal', 'ribcage', 'rib-line')} onClick={click('skeletal', 'ribcage')}>
+        <g className={organClass('skeletal', 'ribcage', 'rib-line')} {...organProps('skeletal', 'ribcage')}>
           <title>Ribcage</title>
           <path d="M160 196 L160 330" />
           <path d="M160 208 C140 204 122 214 114 230" />
@@ -139,7 +150,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           <path d="M160 302 C146 306 134 318 132 332" />
           <path d="M160 302 C174 306 186 318 188 332" />
         </g>
-        <g className={organClass('skeletal', 'spine')} onClick={click('skeletal', 'spine')}>
+        <g className={organClass('skeletal', 'spine')} {...organProps('skeletal', 'spine')}>
           <title>Spine</title>
           {SPINE_TICKS.map((y) => (
             <ellipse key={y} className="bone-joint" cx="160" cy={y} rx="7" ry="4.2" />
@@ -148,11 +159,11 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
         <path
           className={organClass('skeletal', 'pelvis')}
           d="M118 430 C124 408 144 400 160 404 C176 400 196 408 202 430 C196 452 176 464 160 458 C144 464 124 452 118 430 Z"
-          onClick={click('skeletal', 'pelvis')}
+          {...organProps('skeletal', 'pelvis')}
         >
           <title>Pelvis</title>
         </path>
-        <g className={organClass('skeletal', 'longBones', 'bone-path')} onClick={click('skeletal', 'longBones')}>
+        <g className={organClass('skeletal', 'longBones', 'bone-path')} {...organProps('skeletal', 'longBones')}>
           <title>Long bones</title>
           <path d="M86 188 L74 300" />
           <path d="M74 308 L70 404" />
@@ -173,7 +184,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
         <path
           className={organClass('nervous', 'brain')}
           d="M160 44 C142 42 130 56 132 72 C122 76 120 92 132 100 C138 108 150 108 156 100 C160 108 172 108 178 100 C186 108 200 98 196 84 C206 74 200 58 184 52 C176 44 168 42 160 44 Z"
-          onClick={click('nervous', 'brain')}
+          {...organProps('nervous', 'brain')}
         >
           <title>Brain</title>
         </path>
@@ -182,7 +193,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('nervous', 'spinalCord', 'nerve-path')}
           d="M160 124 L160 470"
           fill="none"
-          onClick={click('nervous', 'spinalCord')}
+          {...organProps('nervous', 'spinalCord')}
         >
           <title>Spinal cord</title>
         </path>
@@ -190,7 +201,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('nervous', 'peripheralNerves', 'nerve-path')}
           d="M160 200 C130 210 100 240 78 300 L72 400 M160 210 C190 220 220 248 246 300 L250 400 M160 430 C144 470 136 540 132 650 M160 430 C178 470 188 540 192 650"
           fill="none"
-          onClick={click('nervous', 'peripheralNerves')}
+          {...organProps('nervous', 'peripheralNerves')}
         >
           <title>Peripheral nerves</title>
         </path>
@@ -206,21 +217,21 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('respiratory', 'trachea', 'airway-path')}
           d="M160 150 L160 228 M160 228 C148 240 132 248 124 268 M160 228 C172 240 186 246 196 262"
           fill="none"
-          onClick={click('respiratory', 'trachea')}
+          {...organProps('respiratory', 'trachea')}
         >
           <title>Trachea</title>
         </path>
         <path
           className={organClass('respiratory', 'lungRight')}
           d="M156 214 C148 198 122 196 110 214 C98 234 96 286 106 328 C114 360 138 368 154 350 C164 334 166 270 156 214 Z"
-          onClick={click('respiratory', 'lungRight')}
+          {...organProps('respiratory', 'lungRight')}
         >
           <title>Right lung</title>
         </path>
         <path
           className={organClass('respiratory', 'lungLeft')}
           d="M176 220 C188 204 212 206 220 226 C228 252 222 304 208 328 C196 346 178 336 174 312 C166 286 166 250 176 232 C180 224 176 220 176 220 Z"
-          onClick={click('respiratory', 'lungLeft')}
+          {...organProps('respiratory', 'lungLeft')}
         >
           <title>Left lung</title>
         </path>
@@ -231,7 +242,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('cardiovascular', 'aorta', 'vessel-path')}
           d={ARTERIES.join(' ')}
           fill="none"
-          onClick={click('cardiovascular', 'aorta')}
+          {...organProps('cardiovascular', 'aorta')}
         >
           <title>Aorta and arteries</title>
         </path>
@@ -239,11 +250,11 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('cardiovascular', 'venaCava', 'vessel-path')}
           d={VEINS.join(' ')}
           fill="none"
-          onClick={click('cardiovascular', 'venaCava')}
+          {...organProps('cardiovascular', 'venaCava')}
         >
           <title>Vena cava and veins</title>
         </path>
-        <g className={organClass('cardiovascular', 'heart', 'heart-pulse')} onClick={click('cardiovascular', 'heart')}>
+        <g className={organClass('cardiovascular', 'heart', 'heart-pulse')} {...organProps('cardiovascular', 'heart')}>
           <title>Heart</title>
           <path d="M196 286 C196 272 212 262 224 272 C238 282 236 304 222 318 C210 332 196 348 196 348 C196 348 182 332 170 318 C156 304 156 282 170 272 C182 262 196 272 196 286 Z" />
           <path d="M196 300 C188 312 184 324 196 334 C208 324 204 312 196 300 Z" fill="#7f1d1d" opacity="0.35" />
@@ -261,14 +272,14 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('digestive', 'esophagus', 'digest-path')}
           d={ESOPHAGUS}
           fill="none"
-          onClick={click('digestive', 'esophagus')}
+          {...organProps('digestive', 'esophagus')}
         >
           <title>Esophagus</title>
         </path>
         <path
           className={organClass('digestive', 'stomach')}
           d="M176 360 C194 346 222 354 226 378 C230 404 214 426 192 428 C174 430 164 410 168 392 C170 376 170 366 176 360 Z"
-          onClick={click('digestive', 'stomach')}
+          {...organProps('digestive', 'stomach')}
         >
           <title>Stomach</title>
         </path>
@@ -276,7 +287,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           className={organClass('digestive', 'intestines', 'digest-path')}
           d="M136 398 C118 396 112 420 128 434 C146 450 170 442 176 424 C182 406 204 402 214 420 C224 440 204 462 176 460 C146 458 124 442 124 422 C124 406 140 400 154 412 C166 422 180 426 192 412"
           fill="none"
-          onClick={click('digestive', 'intestines')}
+          {...organProps('digestive', 'intestines')}
         >
           <title>Intestines</title>
         </path>

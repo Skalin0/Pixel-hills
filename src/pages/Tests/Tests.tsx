@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { useI18n } from '../../i18n/LanguageContext'
 import type { QuestionTopic } from '../../../shared/domain'
 import { fetchTestStatus, startTest, type TestStatus } from '../../tests/api'
 import './tests.css'
 
 export default function Tests() {
   const { user } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [status, setStatus] = useState<TestStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -43,48 +45,45 @@ export default function Tests() {
   if (user?.role !== 'student') {
     return (
       <div className="tests-page">
-        <h1>Study tests</h1>
-        <p className="tests-lead">These tests are for students who have joined the study.</p>
+        <h1>{t('tests.heading')}</h1>
+        <p className="tests-lead">{t('tests.studentsOnly')}</p>
       </div>
     )
   }
 
   return (
     <div className="tests-page">
-      <h1>Study tests</h1>
-      <p className="tests-lead">
-        The pre-test and the post-test use the same questions. You can submit each of them once. The post-test
-        opens after the pre-test is submitted. Practice can be repeated, and only practice shows a score.
-      </p>
+      <h1>{t('tests.heading')}</h1>
+      <p className="tests-lead">{t('tests.lead')}</p>
       {error && <p className="form-error">{error}</p>}
       {!status ? (
-        <p className="tests-lead">Loading tests…</p>
+        <p className="tests-lead">{t('tests.loading')}</p>
       ) : (
         <>
           <TestCard
-            title="Pre-test"
-            detail={`${status.allQuestionCount} questions. One attempt.`}
+            title={t('tests.pre')}
+            detail={t('tests.preDetail', { count: status.allQuestionCount })}
             state={status.pre.state}
             busy={busy}
             onStart={() => open('pre')}
           />
           <TestCard
-            title="Post-test"
-            detail="Same questions as the pre-test, in a new order. One attempt."
+            title={t('tests.post')}
+            detail={t('tests.postDetail')}
             state={status.post.state}
             busy={busy}
             onStart={() => open('post')}
           />
           <section className="test-card">
-            <h2>Practice</h2>
-            <p>Optional. You can take it more than once. Your score is shown at the end. The answers are not.</p>
+            <h2>{t('tests.practice')}</h2>
+            <p>{t('tests.practiceHelp')}</p>
             <div className="test-actions">
               <select
-                aria-label="Practice topic"
+                aria-label={t('tests.topic')}
                 value={topic}
                 onChange={(event) => setTopic(event.target.value as QuestionTopic | '')}
               >
-                <option value="">All topics ({status.allQuestionCount})</option>
+                <option value="">{t('tests.allTopics', { count: status.allQuestionCount })}</option>
                 {status.practiceTopics.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.label} ({item.questionCount})
@@ -92,7 +91,7 @@ export default function Tests() {
                 ))}
               </select>
               <button type="button" className="auth-submit" disabled={busy} onClick={() => open('practice')}>
-                Start practice
+                {t('tests.startPractice')}
               </button>
             </div>
           </section>
@@ -115,20 +114,21 @@ function TestCard({
   busy: boolean
   onStart: () => void
 }) {
+  const { t } = useI18n()
   const label =
     state === 'locked'
-      ? 'Locked'
+      ? t('tests.locked')
       : state === 'submitted'
-        ? 'Submitted'
+        ? t('tests.submitted')
         : state === 'in_progress'
-          ? 'Continue'
-          : 'Start'
+          ? t('tests.continue')
+          : t('tests.start')
   return (
     <section className="test-card">
       <h2>{title}</h2>
       <p>{detail}</p>
       {state === 'submitted' ? (
-        <p>Submitted. Your answers are not shown.</p>
+        <p>{t('tests.submittedNote')}</p>
       ) : (
         <button type="button" className="auth-submit" disabled={busy || state === 'locked'} onClick={onStart}>
           {label}
