@@ -68,7 +68,7 @@ There is no passwordless demo button.
 | `npm run dev:server` | API only |
 | `npm run dev` | Lab UI only |
 | `npm run seed` | Development accounts and starter courses |
-| `npm test` | API tests for auth, roles, consent, groups, the quiz, events, and the survey |
+| `npm test` | API tests for auth, roles, consent, groups, the quiz, events, the survey, and the CSV export |
 | `npm run build` | Typecheck the UI and the API, then build the UI |
 | `npm run preview` | Serve the built UI |
 
@@ -116,11 +116,29 @@ The lab group answers the ten System Usability Scale statements (Brooke, 1996), 
 
 The textbook group answers four statements about the written materials and one optional comment. That form has no usability score. Both groups finish the study by sending their own form.
 
-The wording lives in `content/survey.json`. You can edit a prompt, but do not change the question ids, and do not reword the ten usability statements, or the score is no longer the published scale. The researcher dashboard shows the score, or “Feedback sent” for the textbook group. It does not show comments, because a comment might contain a name. The comments stay in the database for the later export.
+The wording lives in `content/survey.json`. You can edit a prompt, but do not change the question ids, and do not reword the ten usability statements, or the score is no longer the published scale. The researcher dashboard shows the score, or “Feedback sent” for the textbook group. It does not show comments, because a comment might contain a name. The comments stay in the database for the export.
+
+## Export and summary (phase 6)
+
+The researcher dashboard shows, for each group, the number of students and the mean and sample standard deviation of the pre-test, the post-test, and the gain. Gain is the post score minus the pre score. A mean uses only submitted tests. Practice is left out. The standard deviation needs at least two scores; otherwise the cell shows the mean and the count.
+
+Five downloads are on the same page. They are CSV files and they contain participant IDs, not names or emails:
+
+| File | What it contains |
+| --- | --- |
+| `pixel-hills-participants.csv` | ID and group |
+| `pixel-hills-tests.csv` | Pre score, post score, gain, and durations in milliseconds |
+| `pixel-hills-responses.csv` | One row per pre-test or post-test question: the original choice index and whether it was correct |
+| `pixel-hills-events.csv` | Active milliseconds by module, and counts of element, reaction, projectile, organ, and system actions |
+| `pixel-hills-surveys.csv` | Usability score, the scale answers, and any comments |
+
+A comment that starts with `=` is prefixed with a quote so a spreadsheet does not treat it as a formula. Keep the survey file private.
+
+`scripts/analysis.py` reads the test-score file and prints a normality check, Welch's t-test or a Mann-Whitney U test, and Cohen's d. See `scripts/README.md` for the install and the command.
 
 Edit the wording in `content/consent.json`. Bump `version` when the wording changes so earlier acceptances are no longer enough. Edit `content/study-materials.json` and put images in `public/study-materials/`. Paths must look like `/study-materials/reactions.svg`.
 
-## Architecture (phase 1 to 5)
+## Architecture (phase 1 to 6)
 
 ```
 browser (React, port 5194)
@@ -135,6 +153,7 @@ server/migrations/        numbered SQL files, applied once
 server/src/index.ts       starts the API
 server/src/seed.ts        development accounts and starter courses
 server/src/routes/        auth, courses, enrollments, study, researcher, tests, events, survey
+scripts/                  Python comparison of the exported test scores
 content/                  consent text, textbook materials, question banks, and the survey
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
 src/data/store.ts         cache the dashboards read; writes go to the API
@@ -169,4 +188,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: export and analysis. Consent, groups, tests, the activity log, and the survey are in place.
+- Study: offline use, language, and accessibility. Consent, groups, tests, the activity log, the survey, and the export are in place.

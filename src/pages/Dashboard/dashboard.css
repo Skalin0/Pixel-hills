@@ -225,6 +225,26 @@
   padding: 10px 16px;
 }
 
+.export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.export-row button {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 650;
+}
+
+.export-row button:disabled {
+  opacity: 0.45;
+}
+
 .table-scroll {
   overflow-x: auto;
 }

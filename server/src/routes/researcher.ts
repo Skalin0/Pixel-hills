@@ -2,8 +2,10 @@ import { Router } from 'express'
 import { z } from 'zod'
 import type { Sqlite } from '../db.ts'
 import { asyncHandler, requireAuth, requireRole, routeParam } from '../http.ts'
+import { researchCsv, studySummary } from '../export.ts'
 import { listTimeOnTask } from '../events.ts'
 import { listSurveySummaries } from '../survey.ts'
+import { isResearchExport } from '../../../shared/domain.ts'
 import { getPolicy, listResearchParticipants, reassignParticipant, setPolicy } from '../study.ts'
 
 const policySchema = z.discriminatedUnion('mode', [
@@ -36,6 +38,21 @@ export function researcherRouter(db: Sqlite, jwtSecret: string): Router {
 
   router.get('/surveys', (_req, res) => {
     res.json({ surveys: listSurveySummaries(db) })
+  })
+
+  router.get('/summary', (_req, res) => {
+    res.json({ groups: studySummary(db) })
+  })
+
+  router.get('/export/:file', (req, res) => {
+    const file = routeParam(req.params.file)
+    if (!isResearchExport(file)) {
+      res.status(404).json({ error: 'That export does not exist.' })
+      return
+    }
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+    res.setHeader('Content-Disposition', `attachment; filename="pixel-hills-${file}.csv"`)
+    res.send(researchCsv(db, file))
   })
 
   router.get('/assignment', (_req, res) => {

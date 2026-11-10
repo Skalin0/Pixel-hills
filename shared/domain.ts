@@ -35,6 +35,13 @@ export function isActivityModule(value: unknown): value is ActivityModule {
   return ACTIVITY_MODULES.some((moduleName) => moduleName === value)
 }
 
+export const RESEARCH_EXPORTS = ['participants', 'tests', 'responses', 'events', 'surveys'] as const
+export type ResearchExport = (typeof RESEARCH_EXPORTS)[number]
+
+export function isResearchExport(value: string): value is ResearchExport {
+  return RESEARCH_EXPORTS.some((item) => item === value)
+}
+
 export type QuestionTopic = 'chemical-reactions' | 'projectile-motion' | 'human-body-systems'
 
 export type TestKind = 'pre' | 'post' | 'practice'

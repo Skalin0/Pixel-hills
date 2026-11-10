@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from '../api/client'
-import { ACTIVITY_MODULES, type ActivityModule, type StudyGroup, type StudyModule, type StudyStatus } from '../../shared/domain'
+import { ACTIVITY_MODULES, RESEARCH_EXPORTS, type ActivityModule, type ResearchExport, type StudyGroup, type StudyModule, type StudyStatus } from '../../shared/domain'
 
 export interface ParticipantSelf {
   id: string
@@ -229,6 +229,65 @@ export async function saveAssignmentPolicy(mode: 'random' | 'manual', group: Stu
     body: JSON.stringify(mode === 'manual' ? { mode, group } : { mode }),
   })
 }
+
+export interface ScoreStats {
+  n: number
+  mean: number | null
+  sd: number | null
+}
+
+export interface GroupSummary {
+  group: StudyGroup
+  size: number
+  pre: ScoreStats
+  post: ScoreStats
+  gain: ScoreStats
+}
+
+function parseStats(value: unknown): ScoreStats {
+  if (!isRecord(value) || typeof value.n !== 'number' || (value.mean !== null && typeof value.mean !== 'number') || (value.sd !== null && typeof value.sd !== 'number')) {
+    throw new ApiError(500, 'The study summary could not be read.')
+  }
+  return { n: value.n, mean: value.mean, sd: value.sd }
+}
+
+export async function fetchStudySummary(): Promise<GroupSummary[]> {
+  const data = await apiRequest('/api/researcher/summary')
+  if (!isRecord(data) || !Array.isArray(data.groups)) throw new ApiError(500, 'The study summary could not be read.')
+  return data.groups.map((value) => {
+    if (!isRecord(value) || !isGroup(value.group) || typeof value.size !== 'number') {
+      throw new ApiError(500, 'The study summary could not be read.')
+    }
+    return { group: value.group, size: value.size, pre: parseStats(value.pre), post: parseStats(value.post), gain: parseStats(value.gain) }
+  })
+}
+
+export async function downloadResearchCsv(file: ResearchExport): Promise<void> {
+  const response = await fetch(`/api/researcher/export/${file}`, { credentials: 'include' })
+  if (!response.ok) throw new ApiError(response.status, 'The file could not be downloaded.')
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `pixel-hills-${file}.csv`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+const EXPORT_LABELS: Record<ResearchExport, string> = {
+  participants: 'Participants',
+  tests: 'Test scores',
+  responses: 'Question responses',
+  events: 'Event summaries',
+  surveys: 'Survey results',
+}
+
+export const RESEARCH_EXPORT_LABELS: { file: ResearchExport; label: string }[] = RESEARCH_EXPORTS.map((file) => ({
+  file,
+  label: EXPORT_LABELS[file],
+}))
 
 export async function reassignParticipant(participantId: string, group: StudyGroup): Promise<void> {
   await apiRequest(`/api/researcher/participants/${encodeURIComponent(participantId)}`, {
