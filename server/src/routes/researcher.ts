@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import type { Sqlite } from '../db.ts'
 import { asyncHandler, requireAuth, requireRole, routeParam } from '../http.ts'
+import { listTimeOnTask } from '../events.ts'
 import { getPolicy, listResearchParticipants, reassignParticipant, setPolicy } from '../study.ts'
 
 const policySchema = z.discriminatedUnion('mode', [
@@ -26,6 +27,10 @@ export function researcherRouter(db: Sqlite, jwtSecret: string): Router {
 
   router.get('/participants', (_req, res) => {
     res.json({ participants: listResearchParticipants(db) })
+  })
+
+  router.get('/time-on-task', (_req, res) => {
+    res.json({ participants: listTimeOnTask(db) })
   })
 
   router.get('/assignment', (_req, res) => {

@@ -3,13 +3,23 @@ import type { StudyGroup } from '../../../shared/domain'
 import {
   fetchAssignmentPolicy,
   fetchResearchParticipants,
+  fetchTimeOnTask,
   reassignParticipant,
   saveAssignmentPolicy,
   type AssignmentPolicy,
   type ResearcherParticipant,
+  type TimeOnTaskRow,
 } from '../../study/api'
 
 type PolicyChoice = 'random' | 'lab' | 'control'
+
+function formatActiveTime(ms: number): string {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000))
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  if (minutes === 0) return `${seconds} s`
+  return `${minutes} min ${seconds} s`
+}
 
 function choiceFrom(policy: AssignmentPolicy): PolicyChoice {
   if (policy.mode === 'manual' && policy.group) return policy.group
@@ -18,6 +28,7 @@ function choiceFrom(policy: AssignmentPolicy): PolicyChoice {
 
 export default function ResearcherDashboard() {
   const [participants, setParticipants] = useState<ResearcherParticipant[]>([])
+  const [timeRows, setTimeRows] = useState<TimeOnTaskRow[]>([])
   const [choice, setChoice] = useState<PolicyChoice>('random')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -25,9 +36,10 @@ export default function ResearcherDashboard() {
 
   const load = () => {
     setLoading(true)
-    return Promise.all([fetchResearchParticipants(), fetchAssignmentPolicy()])
-      .then(([rows, policy]) => {
+    return Promise.all([fetchResearchParticipants(), fetchAssignmentPolicy(), fetchTimeOnTask()])
+      .then(([rows, policy, times]) => {
         setParticipants(rows)
+        setTimeRows(times)
         setChoice(choiceFrom(policy))
         setError(null)
       })
@@ -132,6 +144,47 @@ export default function ResearcherDashboard() {
                       : 'Not accepted'}
                   </td>
                   <td>{participant.status === 'completed' ? 'Completed' : 'In progress'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2 style={{ marginTop: 28 }}>Active time on task</h2>
+      <p className="dashboard-note">
+        This clock runs only while the tab is visible and the student has used the page in the last 60 seconds.
+        It is separate from the quiz clock, which includes time away from the page. Element choices, reactions,
+        projectile launches, and body-system clicks are stored as events. Names are not stored with them.
+      </p>
+      {loading ? (
+        <p className="dash-empty">Loading time on task…</p>
+      ) : timeRows.length === 0 ? (
+        <p className="dash-empty">No active time yet.</p>
+      ) : (
+        <div className="table-scroll">
+          <table className="participant-table">
+            <thead>
+              <tr>
+                <th>Participant</th>
+                <th>Group</th>
+                <th>Reaction lab</th>
+                <th>Biology</th>
+                <th>Physics</th>
+                <th>Textbook</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {timeRows.map((row) => (
+                <tr key={row.participantId}>
+                  <td>{row.participantId}</td>
+                  <td>{row.group === 'lab' ? 'Lab' : 'Control'}</td>
+                  <td>{formatActiveTime(row.modules['reaction-lab'])}</td>
+                  <td>{formatActiveTime(row.modules.biology)}</td>
+                  <td>{formatActiveTime(row.modules.physics)}</td>
+                  <td>{formatActiveTime(row.modules['study-materials'])}</td>
+                  <td>{formatActiveTime(row.totalMs)}</td>
                 </tr>
               ))}
             </tbody>

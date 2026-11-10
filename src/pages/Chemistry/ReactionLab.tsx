@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { ChemElement } from '../../data/elements'
 import { getReaction } from '../../data/reactions'
 import AtomModel from '../../components/AtomModel/AtomModel'
+import { logEvent } from '../../study/logEvent'
+import { useModuleActivity } from '../../study/useModuleActivity'
 import './reaction-lab.css'
 
 interface ReactionLabProps {
@@ -15,6 +17,7 @@ export default function ReactionLab({ selected, onClear }: ReactionLabProps) {
   const [a, b] = selected
   const reaction = a && b ? getReaction(a.symbol, b.symbol) : undefined
   const [phase, setPhase] = useState<Phase>('idle')
+  useModuleActivity('reaction-lab')
 
   // Drive the animation whenever a complete, valid pair is selected.
   useEffect(() => {
@@ -26,6 +29,7 @@ export default function ReactionLab({ selected, onClear }: ReactionLabProps) {
       setPhase('idle')
       return
     }
+    logEvent('reaction_run', { equation: reaction.equation, pair: `${a.symbol}+${b.symbol}` })
     setPhase('approach')
     const t1 = window.setTimeout(() => setPhase('combine'), 1300)
     const t2 = window.setTimeout(() => setPhase('done'), 2100)
@@ -36,6 +40,9 @@ export default function ReactionLab({ selected, onClear }: ReactionLabProps) {
   }, [a, b, reaction])
 
   const replay = () => {
+    if (a && b && reaction) {
+      logEvent('reaction_run', { equation: reaction.equation, pair: `${a.symbol}+${b.symbol}` })
+    }
     setPhase('approach')
     window.setTimeout(() => setPhase('combine'), 1300)
     window.setTimeout(() => setPhase('done'), 2100)

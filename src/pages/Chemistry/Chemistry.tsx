@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChemElement, ElementCategory } from '../../data/elements'
+import { logEvent } from '../../study/logEvent'
 import { useModuleGate } from '../../study/ModuleGate'
 import PeriodicTable from './PeriodicTable'
 import ElementDetail from './ElementDetail'
@@ -24,6 +25,7 @@ export default function Chemistry() {
   const handleSelect = (element: ChemElement) => {
     if (mode === 'explore') {
       setDetailElement(element)
+      logEvent('element_selected', { symbol: element.symbol, atomicNumber: element.number })
       return
     }
     // Reaction mode: keep up to two picks, toggle off if re-clicked.

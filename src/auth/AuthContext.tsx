@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { fetchSessionUser, loginRequest, logoutRequest, registerRequest } from '../api/client'
 import type { Role, User } from '../data/store'
 import { fetchStudyMe, type ParticipantSelf } from '../study/api'
+import { flushEvents, setEventParticipant } from '../study/logEvent'
 
 interface AuthResult {
   ok: boolean
@@ -58,6 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
   const [study, setStudy] = useState<StudySnapshot>(idleStudy)
+  // Set before child effects run, so the first module event has a participant id.
+  setEventParticipant(study.participant?.id ?? null)
 
   useEffect(() => {
     clearLegacyStorage()
@@ -151,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const logout = useCallback(async () => {
+    await flushEvents()
     try {
       await logoutRequest()
     } catch {

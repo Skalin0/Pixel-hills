@@ -11,6 +11,30 @@ export type StudyStatus = 'in_progress' | 'completed'
 
 export type StudyModule = 'reaction-lab' | 'biology' | 'physics'
 
+// Pages whose active time is stored for the study.
+// study-materials is the textbook page, so the control group has a time as well.
+export const ACTIVITY_MODULES = ['reaction-lab', 'biology', 'physics', 'study-materials'] as const
+export type ActivityModule = (typeof ACTIVITY_MODULES)[number]
+
+export const EVENT_TYPES = [
+  'module_opened',
+  'module_closed',
+  'module_time',
+  'element_selected',
+  'reaction_run',
+  'projectile_run',
+  'organ_clicked',
+  'system_selected',
+] as const
+export type EventType = (typeof EVENT_TYPES)[number]
+
+export const BODY_SYSTEMS = ['cardiovascular', 'respiratory', 'digestive', 'nervous', 'skeletal'] as const
+export type BodySystem = (typeof BODY_SYSTEMS)[number]
+
+export function isActivityModule(value: unknown): value is ActivityModule {
+  return ACTIVITY_MODULES.some((moduleName) => moduleName === value)
+}
+
 export type QuestionTopic = 'chemical-reactions' | 'projectile-motion' | 'human-body-systems'
 
 export type TestKind = 'pre' | 'post' | 'practice'

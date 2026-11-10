@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { SYSTEM_KEYS, SYSTEMS, SystemKey } from '../../data/bodySystems'
+import { logEvent } from '../../study/logEvent'
+import { useModuleActivity } from '../../study/useModuleActivity'
 import BodySvg from './BodySvg'
 import './biology.css'
 
 export default function Biology() {
+  useModuleActivity('biology')
   const [activeSystem, setActiveSystem] = useState<SystemKey | null>(null)
   const [activeOrgan, setActiveOrgan] = useState<string | null>(null)
   const [coMode, setCoMode] = useState(false)
@@ -13,12 +16,14 @@ export default function Biology() {
     setCoMode(false)
     setActiveOrgan(null)
     setActiveSystem((current) => (current === key ? null : key))
+    if (activeSystem !== key) logEvent('system_selected', { system: key })
   }
 
   const selectOrgan = (system: SystemKey, organ: string) => {
     setCoMode(false)
     setActiveSystem(system)
     setActiveOrgan(organ)
+    logEvent('organ_clicked', { system, organ })
   }
 
   const detectCO = () => setBannerVisible(true)

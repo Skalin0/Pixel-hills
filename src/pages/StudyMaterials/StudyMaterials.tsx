@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { fetchStudyMaterials, type StudyMaterials as Materials } from '../../study/api'
+import { useModuleActivity } from '../../study/useModuleActivity'
 import './materials.css'
 
 export default function StudyMaterials() {
+  useModuleActivity('study-materials')
   const [materials, setMaterials] = useState<Materials | null>(null)
   const [error, setError] = useState<string | null>(null)
 

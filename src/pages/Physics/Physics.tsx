@@ -1,3 +1,4 @@
+import { useModuleActivity } from '../../study/useModuleActivity'
 import ProjectileSim from './ProjectileSim'
 import './physics.css'
 
@@ -9,6 +10,7 @@ const roadmap = [
 ]
 
 export default function Physics() {
+  useModuleActivity('physics')
   return (
     <div className="physics-page">
       <div className="physics-intro">

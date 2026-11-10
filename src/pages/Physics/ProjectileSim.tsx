@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { logEvent } from '../../study/logEvent'
 
 const VIEW_W = 620
 const VIEW_H = 340
@@ -81,6 +82,7 @@ export default function ProjectileSim() {
   }, [playing, flightTime])
 
   const launch = () => {
+    logEvent('projectile_run', { angle, speed, gravity: Math.round(gravity * 10) / 10 })
     setTime(0)
     setPlaying(true)
   }

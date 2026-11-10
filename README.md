@@ -68,7 +68,7 @@ There is no passwordless demo button.
 | `npm run dev:server` | API only |
 | `npm run dev` | Lab UI only |
 | `npm run seed` | Development accounts and starter courses |
-| `npm test` | API tests for auth, roles, consent, groups, and the quiz rules |
+| `npm test` | API tests for auth, roles, consent, groups, the quiz, and the event log |
 | `npm run build` | Typecheck the UI and the API, then build the UI |
 | `npm run preview` | Serve the built UI |
 
@@ -100,9 +100,17 @@ The pre-test and the post-test use the same question ids. Each attempt stores a 
 
 Every answer is stored with the original choice index, whether it was correct, the start time, the submit time, and the duration. The duration is submit time minus start time, so it includes time spent away from the page. Pre-test and post-test results show a neutral “submitted” screen with no score and no answers. Practice shows the score only, not the correct options. Explanations stay in the question file for you; they are not sent to the browser.
 
+## Activity log (phase 4)
+
+A consented student sends a small batch of events to `POST /api/events`. The browser keeps the batch in `localStorage` until the server accepts it. If the server is down, the lab still works and the batch is sent later. Events are stored with the anonymous participant ID. A repeated event id is ignored, so a retry does not double-count.
+
+The logged actions are: module opened, module closed, active time on a module, element selected, reaction run, projectile launch (angle, speed, and gravity), organ clicked, and body system selected. Active time is sent in slices. A slice is recorded only while the tab is visible and the student has used the page in the last 60 seconds. A background tab does not add time. The quiz clock is different: it still includes time away from the page.
+
+The timed pages are the reaction lab, biology, physics, and the textbook page (`study-materials`). Textbook time is how the control group’s study time is counted. Browsing the periodic table is not timed; choosing an element is an event. The researcher dashboard shows the summed active time for each participant and module. It does not show names.
+
 Edit the wording in `content/consent.json`. Bump `version` when the wording changes so earlier acceptances are no longer enough. Edit `content/study-materials.json` and put images in `public/study-materials/`. Paths must look like `/study-materials/reactions.svg`.
 
-## Architecture (phase 1 to 3)
+## Architecture (phase 1 to 4)
 
 ```
 browser (React, port 5194)
@@ -116,7 +124,7 @@ shared/domain.ts          user, course, and enrollment types
 server/migrations/        numbered SQL files, applied once
 server/src/index.ts       starts the API
 server/src/seed.ts        development accounts and starter courses
-server/src/routes/        auth, courses, enrollments, study, researcher, tests
+server/src/routes/        auth, courses, enrollments, study, researcher, tests, events
 content/                  consent text, textbook materials, and question banks
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
 src/data/store.ts         cache the dashboards read; writes go to the API
@@ -151,4 +159,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: event logs, survey, and export. Consent, groups, and the pre/post tests are in place.
+- Study: survey and export. Consent, groups, tests, and the activity log are in place.

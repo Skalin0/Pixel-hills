@@ -1,5 +1,5 @@
 import { ApiError, apiRequest } from '../api/client'
-import type { StudyGroup, StudyModule, StudyStatus } from '../../shared/domain'
+import { ACTIVITY_MODULES, type ActivityModule, type StudyGroup, type StudyModule, type StudyStatus } from '../../shared/domain'
 
 export interface ParticipantSelf {
   id: string
@@ -33,6 +33,13 @@ export interface ResearcherParticipant {
   assignedAt: number
   status: StudyStatus
   consent: { version: string; acceptedAt: number } | null
+}
+
+export interface TimeOnTaskRow {
+  participantId: string
+  group: StudyGroup
+  totalMs: number
+  modules: Record<ActivityModule, number>
 }
 
 export interface AssignmentPolicy {
@@ -183,6 +190,25 @@ export async function fetchResearchParticipants(): Promise<ResearcherParticipant
       status: value.status,
       consent,
     }
+  })
+}
+
+export async function fetchTimeOnTask(): Promise<TimeOnTaskRow[]> {
+  const data = await apiRequest('/api/researcher/time-on-task')
+  if (!isRecord(data) || !Array.isArray(data.participants)) {
+    throw new ApiError(500, 'The time-on-task list could not be read.')
+  }
+  return data.participants.map((value) => {
+    if (!isRecord(value) || typeof value.participantId !== 'string' || !isGroup(value.group) || typeof value.totalMs !== 'number' || !isRecord(value.modules)) {
+      throw new ApiError(500, 'The time-on-task list could not be read.')
+    }
+    const modules = {} as Record<ActivityModule, number>
+    for (const moduleName of ACTIVITY_MODULES) {
+      const ms = value.modules[moduleName]
+      if (typeof ms !== 'number') throw new ApiError(500, 'The time-on-task list could not be read.')
+      modules[moduleName] = ms
+    }
+    return { participantId: value.participantId, group: value.group, totalMs: value.totalMs, modules }
   })
 }
 

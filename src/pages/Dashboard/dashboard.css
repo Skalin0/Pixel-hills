@@ -19,6 +19,13 @@
   text-transform: capitalize;
 }
 
+.dashboard-note {
+  color: var(--text-dim);
+  margin: 0 0 12px;
+  max-width: 70ch;
+  line-height: 1.45;
+}
+
 .dashboard-role strong {
   color: var(--post-transition-metal);
 }
