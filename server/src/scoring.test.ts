@@ -47,4 +47,37 @@ describe('scoring and shuffle', () => {
       scoreAnswers(questions, order.optionOrders, [{ questionId: 'a', choicePosition: 0 }]),
     ).toThrow(/every question/i)
   })
+
+  it('counts only the correct choices and refuses a repeated or unknown question', () => {
+    const order = buildAttemptOrder(questions, 'seed-four')
+    const correct = (id: string) => {
+      const positions = order.optionOrders[id] ?? []
+      const question = questions.find((item) => item.id === id)
+      return positions.indexOf(question?.correctIndex ?? -1)
+    }
+    const mixed = scoreAnswers(questions, order.optionOrders, [
+      { questionId: 'a', choicePosition: correct('a') },
+      { questionId: 'b', choicePosition: (correct('b') + 1) % 2 },
+      { questionId: 'c', choicePosition: correct('c') },
+    ])
+    expect(mixed).toMatchObject({ score: 2, max: 3 })
+
+    expect(() =>
+      scoreAnswers(questions, order.optionOrders, [
+        { questionId: 'a', choicePosition: 0 },
+        { questionId: 'a', choicePosition: 1 },
+        { questionId: 'b', choicePosition: 0 },
+      ]),
+    ).toThrow(/only once/i)
+    expect(() =>
+      scoreAnswers(questions, order.optionOrders, [
+        { questionId: 'missing', choicePosition: 0 },
+        { questionId: 'a', choicePosition: 0 },
+        { questionId: 'b', choicePosition: 0 },
+      ]),
+    ).toThrow(/not part of this attempt/i)
+    expect(() =>
+      scoreAnswers(questions, order.optionOrders, questions.map((question) => ({ questionId: question.id, choicePosition: 99 }))),
+    ).toThrow(/shown options/i)
+  })
 })

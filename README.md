@@ -149,7 +149,13 @@ Quiz answers, and the open paper, are written to this browser as the student wor
 
 On a narrow phone the periodic table scrolls sideways so the tiles stay large enough to tap. Map regions and the active body organs can be reached with the keyboard. Focus is drawn with a visible outline, and dim text is lighter on the dark background.
 
-## Architecture (phase 1 to 7)
+## Deployment
+
+The study server is one Node process and one SQLite file. `docs/DEPLOYMENT.md` covers a VPS, Render, and Railway, including a persistent disk and a SQLite `.backup` while the API is running. Set `HOST=0.0.0.0` on a public host. `SERVE_STATIC=1` serves the built site from the same process. Do not use the development passwords for a real cohort.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `npm test`, and `npm run build` on Node 22.
+
+## Architecture (phase 1 to 8)
 
 ```
 browser (React, port 5194)
@@ -172,6 +178,9 @@ src/auth/AuthContext.tsx  login, signup, logout, session check
 src/i18n/locales/       English UI strings and the machine-drafted Kinyarwanda
 src/study/submissionQueue.ts  one queued quiz submit per attempt
 public/sw.js            production cache for the app shell; API stays on the network
+docs/ARCHITECTURE.md    system overview, data model, API list, study data-flow
+docs/ETHICS_AND_DATA.md what is stored, how ids stay anonymous, how to delete a person
+docs/DEPLOYMENT.md      host setup and SQLite backup
 ```
 
 A login request checks the body with zod, compares the password with bcrypt, and sets a signed JWT in an httpOnly cookie named `ph_session`. Later requests load the user from SQLite, so the role is never trusted from the browser. Students cannot create courses. Teachers can delete only their own courses. Researcher accounts can delete any course. Each person can list only their own enrollment rows.
@@ -202,4 +211,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: unit tests for scoring and group logic, a CI build, and the ethics and deployment notes. Offline use, the language files, and the accessibility pass are in place.
+- Study: the eight planned phases are in place, including the research-path tests, the CI workflow, and the architecture, ethics, and deployment notes.

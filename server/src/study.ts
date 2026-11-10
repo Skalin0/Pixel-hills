@@ -130,16 +130,34 @@ function nextParticipantId(db: Sqlite): string {
   return `P-${String(next).padStart(4, '0')}`
 }
 
-function chooseGroup(db: Sqlite, policy: AssignmentPolicy): { group: StudyGroup; method: AssignmentMethod } {
-  if (policy.mode === 'manual') {
-    if (!policy.manualGroup) throw new Error('Manual assignment has no group.')
-    return { group: policy.manualGroup, method: 'manual' }
+/**
+ * Picks the study arm. Manual mode uses the class group. Random mode fills the
+ * smaller arm, and a tie is broken by tieBreak (0 lab, 1 control).
+ */
+export function assignGroup(input: {
+  mode: 'random' | 'manual'
+  manualGroup: StudyGroup | null
+  labCount: number
+  controlCount: number
+  tieBreak: 0 | 1
+}): { group: StudyGroup; method: AssignmentMethod } {
+  if (input.mode === 'manual') {
+    if (!input.manualGroup) throw new Error('Manual assignment has no group.')
+    return { group: input.manualGroup, method: 'manual' }
   }
-  const lab = countGroup(db, 'lab')
-  const control = countGroup(db, 'control')
-  if (lab < control) return { group: 'lab', method: 'random' }
-  if (control < lab) return { group: 'control', method: 'random' }
-  return { group: randomInt(2) === 0 ? 'lab' : 'control', method: 'random' }
+  if (input.labCount < input.controlCount) return { group: 'lab', method: 'random' }
+  if (input.controlCount < input.labCount) return { group: 'control', method: 'random' }
+  return { group: input.tieBreak === 0 ? 'lab' : 'control', method: 'random' }
+}
+
+function chooseGroup(db: Sqlite, policy: AssignmentPolicy): { group: StudyGroup; method: AssignmentMethod } {
+  return assignGroup({
+    mode: policy.mode,
+    manualGroup: policy.manualGroup,
+    labCount: countGroup(db, 'lab'),
+    controlCount: countGroup(db, 'control'),
+    tieBreak: randomInt(2) === 0 ? 0 : 1,
+  })
 }
 
 export class ConsentVersionError extends Error {
