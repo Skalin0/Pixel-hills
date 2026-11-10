@@ -211,8 +211,9 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
         </ul>
         <div className="section-label">Tap an Organ</div>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-          With this system highlighted, tap a labeled structure in the silhouette for organ-specific
-          detail.
+          With this system highlighted, tap a structure in the figure for organ-specific detail.
+          Cardiovascular shows the heartbeat and blood flow, nervous shows signals leaving the brain,
+          and digestive shows food moving down to the stomach.
         </p>
       </>
     )

@@ -144,15 +144,20 @@
   transition: opacity 0.3s ease;
 }
 .biochem-biology #bodySvg.system-focus .body-outline {
-  opacity: 0.45;
+  opacity: 0.78;
+}
+.biochem-biology .ground-shadow {
+  fill: rgba(0, 0, 0, 0.28);
 }
 
 .biochem-biology .system-group {
   opacity: 0.3;
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 .biochem-biology .system-group.active-system {
   opacity: 1;
+  pointer-events: auto;
 }
 .biochem-biology #bodySvg.system-focus .system-group:not(.active-system) {
   opacity: 0.12;
@@ -165,6 +170,9 @@
 .biochem-biology #sys-cardiovascular .vessel-path {
   stroke: var(--accent-crimson);
   fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .biochem-biology #sys-respiratory .organ-shape {
   fill: var(--accent-cyan);
@@ -173,6 +181,9 @@
 .biochem-biology #sys-respiratory .airway-path {
   stroke: var(--accent-cyan);
   fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .biochem-biology #sys-digestive .organ-shape {
   fill: var(--accent-amber);
@@ -181,6 +192,9 @@
 .biochem-biology #sys-digestive .digest-path {
   stroke: var(--accent-amber);
   fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .biochem-biology #sys-nervous .organ-shape {
   fill: var(--accent-violet);
@@ -189,6 +203,9 @@
 .biochem-biology #sys-nervous .nerve-path {
   stroke: var(--accent-violet);
   fill: none;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .biochem-biology #sys-skeletal .organ-shape {
   fill: var(--accent-bone);
@@ -196,7 +213,15 @@
 }
 .biochem-biology #sys-skeletal .bone-path {
   stroke: #f5edd8;
-  fill: var(--accent-bone);
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.biochem-biology #sys-skeletal .rib-line {
+  fill: none;
+  stroke: #f5edd8;
+  stroke-width: 3.2;
+  stroke-linecap: round;
 }
 .biochem-biology #sys-skeletal .bone-joint {
   fill: #c9baa0;
@@ -217,8 +242,96 @@
   filter: brightness(1.28) drop-shadow(0 0 4px currentColor);
 }
 .biochem-biology .organ-shape.organ-selected {
-  filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
-  stroke-width: 2.2;
+  filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+}
+.biochem-biology .heart-pulse {
+  transition: filter 0.3s ease, fill 0.3s ease, stroke 0.3s ease;
+}
+.biochem-biology .flow-artery,
+.biochem-biology .flow-vein,
+.biochem-biology .nerve-pulse,
+.biochem-biology .food-bolus {
+  pointer-events: none;
+}
+.biochem-biology .flow-artery {
+  fill: none;
+  stroke: #fff1f2;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.biochem-biology .flow-vein {
+  fill: none;
+  stroke: #dbeafe;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+.biochem-biology .nerve-pulse {
+  fill: #f5f3ff;
+  filter: drop-shadow(0 0 4px #ddd6fe);
+}
+.biochem-biology .food-bolus {
+  fill: #f59e0b;
+  stroke: #fffbeb;
+  stroke-width: 0.8;
+}
+.biochem-biology #bodySvg.co-highlight .flow-artery,
+.biochem-biology #bodySvg.co-highlight .flow-vein {
+  stroke: #ffedd5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .biochem-biology #sys-cardiovascular.active-system .heart-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: heartbeat 0.92s ease-in-out infinite;
+  }
+  .biochem-biology #sys-cardiovascular.active-system .flow-artery {
+    stroke-dasharray: 8 14;
+    animation: blood-flow 1.25s linear infinite;
+  }
+  .biochem-biology #sys-cardiovascular.active-system .flow-vein {
+    stroke-dasharray: 5 13;
+    animation: blood-flow 1.7s linear infinite reverse;
+  }
+  .biochem-biology #sys-nervous.active-system .nerve-pulse {
+    offset-path: path(var(--signal-path));
+    offset-rotate: 0deg;
+    animation: signal-travel 2.6s linear infinite;
+  }
+  .biochem-biology #sys-digestive.active-system .food-bolus {
+    offset-path: path(var(--food-path));
+    offset-rotate: 0deg;
+    animation: signal-travel 2.7s linear infinite;
+  }
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.16);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.09);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+@keyframes blood-flow {
+  to {
+    stroke-dashoffset: -88;
+  }
+}
+@keyframes signal-travel {
+  to {
+    offset-distance: 100%;
+  }
 }
 
 /* ---------- Carbon monoxide warning state ---------- */

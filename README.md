@@ -11,7 +11,7 @@
 - **Reaction Lab** — switch to reaction mode, pick **two elements**, and watch an animation of the atoms combining into a product, complete with a balanced equation and energy note (exothermic/endothermic). ~20 classic reactions are included (e.g. `2Na + Cl2 -> 2NaCl`, `2H2 + O2 -> 2H2O`).
 
 ### Biology — Human Anatomy Explorer
-- **Body-system explorer** — a detailed front-view SVG silhouette with five selectable systems: Cardiovascular, Respiratory, Digestive, Nervous, and Skeletal. Selecting a system highlights it and dims the rest.
+- **Body-system explorer** — a front-view human figure with five selectable systems: Cardiovascular, Respiratory, Digestive, Nervous, and Skeletal. Selecting a system highlights it and dims the rest. Cardiovascular plays a heartbeat with blood leaving the heart and returning through the veins. Nervous shows electrical pulses traveling from the brain down the spinal cord. Digestive shows swallowed food moving down the esophagus into the stomach. The motion pauses when the browser asks for reduced motion.
 - **Organ drill-down** — with a system active, click an organ (heart, lungs, brain, spine, stomach, etc.) to read its fundamental purpose, a 3-step physiological cycle, and inter-system dependencies.
 - **System Bridge demo** — a "Demo: CO Warning" button triggers a carbon-monoxide alert banner; "Simulate Impact" shows how CO affects the cardiovascular and respiratory systems, tinting the affected organs.
 
@@ -22,8 +22,8 @@
 - **Optics** — ray diagrams for a convex lens, a concave lens, and a concave mirror. Image distance comes from 1/f = 1/object distance + 1/image distance. Dashed lines show a virtual image.
 
 ### Geography — Discover Rwanda
-- **Interactive map** — a geographically accurate, clickable map of Rwanda's five provinces, rendered from real ADM1 boundary data ([geoBoundaries](https://www.geoboundaries.org), CC BY 4.0) fetched at runtime and projected to SVG. Falls back to a schematic if offline.
-- **Province & district explorer** — browse the five provinces (Kigali City, Northern, Southern, Eastern, Western), each with its districts and capital.
+- **Interactive map** — Rwanda’s real outline, stored in the app from [geoBoundaries](https://www.geoboundaries.org) (CC BY 4.0). Provinces are ADM1, districts are ADM2, and sectors are ADM3. Choosing a province zooms to its districts. Choosing a district opens its sectors and highlights the one you pick. The map does not depend on a network request.
+- **Province, district, and sector explorer** — browse the five provinces (Kigali City, Northern, Southern, Eastern, Western), then a district, then a sector. Tourism cards narrow to the chosen district.
 - **Tourism highlights** — filterable cards for top attractions (Volcanoes NP, Akagera, Nyungwe, Lake Kivu, King's Palace, Kigali Genocide Memorial, and more) by province and category.
 
 ### Plans — Study plans by level

@@ -8,24 +8,46 @@ import {
   ProvinceId,
   provinces,
 } from '../../data/rwanda'
+import { sectorShapes } from '../../maps/rwandaBoundaries'
 import RwandaMap from './RwandaMap'
 import './geography.css'
 
 export default function Geography() {
   const [province, setProvince] = useState<ProvinceId | 'all'>('all')
+  const [district, setDistrict] = useState<string | null>(null)
+  const [sector, setSector] = useState<string | null>(null)
   const [category, setCategory] = useState<AttractionCategory | 'all'>('all')
 
   const activeProvince: Province | undefined = provinces.find((p) => p.id === province)
+
+  const sectors = useMemo(() => {
+    if (province === 'all' || !district) return []
+    return sectorShapes
+      .filter((s) => s.province === province && s.district === district)
+      .map((s) => s.name)
+  }, [province, district])
 
   const filtered = useMemo(
     () =>
       attractions.filter(
         (a) =>
           (province === 'all' || a.province === province) &&
+          (district === null || a.district === district) &&
           (category === 'all' || a.category === category),
       ),
-    [province, category],
+    [province, district, category],
   )
+
+  const chooseProvince = (id: ProvinceId | 'all') => {
+    setProvince(id)
+    setDistrict(null)
+    setSector(null)
+  }
+
+  const chooseDistrict = (name: string) => {
+    setSector(null)
+    setDistrict((current) => (current === name ? null : name))
+  }
 
   return (
     <div className="geo-page">
@@ -61,7 +83,7 @@ export default function Geography() {
         <div className="province-tabs">
           <button
             className={`province-tab${province === 'all' ? ' active' : ''}`}
-            onClick={() => setProvince('all')}
+            onClick={() => chooseProvince('all')}
           >
             All provinces
           </button>
@@ -74,7 +96,7 @@ export default function Geography() {
                   ? { background: p.color, borderColor: p.color, color: '#04231d' }
                   : ({ '--pc': p.color } as CSSProperties)
               }
-              onClick={() => setProvince(p.id)}
+              onClick={() => chooseProvince(p.id)}
             >
               {p.name}
             </button>
@@ -83,26 +105,39 @@ export default function Geography() {
 
         <div className="province-explorer">
           <div className="map-panel">
-            <RwandaMap selected={province} onSelect={setProvince} />
+            <RwandaMap
+              province={province}
+              district={district}
+              sector={sector}
+              onSelectProvince={chooseProvince}
+              onSelectDistrict={chooseDistrict}
+              onSelectSector={setSector}
+            />
             <div className="map-legend">
               {provinces.map((p) => (
                 <button
                   key={p.id}
                   className={`legend-item${province === p.id ? ' active' : ''}`}
-                  onClick={() => setProvince(p.id)}
+                  onClick={() => chooseProvince(p.id)}
                 >
                   <span className="legend-swatch" style={{ background: p.color }} />
                   {p.name.replace(' Province', '')}
                 </button>
               ))}
             </div>
-            <p className="map-hint">Tap a province on the map to explore it.</p>
+            <p className="map-hint">
+              {district
+                ? `Sectors of ${district}. Tap a sector to highlight it on the real boundary.`
+                : province !== 'all'
+                  ? 'The province is drawn from its real outline and split into districts. Tap a district to open its sectors.'
+                  : 'This is Rwanda’s real outline. Tap a province to highlight it.'}
+            </p>
             <p className="map-attribution">
-              Province boundaries:{' '}
+              Province, district, and sector boundaries:{' '}
               <a href="https://www.geoboundaries.org" target="_blank" rel="noreferrer">
                 geoBoundaries
               </a>{' '}
-              (CC BY 4.0)
+              (CC BY 4.0), simplified and kept in the app.
             </p>
           </div>
 
@@ -116,11 +151,48 @@ export default function Geography() {
               <div className="districts-title">Districts ({activeProvince.districts.length})</div>
               <div className="district-chips">
                 {activeProvince.districts.map((d) => (
-                  <span className="district-chip" key={d}>
+                  <button
+                    type="button"
+                    key={d}
+                    className={`district-chip clickable${district === d ? ' active' : ''}`}
+                    aria-pressed={district === d}
+                    style={
+                      district === d
+                        ? { background: activeProvince.color, borderColor: activeProvince.color, color: '#04231d' }
+                        : undefined
+                    }
+                    onClick={() => chooseDistrict(d)}
+                  >
                     {d}
-                  </span>
+                  </button>
                 ))}
               </div>
+              {district ? (
+                <>
+                  <div className="districts-title sectors-title">
+                    Sectors in {district}
+                    {sector ? ` — ${sector} highlighted` : ''} ({sectors.length})
+                  </div>
+                  <div className="district-chips sector-chips">
+                    {sectors.map((name) => (
+                      <button
+                        type="button"
+                        key={name}
+                        className={`district-chip clickable${sector === name ? ' active' : ''}`}
+                        aria-pressed={sector === name}
+                        style={
+                          sector === name
+                            ? { background: activeProvince.color, borderColor: activeProvince.color, color: '#04231d' }
+                            : undefined
+                        }
+                        onClick={() => setSector((current) => (current === name ? null : name))}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : null}
             </div>
           ) : (
             <div className="province-detail placeholder">
@@ -135,7 +207,7 @@ export default function Geography() {
                   <button
                     key={p.id}
                     className="district-chip clickable"
-                    onClick={() => setProvince(p.id)}
+                    onClick={() => chooseProvince(p.id)}
                   >
                     {p.name.replace(' Province', '')}
                   </button>

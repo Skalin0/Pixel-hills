@@ -1,3 +1,4 @@
+import { CSSProperties } from 'react'
 import { SystemKey } from '../../data/bodySystems'
 
 interface BodySvgProps {
@@ -6,6 +7,28 @@ interface BodySvgProps {
   coMode: boolean
   onSelectOrgan: (system: SystemKey, organ: string) => void
 }
+
+// Paths shared by the drawn organ and the moving marker.
+const ESOPHAGUS = 'M160 122 C158 156 156 198 158 240 C164 292 178 334 190 368'
+const SPINE_SIGNAL = 'M160 58 C160 96 160 132 160 168 L160 188 L160 470'
+
+const ARTERIES = [
+  'M198 286 C184 262 166 240 154 218 C146 200 156 184 172 188 L176 248 L178 428',
+  'M178 428 C162 468 146 530 136 610 L132 660',
+  'M178 428 C196 470 198 540 196 610 L192 660',
+  'M156 210 C124 200 96 228 78 286 L70 412',
+  'M172 194 C206 184 236 220 252 286 L258 412',
+  'M152 206 L146 146',
+  'M164 198 L174 144',
+]
+
+const VEINS = [
+  'M128 660 C140 560 150 470 158 400 L166 324',
+  'M198 660 C186 560 176 470 168 404 L162 328',
+  'M74 412 C100 346 128 308 158 292',
+  'M254 412 C228 346 198 308 176 294',
+  'M148 148 C150 178 154 206 158 236',
+]
 
 export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrgan }: BodySvgProps) {
   const groupActive = (key: SystemKey): boolean =>
@@ -20,486 +43,266 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
   const click = (sys: SystemKey, organ: string) => () => onSelectOrgan(sys, organ)
 
   const svgClass = `${activeSystem || coMode ? 'system-focus' : ''}${coMode ? ' co-highlight' : ''}`
+  const showBlood = groupActive('cardiovascular')
+  const showNerves = activeSystem === 'nervous'
+  const showFood = activeSystem === 'digestive'
+
+  const motionStyle = {
+    '--signal-path': `"${SPINE_SIGNAL}"`,
+    '--food-path': `"${ESOPHAGUS}"`,
+  } as CSSProperties
 
   return (
     <svg
       id="bodySvg"
       className={svgClass}
-      viewBox="0 0 200 520"
+      viewBox="0 0 320 760"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Interactive front-view human body silhouette with organ systems"
+      aria-label="Interactive front-view human figure. Choose a body system to see it move."
+      style={motionStyle}
     >
       <defs>
-        <linearGradient id="bodyFill" x1="100" y1="0" x2="100" y2="520" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4a5d78" />
-          <stop offset="45%" stopColor="#3a4d65" />
-          <stop offset="100%" stopColor="#2e3d52" />
+        <linearGradient id="bodySkin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f3d2b8" />
+          <stop offset="42%" stopColor="#e0b08c" />
+          <stop offset="100%" stopColor="#c48968" />
         </linearGradient>
+        <radialGradient id="faceLight" cx="42%" cy="38%" r="65%">
+          <stop offset="0%" stopColor="#f6d7c0" />
+          <stop offset="70%" stopColor="#e2b292" />
+          <stop offset="100%" stopColor="#c48968" />
+        </radialGradient>
+        <linearGradient id="hairFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3b271c" />
+          <stop offset="100%" stopColor="#1c120e" />
+        </linearGradient>
+        <filter id="softBody" x="-20%" y="-10%" width="140%" height="130%">
+          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#000" floodOpacity="0.28" />
+        </filter>
       </defs>
 
-      {/* Body silhouette */}
-      <g
-        id="body-silhouette"
-        className="body-outline"
-        fill="url(#bodyFill)"
-        stroke="#6b7f99"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      >
-        <ellipse cx="100" cy="30" rx="19" ry="23" />
-        <path d="M 92 51 C 92 51 96 54 100 54 C 104 54 108 51 108 51 L 108 62 C 104 64 96 64 92 62 Z" />
+      <ellipse className="ground-shadow" cx="160" cy="724" rx="78" ry="10" />
+
+      <g className="body-outline" filter="url(#softBody)">
+        <path className="limb" d={LEFT_ARM} fill="url(#bodySkin)" />
+        <path className="limb" d={RIGHT_ARM} fill="url(#bodySkin)" />
+        <path className="limb" d={LEFT_LEG} fill="url(#bodySkin)" />
+        <path className="limb" d={RIGHT_LEG} fill="url(#bodySkin)" />
+        <path className="torso" d={TORSO} fill="url(#bodySkin)" />
+        <path className="neck" d="M144 118 C142 132 140 146 142 162 L178 162 C180 146 178 132 176 118 Z" fill="url(#bodySkin)" />
+        <ellipse cx="122" cy="78" rx="8" ry="13" fill="#d7a484" />
+        <ellipse cx="198" cy="78" rx="8" ry="13" fill="#d7a484" />
+        <ellipse cx="160" cy="74" rx="38" ry="46" fill="url(#faceLight)" />
         <path
-          d="M 76 72 C 76 72 88 70 100 70 C 112 70 124 72 124 72
-             C 130 76 132 92 131 112 C 129 142 124 176 120 204
-             C 117 224 114 240 100 240 C 86 240 83 224 80 204
-             C 76 176 71 142 69 112 C 68 92 70 76 76 72 Z"
+          d="M126 70 C124 36 142 22 168 24 C196 26 206 48 200 74 C192 48 174 40 154 44 C140 48 132 58 126 70 Z"
+          fill="url(#hairFill)"
         />
-        <path
-          d="M 124 72 C 136 74 152 82 162 98 C 170 114 172 142 168 182
-             C 164 222 158 262 152 288 C 148 298 140 296 136 282
-             C 132 252 138 210 142 168 C 146 126 140 94 128 80 Z"
-        />
-        <path
-          d="M 76 72 C 64 74 48 82 38 98 C 30 114 28 142 32 182
-             C 36 222 42 262 48 288 C 52 298 60 296 64 282
-             C 68 252 62 210 58 168 C 54 126 60 94 72 80 Z"
-        />
-        <path
-          d="M 114 238 C 122 240 136 248 140 262 C 144 310 144 368 142 408
-             C 140 448 134 486 128 506 L 148 518 L 112 514
-             C 120 482 124 448 125 408 C 126 368 124 310 118 262
-             C 116 248 112 240 106 238 Z"
-        />
-        <path
-          d="M 86 238 C 78 240 64 248 60 262 C 56 310 56 368 58 408
-             C 60 448 66 486 72 506 L 52 518 L 88 514
-             C 80 482 76 448 75 408 C 74 368 76 310 82 262
-             C 84 248 88 240 94 238 Z"
-        />
+        <path d="M136 62 Q146 58 154 64" fill="none" stroke="#6b4a38" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M166 64 Q176 58 186 64" fill="none" stroke="#6b4a38" strokeWidth="1.6" strokeLinecap="round" />
+        <ellipse cx="146" cy="74" rx="7.5" ry="4.6" fill="#f8f1ea" />
+        <ellipse cx="174" cy="74" rx="7.5" ry="4.6" fill="#f8f1ea" />
+        <circle cx="147" cy="74.5" r="2.7" fill="#4a3428" />
+        <circle cx="175" cy="74.5" r="2.7" fill="#4a3428" />
+        <circle cx="147.8" cy="73.6" r="0.9" fill="#fff" />
+        <circle cx="175.8" cy="73.6" r="0.9" fill="#fff" />
+        <path d="M160 80 C156 90 155 96 158 100" fill="none" stroke="#b57d64" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M154 101 Q160 105 166 101" fill="none" stroke="#b57d64" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M150 112 Q160 118 170 112 Q160 120 150 112 Z" fill="#c47470" />
+        <path d="M118 168 Q160 182 202 168" fill="none" stroke="#c48968" strokeWidth="1.4" opacity="0.7" />
+        <path d="M148 250 Q160 258 172 250" fill="none" stroke="#c48968" strokeWidth="1.2" opacity="0.55" />
+        <ellipse cx="160" cy="392" rx="3.2" ry="4" fill="#b57d64" opacity="0.55" />
+        <path d="M68 414 L62 430 M78 418 L74 434 M88 416 L88 430" fill="none" stroke="#a86d52" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M252 414 L258 430 M242 418 L246 434 M232 416 L232 430" fill="none" stroke="#a86d52" strokeWidth="1.5" strokeLinecap="round" />
       </g>
 
-      {/* Skeletal System */}
       <g id="sys-skeletal" className={`system-group${groupActive('skeletal') ? ' active-system' : ''}`} data-system="skeletal">
-        <ellipse
-          className={organClass('skeletal', 'skull', 'bone-path')}
-          data-system="skeletal"
-          data-organ="skull"
-          cx="100"
-          cy="30"
-          rx="16"
-          ry="19"
-          fill="#ddd0b8"
-          fillOpacity="0.55"
-          stroke="#f5edd8"
-          strokeWidth="1.3"
-          onClick={click('skeletal', 'skull')}
-        />
-        <path className="bone-path" d="M 90 44 Q 100 50 110 44" stroke="#f5edd8" strokeWidth="1.2" fill="none" opacity="0.75" />
-        <path
-          className={organClass('skeletal', 'ribcage', 'bone-path')}
-          data-system="skeletal"
-          data-organ="ribcage"
-          d="M 100 73 L 124 72 M 100 73 L 76 72"
-          stroke="#f5edd8"
-          strokeWidth="2.4"
-          fill="none"
-          strokeLinecap="round"
-          onClick={click('skeletal', 'ribcage')}
-        />
-        <path
-          className={organClass('skeletal', 'ribcage', 'bone-path')}
-          data-system="skeletal"
-          data-organ="ribcage"
-          d="M 100 74 L 98.5 144 L 100 148 L 101.5 144 L 100 74 Z"
-          fill="#ddd0b8"
-          fillOpacity="0.72"
-          stroke="#f5edd8"
-          strokeWidth="1"
-          onClick={click('skeletal', 'ribcage')}
-        />
-        <path
-          className={organClass('skeletal', 'ribcage', 'bone-path')}
-          data-system="skeletal"
-          data-organ="ribcage"
-          d="M 100 82 Q 84 84 76 94 M 100 82 Q 116 84 124 94
-             M 100 92 Q 82 94 74 106 M 100 92 Q 118 94 126 106
-             M 100 102 Q 80 106 72 118 M 100 102 Q 120 106 128 118
-             M 100 112 Q 78 118 74 130 M 100 112 Q 122 118 126 130
-             M 100 122 Q 80 128 76 140 M 100 122 Q 120 128 124 140
-             M 100 132 Q 82 138 78 148 M 100 132 Q 118 138 122 148"
-          stroke="#f5edd8"
-          strokeWidth="1.3"
-          fill="none"
-          strokeLinecap="round"
-          opacity="0.85"
-          onClick={click('skeletal', 'ribcage')}
-        />
-        <g className={organClass('skeletal', 'spine')} data-system="skeletal" data-organ="spine" onClick={click('skeletal', 'spine')}>
-          {[
-            [98.5, 52, 3, 5], [98.5, 59, 3, 5], [98, 66, 4, 5], [98, 73, 4, 6],
-            [98, 81, 4, 6], [98, 89, 4, 6], [98, 97, 4, 6], [98, 105, 4, 6],
-            [98, 113, 4, 6], [98, 121, 4, 6], [98, 129, 4, 6], [98, 137, 4, 6],
-            [98, 145, 4, 6], [98, 153, 4, 6], [98, 161, 4, 6], [98, 169, 4, 6],
-            [98, 177, 4, 6], [98, 185, 4, 6], [98, 193, 4, 6], [98, 201, 4, 6],
-            [98, 209, 4, 6], [97.5, 217, 5, 7],
-          ].map(([x, y, w, h], i) => (
-            <rect key={i} className="bone-path" x={x} y={y} width={w} height={h} rx="1" fill="#ddd0b8" opacity="0.85" />
+        <g className={organClass('skeletal', 'skull')} onClick={click('skeletal', 'skull')}>
+          <title>Skull</title>
+          <path d="M160 34 C132 34 116 56 118 82 C120 104 132 118 144 122 L148 136 L172 136 L176 122 C188 118 202 104 202 82 C204 56 188 34 160 34 Z" />
+          <path d="M154 92 L160 106 L166 92 Z" fill="#2c241c" opacity="0.45" />
+          <path d="M146 122 H174" fill="none" stroke="#2c241c" strokeWidth="1.2" opacity="0.45" />
+          <ellipse cx="146" cy="78" rx="8" ry="6" fill="#2a241c" opacity="0.4" />
+          <ellipse cx="174" cy="78" rx="8" ry="6" fill="#2a241c" opacity="0.4" />
+        </g>
+        <g className={organClass('skeletal', 'ribcage', 'rib-line')} onClick={click('skeletal', 'ribcage')}>
+          <title>Ribcage</title>
+          <path d="M160 196 L160 330" />
+          <path d="M160 208 C140 204 122 214 114 230" />
+          <path d="M160 208 C180 204 198 214 206 230" />
+          <path d="M160 230 C136 226 118 238 110 256" />
+          <path d="M160 230 C184 226 202 238 210 256" />
+          <path d="M160 254 C138 252 120 266 114 286" />
+          <path d="M160 254 C182 252 200 266 206 286" />
+          <path d="M160 278 C142 278 126 292 122 310" />
+          <path d="M160 278 C178 278 194 292 198 310" />
+          <path d="M160 302 C146 306 134 318 132 332" />
+          <path d="M160 302 C174 306 186 318 188 332" />
+        </g>
+        <g className={organClass('skeletal', 'spine')} onClick={click('skeletal', 'spine')}>
+          <title>Spine</title>
+          {SPINE_TICKS.map((y) => (
+            <ellipse key={y} className="bone-joint" cx="160" cy={y} rx="7" ry="4.2" />
           ))}
-          <rect className="bone-path" x="97" y="226" width="6" height="8" rx="1" fill="#c9baa0" opacity="0.9" />
         </g>
         <path
-          className={organClass('skeletal', 'pelvis', 'bone-path')}
-          data-system="skeletal"
-          data-organ="pelvis"
-          d="M 100 236 L 86 242 C 82 248 84 254 90 256 L 100 258 L 110 256 C 116 254 118 248 114 242 Z"
-          fill="#ddd0b8"
-          fillOpacity="0.78"
-          stroke="#f5edd8"
-          strokeWidth="1.2"
+          className={organClass('skeletal', 'pelvis')}
+          d="M118 430 C124 408 144 400 160 404 C176 400 196 408 202 430 C196 452 176 464 160 458 C144 464 124 452 118 430 Z"
           onClick={click('skeletal', 'pelvis')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 127 82 L 162 176 L 156 180 L 122 88 Z"
-          fill="#ddd0b8"
-          fillOpacity="0.68"
-          stroke="#f5edd8"
-          strokeWidth="0.8"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 158 184 L 148 286 M 164 186 L 154 284"
-          stroke="#f5edd8"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          fill="none"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 73 82 L 38 176 L 44 180 L 78 88 Z"
-          fill="#ddd0b8"
-          fillOpacity="0.68"
-          stroke="#f5edd8"
-          strokeWidth="0.8"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 42 184 L 52 286 M 36 186 L 46 284"
-          stroke="#f5edd8"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          fill="none"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 110 242 L 122 404 L 116 408 L 106 246 Z"
-          fill="#ddd0b8"
-          fillOpacity="0.68"
-          stroke="#f5edd8"
-          strokeWidth="0.8"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 120 412 L 126 508 M 114 414 L 118 506"
-          stroke="#f5edd8"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          fill="none"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 90 242 L 78 404 L 84 408 L 94 246 Z"
-          fill="#ddd0b8"
-          fillOpacity="0.68"
-          stroke="#f5edd8"
-          strokeWidth="0.8"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <path
-          className={organClass('skeletal', 'longBones', 'bone-path')}
-          data-system="skeletal"
-          data-organ="longBones"
-          d="M 80 412 L 74 508 M 86 414 L 82 506"
-          stroke="#f5edd8"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          fill="none"
-          onClick={click('skeletal', 'longBones')}
-        />
-        <circle className="bone-joint" cx="120" cy="408" r="3.5" opacity="0.85" />
-        <circle className="bone-joint" cx="80" cy="408" r="3.5" opacity="0.85" />
-        <circle className="bone-joint" cx="160" cy="182" r="3" opacity="0.75" />
-        <circle className="bone-joint" cx="40" cy="182" r="3" opacity="0.75" />
+        >
+          <title>Pelvis</title>
+        </path>
+        <g className={organClass('skeletal', 'longBones', 'bone-path')} onClick={click('skeletal', 'longBones')}>
+          <title>Long bones</title>
+          <path d="M86 188 L74 300" />
+          <path d="M74 308 L70 404" />
+          <path d="M234 188 L246 300" />
+          <path d="M246 308 L250 404" />
+          <path d="M128 470 L116 620" />
+          <path d="M116 628 L112 690" />
+          <path d="M192 470 L204 620" />
+          <path d="M204 628 L208 690" />
+          <circle cx="74" cy="304" r="5" className="bone-joint" />
+          <circle cx="246" cy="304" r="5" className="bone-joint" />
+          <circle cx="116" cy="624" r="5.5" className="bone-joint" />
+          <circle cx="204" cy="624" r="5.5" className="bone-joint" />
+        </g>
       </g>
 
-      {/* Nervous System */}
       <g id="sys-nervous" className={`system-group${groupActive('nervous') ? ' active-system' : ''}`} data-system="nervous">
         <path
           className={organClass('nervous', 'brain')}
-          data-system="nervous"
-          data-organ="brain"
-          d="M 100 12 C 86 12 80 20 80 30 C 80 38 84 44 90 46 C 94 48 98 44 100 40
-             C 102 44 106 48 110 46 C 116 44 120 38 120 30 C 120 20 114 12 100 12 Z"
-          fill="#8b5cf6"
-          fillOpacity="0.82"
-          stroke="#c4b5fd"
-          strokeWidth="1.2"
+          d="M160 44 C142 42 130 56 132 72 C122 76 120 92 132 100 C138 108 150 108 156 100 C160 108 172 108 178 100 C186 108 200 98 196 84 C206 74 200 58 184 52 C176 44 168 42 160 44 Z"
           onClick={click('nervous', 'brain')}
-        />
+        >
+          <title>Brain</title>
+        </path>
+        <path d="M160 70 L160 112" fill="none" stroke="#ddd6fe" strokeWidth="1.2" opacity="0.8" />
         <path
           className={organClass('nervous', 'spinalCord', 'nerve-path')}
-          data-system="nervous"
-          data-organ="spinalCord"
-          d="M 100 48 L 100 232"
-          stroke="#8b5cf6"
-          strokeWidth="3.2"
-          strokeLinecap="round"
+          d="M160 124 L160 470"
           fill="none"
-          opacity="0.8"
           onClick={click('nervous', 'spinalCord')}
-        />
+        >
+          <title>Spinal cord</title>
+        </path>
         <path
           className={organClass('nervous', 'peripheralNerves', 'nerve-path')}
-          data-system="nervous"
-          data-organ="peripheralNerves"
-          d="M 100 74 C 112 76 122 82 128 92 C 138 108 148 138 152 172 C 154 206 150 244 142 278 C 138 290 134 296 130 298
-             M 100 74 C 88 76 78 82 72 92 C 62 108 52 138 48 172 C 46 206 50 244 58 278 C 62 290 66 296 70 298
-             M 100 108 C 94 112 90 120 88 130 M 100 108 C 106 112 110 120 112 130
-             M 100 200 C 106 210 110 228 114 248 C 118 290 120 360 122 430 C 124 470 126 500 128 512
-             M 100 200 C 94 210 90 228 86 248 C 82 290 80 360 78 430 C 76 470 74 500 72 512
-             M 112 260 C 116 300 118 360 120 420 M 108 262 C 106 320 104 400 106 480
-             M 88 260 C 84 300 82 360 80 420 M 92 262 C 94 320 96 400 94 480"
-          stroke="#8b5cf6"
-          strokeWidth="1.5"
+          d="M160 200 C130 210 100 240 78 300 L72 400 M160 210 C190 220 220 248 246 300 L250 400 M160 430 C144 470 136 540 132 650 M160 430 C178 470 188 540 192 650"
           fill="none"
-          strokeLinecap="round"
-          opacity="0.72"
           onClick={click('nervous', 'peripheralNerves')}
-        />
+        >
+          <title>Peripheral nerves</title>
+        </path>
+        {showNerves
+          ? [0, 0.85, 1.7].map((delay) => (
+              <circle key={delay} className="nerve-pulse" r="4.4" style={{ animationDelay: `-${delay}s` }} />
+            ))
+          : null}
       </g>
 
-      {/* Respiratory System */}
       <g id="sys-respiratory" className={`system-group${groupActive('respiratory') ? ' active-system' : ''}`} data-system="respiratory">
         <path
           className={organClass('respiratory', 'trachea', 'airway-path')}
-          data-system="respiratory"
-          data-organ="trachea"
-          d="M 100 54 L 100 100"
-          stroke="#06b6d4"
-          strokeWidth="4"
-          strokeLinecap="round"
+          d="M160 150 L160 228 M160 228 C148 240 132 248 124 268 M160 228 C172 240 186 246 196 262"
           fill="none"
           onClick={click('respiratory', 'trachea')}
-        />
-        <path
-          className="airway-path"
-          d="M 100 100 C 92 100 86 104 82 108 M 100 100 C 108 100 114 104 118 108"
-          stroke="#06b6d4"
-          strokeWidth="2"
-          fill="none"
-          strokeLinecap="round"
-          opacity="0.75"
-        />
+        >
+          <title>Trachea</title>
+        </path>
         <path
           className={organClass('respiratory', 'lungRight')}
-          data-system="respiratory"
-          data-organ="lungRight"
-          d="M 98 100 L 98 172 C 76 98 70 112 68 132 C 66 152 70 168 78 178
-             C 84 184 92 182 96 174 C 98 166 98 148 98 100 Z"
-          fill="#06b6d4"
-          fillOpacity="0.68"
-          stroke="#67e8f9"
-          strokeWidth="1.2"
+          d="M156 214 C148 198 122 196 110 214 C98 234 96 286 106 328 C114 360 138 368 154 350 C164 334 166 270 156 214 Z"
           onClick={click('respiratory', 'lungRight')}
-        />
-        <path
-          className={organClass('respiratory', 'lungRight')}
-          data-system="respiratory"
-          data-organ="lungRight"
-          d="M 74 128 C 70 140 70 154 74 166 M 80 142 C 78 152 80 162 84 170"
-          stroke="#67e8f9"
-          strokeWidth="0.9"
-          fill="none"
-          opacity="0.65"
-          onClick={click('respiratory', 'lungRight')}
-        />
+        >
+          <title>Right lung</title>
+        </path>
         <path
           className={organClass('respiratory', 'lungLeft')}
-          data-system="respiratory"
-          data-organ="lungLeft"
-          d="M 102 100 L 102 170 C 124 98 130 112 132 132 C 134 152 128 168 120 176
-             C 112 182 106 176 104 166 L 102 138 C 102 128 108 118 112 112 C 110 106 106 102 102 100 Z"
-          fill="#06b6d4"
-          fillOpacity="0.68"
-          stroke="#67e8f9"
-          strokeWidth="1.2"
+          d="M176 220 C188 204 212 206 220 226 C228 252 222 304 208 328 C196 346 178 336 174 312 C166 286 166 250 176 232 C180 224 176 220 176 220 Z"
           onClick={click('respiratory', 'lungLeft')}
-        />
-        <path
-          className={organClass('respiratory', 'lungLeft')}
-          data-system="respiratory"
-          data-organ="lungLeft"
-          d="M 126 128 C 130 140 130 154 126 164"
-          stroke="#67e8f9"
-          strokeWidth="0.9"
-          fill="none"
-          opacity="0.65"
-          onClick={click('respiratory', 'lungLeft')}
-        />
+        >
+          <title>Left lung</title>
+        </path>
       </g>
 
-      {/* Cardiovascular System */}
       <g id="sys-cardiovascular" className={`system-group${groupActive('cardiovascular') ? ' active-system' : ''}`} data-system="cardiovascular">
         <path
           className={organClass('cardiovascular', 'aorta', 'vessel-path')}
-          data-system="cardiovascular"
-          data-organ="aorta"
-          d="M 104 128 L 104 96 C 104 88 110 80 118 74 M 104 96 C 104 88 98 80 90 74
-             M 104 128 L 102 218 L 102 232"
-          stroke="#dc143c"
-          strokeWidth="2.2"
+          d={ARTERIES.join(' ')}
           fill="none"
-          strokeLinecap="round"
           onClick={click('cardiovascular', 'aorta')}
-        />
-        <path
-          className={organClass('cardiovascular', 'heart')}
-          data-system="cardiovascular"
-          data-organ="heart"
-          d="M 104 108 C 96 104 88 110 86 122 C 84 134 90 144 100 152
-             C 112 158 118 148 118 134 C 118 118 112 108 104 108 Z"
-          fill="#dc143c"
-          fillOpacity="0.92"
-          stroke="#fca5a5"
-          strokeWidth="1.2"
-          onClick={click('cardiovascular', 'heart')}
-        />
-        <path
-          className={organClass('cardiovascular', 'aorta', 'vessel-path')}
-          data-system="cardiovascular"
-          data-organ="aorta"
-          d="M 104 108 L 120 84 L 136 110 L 154 168 L 148 220 L 138 278 L 132 296
-             M 104 108 L 88 84 L 64 110 L 46 168 L 52 220 L 62 278 L 68 296"
-          stroke="#dc143c"
-          strokeWidth="1.6"
-          fill="none"
-          strokeLinecap="round"
-          opacity="0.88"
-          onClick={click('cardiovascular', 'aorta')}
-        />
-        <path
-          className={organClass('cardiovascular', 'aorta', 'vessel-path')}
-          data-system="cardiovascular"
-          data-organ="aorta"
-          d="M 102 232 L 116 252 L 122 340 L 124 408 L 122 480 L 126 512
-             M 102 232 L 84 252 L 78 340 L 76 408 L 78 480 L 74 512"
-          stroke="#dc143c"
-          strokeWidth="1.6"
-          fill="none"
-          strokeLinecap="round"
-          opacity="0.88"
-          onClick={click('cardiovascular', 'aorta')}
-        />
+        >
+          <title>Aorta and arteries</title>
+        </path>
         <path
           className={organClass('cardiovascular', 'venaCava', 'vessel-path')}
-          data-system="cardiovascular"
-          data-organ="venaCava"
-          d="M 96 152 L 96 228
-             M 96 168 L 78 188 L 58 230 L 64 278 L 70 296
-             M 96 168 L 114 188 L 134 230 L 128 278 L 122 296
-             M 96 210 L 82 248 L 74 360 L 72 430 L 70 508
-             M 96 210 L 110 248 L 118 360 L 120 430 L 122 508"
-          stroke="#dc143c"
-          strokeWidth="1.5"
+          d={VEINS.join(' ')}
           fill="none"
-          strokeLinecap="round"
-          opacity="0.65"
           onClick={click('cardiovascular', 'venaCava')}
-        />
+        >
+          <title>Vena cava and veins</title>
+        </path>
+        <g className={organClass('cardiovascular', 'heart', 'heart-pulse')} onClick={click('cardiovascular', 'heart')}>
+          <title>Heart</title>
+          <path d="M196 286 C196 272 212 262 224 272 C238 282 236 304 222 318 C210 332 196 348 196 348 C196 348 182 332 170 318 C156 304 156 282 170 272 C182 262 196 272 196 286 Z" />
+          <path d="M196 300 C188 312 184 324 196 334 C208 324 204 312 196 300 Z" fill="#7f1d1d" opacity="0.35" />
+        </g>
+        {showBlood
+          ? ARTERIES.map((d) => <path key={d} className="flow-artery" d={d} />)
+          : null}
+        {showBlood
+          ? VEINS.map((d) => <path key={d} className="flow-vein" d={d} />)
+          : null}
       </g>
 
-      {/* Digestive System */}
       <g id="sys-digestive" className={`system-group${groupActive('digestive') ? ' active-system' : ''}`} data-system="digestive">
         <path
           className={organClass('digestive', 'esophagus', 'digest-path')}
-          data-system="digestive"
-          data-organ="esophagus"
-          d="M 98 54 C 97 72 96 90 95 108 C 94 122 94 132 96 140"
-          stroke="#f59e0b"
-          strokeWidth="3.2"
-          strokeLinecap="round"
+          d={ESOPHAGUS}
           fill="none"
           onClick={click('digestive', 'esophagus')}
-        />
-        <path
-          className="digest-path"
-          d="M 96 142 C 78 144 72 156 74 172 C 76 184 84 190 94 186 C 98 182 100 168 98 152 Z"
-          fill="#b45309"
-          fillOpacity="0.55"
-          stroke="#fcd34d"
-          strokeWidth="1"
-          opacity="0.85"
-        />
+        >
+          <title>Esophagus</title>
+        </path>
         <path
           className={organClass('digestive', 'stomach')}
-          data-system="digestive"
-          data-organ="stomach"
-          d="M 104 138 C 112 136 120 144 122 158 C 124 172 118 184 108 188
-             C 100 190 94 182 92 168 C 90 154 96 142 104 138 Z"
-          fill="#f59e0b"
-          fillOpacity="0.82"
-          stroke="#fcd34d"
-          strokeWidth="1.2"
+          d="M176 360 C194 346 222 354 226 378 C230 404 214 426 192 428 C174 430 164 410 168 392 C170 376 170 366 176 360 Z"
           onClick={click('digestive', 'stomach')}
-        />
+        >
+          <title>Stomach</title>
+        </path>
         <path
-          className={organClass('digestive', 'intestines')}
-          data-system="digestive"
-          data-organ="intestines"
-          d="M 88 196 C 100 188 112 188 124 196 C 130 202 128 214 118 218
-             C 106 222 94 222 84 216 C 78 210 80 200 88 196 Z
-             M 90 222 C 102 228 114 228 124 222 C 128 228 126 238 116 242
-             C 102 246 90 242 82 234 C 78 228 82 222 90 222 Z"
-          fill="#f59e0b"
-          fillOpacity="0.65"
-          stroke="#fcd34d"
-          strokeWidth="1.1"
-          onClick={click('digestive', 'intestines')}
-        />
-        <path
-          className={organClass('digestive', 'intestines')}
-          data-system="digestive"
-          data-organ="intestines"
-          d="M 82 200 C 78 214 78 230 84 242 C 90 252 102 256 112 252
-             C 122 246 128 232 126 216 C 124 204 116 196 106 194"
-          stroke="#fcd34d"
-          strokeWidth="1.5"
+          className={organClass('digestive', 'intestines', 'digest-path')}
+          d="M136 398 C118 396 112 420 128 434 C146 450 170 442 176 424 C182 406 204 402 214 420 C224 440 204 462 176 460 C146 458 124 442 124 422 C124 406 140 400 154 412 C166 422 180 426 192 412"
           fill="none"
-          opacity="0.7"
           onClick={click('digestive', 'intestines')}
-        />
+        >
+          <title>Intestines</title>
+        </path>
+        {showFood
+          ? [0, 1.35].map((delay) => (
+              <circle key={delay} className="food-bolus" r="5.2" style={{ animationDelay: `-${delay}s` }} />
+            ))
+          : null}
       </g>
     </svg>
   )
 }
+
+const SPINE_TICKS = [168, 186, 204, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 444]
+
+const TORSO =
+  'M112 156 C98 170 90 196 88 228 L92 300 C96 348 106 390 118 424 C126 446 140 462 160 466 C180 462 194 446 202 424 C214 390 224 348 228 300 L232 228 C230 196 222 170 208 156 C190 140 130 140 112 156 Z'
+
+const LEFT_ARM =
+  'M114 166 C92 176 76 200 70 238 C64 280 58 328 62 368 C64 392 54 406 64 418 C78 432 102 424 108 406 C112 390 108 366 112 334 C116 294 120 252 126 214 C130 188 124 172 116 164 Z'
+
+const RIGHT_ARM =
+  'M206 166 C228 176 244 200 250 238 C256 280 262 328 258 368 C256 392 266 406 256 418 C242 432 218 424 212 406 C208 390 212 366 208 334 C204 294 200 252 194 214 C190 188 196 172 204 164 Z'
+
+const LEFT_LEG =
+  'M122 456 C114 508 106 558 110 602 C114 636 108 664 102 690 L78 706 L150 712 L154 674 C158 632 156 582 160 528 L164 466 Z'
+
+const RIGHT_LEG =
+  'M198 456 C206 508 214 558 210 602 C206 636 212 664 218 690 L242 706 L170 712 L166 674 C162 632 164 582 160 528 L156 466 Z'
