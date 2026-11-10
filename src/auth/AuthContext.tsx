@@ -1,17 +1,6 @@
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react'
-import {
-  addUser,
-  findUserByEmail,
-  getSessionUserId,
-  getUsers,
-  hashPassword,
-  newId,
-  randomSalt,
-  Role,
-  seedIfEmpty,
-  setSessionUserId,
-  User,
-} from '../data/store'
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { fetchSessionUser, loginRequest, logoutRequest, registerRequest } from '../api/client'
+import type { Role, User } from '../data/store'
 
 interface AuthResult {
   ok: boolean
@@ -20,93 +9,93 @@ interface AuthResult {
 
 interface AuthContextValue {
   user: User | null
+  ready: boolean
   isTeacher: boolean
   isStudent: boolean
   login: (email: string, password: string) => Promise<AuthResult>
   signup: (name: string, email: string, password: string, role: Role) => Promise<AuthResult>
-  enterDemo: () => AuthResult
-  logout: () => void
+  logout: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+const LEGACY_KEYS = ['vll_users', 'vll_courses', 'vll_enrollments', 'vll_session', 'pixel-hills-lab-v1', 'pixel-hills-lab-v2']
+
+function clearLegacyStorage(): void {
+  // Older builds kept accounts in the browser. Those records are not used anymore.
+  for (const key of LEGACY_KEYS) localStorage.removeItem(key)
+}
+
+function messageFrom(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    seedIfEmpty()
-    const id = getSessionUserId()
-    if (id) {
-      const found = getUsers().find((u) => u.id === id) ?? null
-      setUser(found)
+    clearLegacyStorage()
+    let active = true
+    fetchSessionUser()
+      .then((next) => {
+        if (active) setUser(next)
+      })
+      .catch(() => {
+        if (active) setUser(null)
+      })
+      .finally(() => {
+        if (active) setReady(true)
+      })
+    return () => {
+      active = false
     }
   }, [])
 
-  const login = async (email: string, password: string): Promise<AuthResult> => {
-    const found = findUserByEmail(email)
-    if (!found?.passwordHash || !found.passwordSalt) {
-      return { ok: false, error: 'No account found with that email.' }
+  const login = useCallback(async (email: string, password: string): Promise<AuthResult> => {
+    try {
+      setUser(await loginRequest(email, password))
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: messageFrom(err, 'Could not log in.') }
     }
-    const hash = await hashPassword(password, found.passwordSalt)
-    if (hash !== found.passwordHash) return { ok: false, error: 'Incorrect password.' }
-    setSessionUserId(found.id)
-    setUser(found)
-    return { ok: true }
-  }
+  }, [])
 
-  const signup = async (
-    name: string,
-    email: string,
-    password: string,
-    role: Role,
-  ): Promise<AuthResult> => {
-    if (!name.trim() || !email.trim() || !password) {
-      return { ok: false, error: 'Please fill in all fields.' }
-    }
-    if (findUserByEmail(email)) {
-      return { ok: false, error: 'An account with that email already exists.' }
-    }
-    const passwordSalt = randomSalt()
-    const passwordHash = await hashPassword(password, passwordSalt)
-    const created: User = {
-      id: newId(),
-      name: name.trim(),
-      email: email.trim(),
-      role,
-      passwordSalt,
-      passwordHash,
-    }
-    addUser(created)
-    setSessionUserId(created.id)
-    setUser(created)
-    return { ok: true }
-  }
+  const signup = useCallback(
+    async (name: string, email: string, password: string, role: Role): Promise<AuthResult> => {
+      if (role === 'researcher') {
+        return { ok: false, error: 'Choose student or teacher.' }
+      }
+      try {
+        setUser(await registerRequest(name, email, password, role))
+        return { ok: true }
+      } catch (err) {
+        return { ok: false, error: messageFrom(err, 'Could not create the account.') }
+      }
+    },
+    [],
+  )
 
-  const enterDemo = (): AuthResult => {
-    seedIfEmpty()
-    const found = getUsers().find((u) => u.demo && u.role === 'teacher')
-    if (!found) return { ok: false, error: 'The demo teacher is not available.' }
-    setSessionUserId(found.id)
-    setUser(found)
-    return { ok: true }
-  }
-
-  const logout = () => {
-    setSessionUserId(null)
+  const logout = useCallback(async () => {
+    try {
+      await logoutRequest()
+    } catch {
+      // Still leave the screen. The cookie is cleared when the server can be reached.
+    }
     setUser(null)
-  }
+  }, [])
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      ready,
       isTeacher: user?.role === 'teacher',
       isStudent: user?.role === 'student',
       login,
       signup,
-      enterDemo,
       logout,
     }),
-    [user],
+    [user, ready, login, signup, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

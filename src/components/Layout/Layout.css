@@ -132,6 +132,10 @@
   color: var(--metalloid);
 }
 
+.auth-role-tag.researcher {
+  color: var(--actinoid);
+}
+
 .auth-logout {
   background: none;
   border: 1px solid var(--panel-border);

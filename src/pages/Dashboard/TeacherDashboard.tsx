@@ -6,7 +6,6 @@ import {
   Course,
   deleteCourse,
   getCourses,
-  newId,
   Subject,
   SUBJECTS,
 } from '../../data/store'
@@ -22,6 +21,8 @@ export default function TeacherDashboard() {
   const [subject, setSubject] = useState<Subject>('Chemistry')
   const [lessonsText, setLessonsText] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   const myCourses = useMemo(
     () => getCourses().filter((c) => c.teacherId === user!.id),
@@ -32,7 +33,8 @@ export default function TeacherDashboard() {
     e.preventDefault()
     if (!user) return
     if (!title.trim() || !description.trim()) {
-      setNotice('Please add a title and description.')
+      setNotice(null)
+      setError('Please add a title and description.')
       return
     }
     const lessons = lessonsText
@@ -40,28 +42,45 @@ export default function TeacherDashboard() {
       .map((l) => l.trim())
       .filter(Boolean)
 
-    const course: Course = {
-      id: newId(),
-      title: title.trim(),
-      description: description.trim(),
-      subject,
-      teacherId: user.id,
-      teacherName: user.name,
-      lessons,
-      createdAt: Date.now(),
-    }
-    addCourse(course)
-    setTitle('')
-    setDescription('')
-    setLessonsText('')
-    setSubject('Chemistry')
-    setNotice('Course published!')
-    refresh()
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    void (async () => {
+      try {
+        await addCourse({
+          title: title.trim(),
+          description: description.trim(),
+          subject,
+          lessons,
+        })
+        setTitle('')
+        setDescription('')
+        setLessonsText('')
+        setSubject('Chemistry')
+        setNotice('Course published!')
+        refresh()
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not publish the course.')
+      } finally {
+        setBusy(false)
+      }
+    })()
   }
 
   const remove = (course: Course) => {
-    deleteCourse(course.id)
-    refresh()
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    void (async () => {
+      try {
+        await deleteCourse(course.id)
+        refresh()
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not delete the course.')
+      } finally {
+        setBusy(false)
+      }
+    })()
   }
 
   return (
@@ -106,8 +125,9 @@ export default function TeacherDashboard() {
           </label>
 
           {notice && <p className="form-notice">{notice}</p>}
+          {error && <p className="form-error">{error}</p>}
 
-          <button type="submit" className="auth-submit">
+          <button type="submit" className="auth-submit" disabled={busy}>
             Publish course
           </button>
         </form>

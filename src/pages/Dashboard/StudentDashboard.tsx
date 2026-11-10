@@ -14,6 +14,8 @@ import { subjectColor } from './subjectColor'
 export default function StudentDashboard() {
   const { user } = useAuth()
   const [version, setVersion] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const refresh = () => setVersion((v) => v + 1)
 
   const courses = useMemo(() => getCourses(), [version])
@@ -26,14 +28,26 @@ export default function StudentDashboard() {
   const available = courses.filter((c) => !enrolledIds.has(c.id))
 
   const toggle = (course: Course) => {
-    if (!user) return
-    if (isEnrolled(user.id, course.id)) unenroll(user.id, course.id)
-    else enroll(user.id, course.id)
-    refresh()
+    if (!user || busy) return
+    setBusy(true)
+    setError(null)
+    void (async () => {
+      try {
+        if (isEnrolled(user.id, course.id)) await unenroll(user.id, course.id)
+        else await enroll(user.id, course.id)
+        refresh()
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not update enrollment.')
+      } finally {
+        setBusy(false)
+      }
+    })()
   }
 
   return (
     <>
+      {error && <p className="form-error">{error}</p>}
+
       <section className="dash-section">
         <h2>My Courses <span className="count">{myCourses.length}</span></h2>
         {myCourses.length === 0 ? (

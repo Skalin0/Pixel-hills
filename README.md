@@ -28,21 +28,49 @@
 - Choose a difficulty level (**Foundations**, **Intermediate**, **Advanced & Complex**) and follow a guided study track per subject, with topics, duration, and outcomes. Tracks link straight into the interactive modules.
 
 ### Dashboard (accounts, courses, enrollment)
-- **Mock auth** — sign up or log in as a **student** or **teacher**. Accounts and sessions are stored in `localStorage` (no backend). Passwords are stored only as a salted hash.
+- **Accounts** — sign up or log in as a **student** or **teacher**. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie.
 - **Students** — browse the course catalog, enroll/leave courses, and see "My Courses".
-- **Teachers** — publish standalone courses (title, description, subject, and a list of lessons), see how many students enrolled, and delete their courses.
-- **Demo teacher:** the login page has an “Enter as the demo teacher” button. It opens Dr. Ada Meyer’s account without a password. A few starter courses are seeded on first run.
+- **Teachers** — publish courses (title, description, subject, and a list of lessons), see how many students enrolled, and delete their own courses.
+- **Starter data** — `npm run seed` creates development accounts and three courses the first time the course table is empty.
 
-> The data layer in `src/data/store.ts` is intentionally isolated so it can later be swapped for a real backend/API without touching the UI.
+The lab modules (chemistry, biology, physics, geography, plans) still run in the browser and do not need an account.
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env
+npm run seed
+npm run dev:all
 ```
 
-Then open the printed local URL (usually `http://localhost:5173`).
+Open `http://localhost:5194`. The Vite server proxies `/api` to the API on port 5195.
+
+`npm run dev` starts only the lab UI. Login and the dashboard need `npm run dev:server` as well, which `dev:all` starts together.
+
+### Development accounts
+
+These exist only after `npm run seed`, and only with the passwords in your `.env`. The checked-in example is for local development. Change them before any real study:
+
+| Role | Email | Example password |
+| --- | --- | --- |
+| Teacher | `teacher@lab.dev` | `dev-teacher-pass` |
+| Student | `student@lab.dev` | `dev-student-pass` |
+| Researcher | `researcher@lab.dev` | `dev-researcher-pass` |
+
+There is no passwordless demo button.
+
+### Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev:all` | API and lab UI together |
+| `npm run dev:server` | API only |
+| `npm run dev` | Lab UI only |
+| `npm run seed` | Development accounts and starter courses |
+| `npm test` | API tests (auth and role checks) |
+| `npm run build` | Typecheck the UI and the API, then build the UI |
+| `npm run preview` | Serve the built UI |
 
 ### Build for production
 
@@ -50,6 +78,32 @@ Then open the printed local URL (usually `http://localhost:5173`).
 npm run build
 npm run preview
 ```
+
+The preview server also proxies `/api`, so the API process still has to be running.
+
+## Architecture (phase 1)
+
+```
+browser (React, port 5194)
+  -> /api  proxied by Vite
+  -> Express (port 5195)
+  -> SQLite file (data/pixel-hills.sqlite)
+```
+
+```
+shared/domain.ts          user, course, and enrollment types
+server/migrations/        numbered SQL files, applied once
+server/src/index.ts       starts the API
+server/src/seed.ts        development accounts and starter courses
+server/src/routes/        auth, courses, enrollments
+src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
+src/data/store.ts         cache the dashboards read; writes go to the API
+src/auth/AuthContext.tsx  login, signup, logout, session check
+```
+
+A login request checks the body with zod, compares the password with bcrypt, and sets a signed JWT in an httpOnly cookie named `ph_session`. Later requests load the user from SQLite, so the role is never trusted from the browser. Students cannot create courses. Teachers can delete only their own courses. Researcher accounts can delete any course. Each person can list only their own enrollment rows.
+
+Why these libraries: `better-sqlite3` is a single file database with ordinary SQL, which is easier to explain and back up than an ORM. `bcryptjs` is the bcrypt algorithm in plain JavaScript, so the project does not need a second native build for hashing. `zod` checks every request body. `express-rate-limit` slows repeated login and signup attempts.
 
 ## Project structure
 
@@ -61,16 +115,18 @@ src/
   data/
     elements.ts      # all 118 elements (typed)
     reactions.ts     # curated reaction dataset
-    organs.ts        # organ data for biology
+    store.ts         # dashboard cache over the API
   pages/
     Home.tsx
     Chemistry/       # periodic table, element detail, reaction lab
     Biology/         # anatomy viewer + organ panel
     Physics/         # projectile simulation + roadmap
+server/              # Express API, migrations, seed, tests
+shared/domain.ts     # types used by both sides
 ```
 
 ## Roadmap
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Platform: accounts, saved progress, and quizzes.
+- Study: consent, group assignment, pre/post tests, event logs, survey, and export.

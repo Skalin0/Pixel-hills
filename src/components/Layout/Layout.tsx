@@ -24,9 +24,10 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, [location.pathname])
 
   const handleLogout = () => {
-    logout()
-    setMenuOpen(false)
-    navigate('/')
+    void logout().then(() => {
+      setMenuOpen(false)
+      navigate('/')
+    })
   }
 
   const navClass = ({ isActive }: { isActive: boolean }) =>

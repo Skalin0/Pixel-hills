@@ -7,7 +7,7 @@ import './login.css'
 type Tab = 'login' | 'signup'
 
 export default function Login() {
-  const { login, signup, enterDemo } = useAuth()
+  const { login, signup } = useAuth()
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('login')
   const [name, setName] = useState('')
@@ -28,13 +28,6 @@ export default function Login() {
         setError(result.error ?? 'Something went wrong.')
       }
     })()
-  }
-
-  const openDemo = () => {
-    setError(null)
-    const result = enterDemo()
-    if (result.ok) navigate('/dashboard')
-    else setError(result.error ?? 'Could not open the demo teacher.')
   }
 
   return (
@@ -111,14 +104,6 @@ export default function Login() {
             {tab === 'login' ? 'Log in' : 'Create account'}
           </button>
         </form>
-
-        {tab === 'login' && (
-          <p className="auth-demo">
-            <button type="button" className="auth-submit" onClick={openDemo}>
-              Enter as the demo teacher
-            </button>
-          </p>
-        )}
       </div>
     </div>
   )
