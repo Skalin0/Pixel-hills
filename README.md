@@ -15,9 +15,11 @@
 - **Organ drill-down** — with a system active, click an organ (heart, lungs, brain, spine, stomach, etc.) to read its fundamental purpose, a 3-step physiological cycle, and inter-system dependencies.
 - **System Bridge demo** — a "Demo: CO Warning" button triggers a carbon-monoxide alert banner; "Simulate Impact" shows how CO affects the cardiovascular and respiratory systems, tinting the affected organs.
 
-### Physics (early preview)
-- **Projectile motion simulation** — adjust angle, speed and gravity with live sliders and watch the trajectory + a ball animate, with computed range, max height and flight time.
-- A roadmap card lists the next planned simulations (circuits, waves, optics).
+### Physics
+- **Projectile motion** — adjust angle, speed, and gravity. A metre grid shows distance across the ground and height. The view rescales so the whole flight fits, and the axis numbers stay true distances. Range, max height, and flight time update with the sliders.
+- **Simple circuits** — one battery, switch, and bulb. Current is voltage divided by resistance. Opening the switch stops the current and turns the bulb off.
+- **Waves** — an 8 metre grid with a transverse wave. Change amplitude, wavelength, and frequency. Wave speed is frequency times wavelength.
+- **Optics** — ray diagrams for a convex lens, a concave lens, and a concave mirror. Image distance comes from 1/f = 1/object distance + 1/image distance. Dashed lines show a virtual image.
 
 ### Geography — Discover Rwanda
 - **Interactive map** — a geographically accurate, clickable map of Rwanda's five provinces, rendered from real ADM1 boundary data ([geoBoundaries](https://www.geoboundaries.org), CC BY 4.0) fetched at runtime and projected to SVG. Falls back to a schematic if offline.

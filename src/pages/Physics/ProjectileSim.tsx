@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { logEvent } from '../../study/logEvent'
+import { tickStep } from './formulas'
 
-const VIEW_W = 620
-const VIEW_H = 340
-const PADDING = 30
+const VIEW_W = 640
+const VIEW_H = 380
+const PAD = { left: 58, right: 20, top: 28, bottom: 46 }
+
+function formatTick(value: number, step: number): string {
+  return step < 1 ? value.toFixed(1) : String(Math.round(value))
+}
 
 export default function ProjectileSim() {
   const [angle, setAngle] = useState(45)
@@ -14,7 +19,7 @@ export default function ProjectileSim() {
   const rafRef = useRef<number>()
   const startRef = useRef<number>()
 
-  // Physics derived from launch parameters.
+  // Horizontal velocity stays constant. Gravity changes only the vertical velocity.
   const { flightTime, range, maxHeight, vx, vy } = useMemo(() => {
     const rad = (angle * Math.PI) / 180
     const vx = speed * Math.cos(rad)
@@ -25,39 +30,54 @@ export default function ProjectileSim() {
     return { flightTime, range, maxHeight, vx, vy }
   }, [angle, speed, gravity])
 
-  // Scale world metres into the SVG viewBox so the whole arc fits.
+  // A little spare space so the landing and the top of the arc are not on the border.
+  const worldW = Math.max(range * 1.08, 1)
+  const worldH = Math.max(maxHeight * 1.18, 1)
+  const xStep = tickStep(worldW)
+  const yStep = tickStep(worldH)
+
   const scale = useMemo(() => {
-    const usableW = VIEW_W - PADDING * 2
-    const usableH = VIEW_H - PADDING * 2
-    const sx = range > 0 ? usableW / range : 1
-    const sy = maxHeight > 0 ? usableH / maxHeight : 1
-    return Math.min(sx, sy)
-  }, [range, maxHeight])
+    const usableW = VIEW_W - PAD.left - PAD.right
+    const usableH = VIEW_H - PAD.top - PAD.bottom
+    return Math.min(usableW / worldW, usableH / worldH)
+  }, [worldW, worldH])
 
   const toScreen = (x: number, y: number) => ({
-    px: PADDING + x * scale,
-    py: VIEW_H - PADDING - y * scale,
+    px: PAD.left + x * scale,
+    py: VIEW_H - PAD.bottom - y * scale,
   })
 
-  // Full trajectory path for the dotted arc.
+  const origin = toScreen(0, 0)
+  const xTicks = useMemo(() => {
+    const ticks: number[] = []
+    for (let x = 0; x <= worldW + xStep * 0.01; x += xStep) ticks.push(x)
+    return ticks
+  }, [worldW, xStep])
+  const yTicks = useMemo(() => {
+    const ticks: number[] = []
+    for (let y = 0; y <= worldH + yStep * 0.01; y += yStep) ticks.push(y)
+    return ticks
+  }, [worldH, yStep])
+
   const pathData = useMemo(() => {
     const steps = 60
     let d = ''
     for (let i = 0; i <= steps; i++) {
       const t = (flightTime * i) / steps
       const x = vx * t
-      const y = vy * t - 0.5 * gravity * t * t
-      const { px, py } = toScreen(x, Math.max(y, 0))
-      d += `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)} `
+      const y = Math.max(vy * t - 0.5 * gravity * t * t, 0)
+      const point = toScreen(x, y)
+      d += `${i === 0 ? 'M' : 'L'}${point.px.toFixed(1)} ${point.py.toFixed(1)} `
     }
     return d
+    // toScreen only depends on scale, which is already listed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flightTime, vx, vy, gravity, scale])
 
-  // Current projectile position.
   const cx = vx * time
   const cy = Math.max(vy * time - 0.5 * gravity * time * time, 0)
   const ball = toScreen(cx, cy)
+  const far = toScreen(worldW, worldH)
 
   useEffect(() => {
     if (!playing) return
@@ -95,27 +115,52 @@ export default function ProjectileSim() {
   return (
     <div className="sim">
       <div className="sim-stage">
-        <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="sim-svg">
-          {/* ground */}
-          <line
-            x1={PADDING}
-            y1={VIEW_H - PADDING}
-            x2={VIEW_W - PADDING}
-            y2={VIEW_H - PADDING}
-            className="sim-ground"
-          />
-          {/* trajectory */}
+        <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="sim-svg" role="img" aria-label="Projectile on a metre grid">
+          {yTicks.map((y) => {
+            const row = toScreen(0, y)
+            return (
+              <g key={`y-${y}`}>
+                <line x1={origin.px} y1={row.py} x2={far.px} y2={row.py} className="sim-grid" />
+                {y > 0 && (
+                  <text x={origin.px - 8} y={row.py + 4} textAnchor="end" className="sim-axis-label">
+                    {formatTick(y, yStep)}
+                  </text>
+                )}
+              </g>
+            )
+          })}
+          {xTicks.map((x) => {
+            const col = toScreen(x, 0)
+            return (
+              <g key={`x-${x}`}>
+                <line x1={col.px} y1={origin.py} x2={col.px} y2={far.py} className="sim-grid" />
+                <text x={col.px} y={origin.py + 16} textAnchor="middle" className="sim-axis-label">
+                  {formatTick(x, xStep)}
+                </text>
+              </g>
+            )
+          })}
+          <text x={(origin.px + far.px) / 2} y={VIEW_H - 8} textAnchor="middle" className="sim-axis-title">
+            Distance (m)
+          </text>
+          <text x={16} y={(origin.py + far.py) / 2} textAnchor="middle" transform={`rotate(-90 16 ${(origin.py + far.py) / 2})`} className="sim-axis-title">
+            Height (m)
+          </text>
+          <line x1={origin.px} y1={origin.py} x2={far.px} y2={origin.py} className="sim-ground" />
           <path d={pathData} className="sim-path" />
-          {/* launch angle indicator */}
           <line
-            x1={PADDING}
-            y1={VIEW_H - PADDING}
-            x2={PADDING + Math.cos((angle * Math.PI) / 180) * 60}
-            y2={VIEW_H - PADDING - Math.sin((angle * Math.PI) / 180) * 60}
+            x1={origin.px}
+            y1={origin.py}
+            x2={origin.px + Math.cos((angle * Math.PI) / 180) * 52}
+            y2={origin.py - Math.sin((angle * Math.PI) / 180) * 52}
             className="sim-angle"
           />
-          {/* projectile */}
+          <line x1={ball.px} y1={ball.py} x2={ball.px} y2={origin.py} className="sim-guide" />
+          <line x1={origin.px} y1={ball.py} x2={ball.px} y2={ball.py} className="sim-guide" />
           <circle cx={ball.px} cy={ball.py} r="8" className="sim-ball" />
+          <text x={VIEW_W - PAD.right} y={18} textAnchor="end" className="sim-live-label">
+            {`${cx.toFixed(1)} m across, ${cy.toFixed(1)} m up`}
+          </text>
         </svg>
       </div>
 
@@ -148,6 +193,14 @@ export default function ProjectileSim() {
         </div>
 
         <div className="sim-readout">
+          <div>
+            <span className="sim-stat-label">Distance now</span>
+            <span className="sim-stat-value">{cx.toFixed(1)} m</span>
+          </div>
+          <div>
+            <span className="sim-stat-label">Height now</span>
+            <span className="sim-stat-value">{cy.toFixed(1)} m</span>
+          </div>
           <div>
             <span className="sim-stat-label">Range</span>
             <span className="sim-stat-value">{range.toFixed(1)} m</span>

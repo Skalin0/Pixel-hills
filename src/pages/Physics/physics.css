@@ -27,12 +27,34 @@
   margin-bottom: 24px;
 }
 
+.physics-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.physics-nav a {
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--panel);
+  font-size: 0.92rem;
+}
+
+.physics-nav a:hover {
+  border-color: var(--noble-gas);
+  color: var(--noble-gas);
+}
+
 .sim-card {
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 16px;
   padding: 22px;
   margin-bottom: 32px;
+  scroll-margin-top: 84px;
 }
 
 .sim-card-head h2 {
@@ -82,6 +104,159 @@
   filter: drop-shadow(0 0 6px var(--transition-metal));
 }
 
+.sim-grid {
+  stroke: rgba(232, 236, 243, 0.14);
+  stroke-width: 1;
+}
+
+.sim-guide {
+  stroke: var(--transition-metal);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 4;
+}
+
+.sim-axis-label,
+.sim-axis-title,
+.sim-live-label {
+  fill: var(--text-dim);
+  font-size: 11px;
+}
+
+.sim-live-label {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.wire {
+  stroke: #8b97a8;
+  stroke-width: 3;
+  fill: none;
+}
+
+.wire-joint {
+  fill: #8b97a8;
+}
+
+.switch-open,
+.switch-closed {
+  stroke: var(--metalloid);
+  stroke-width: 4;
+}
+
+.battery-plus,
+.battery-minus {
+  stroke: var(--alkali-metal);
+  stroke-width: 3;
+}
+
+.bulb-glass {
+  fill: rgba(117, 159, 255, 0.08);
+  stroke: #8b97a8;
+  stroke-width: 2;
+}
+
+.bulb-glow {
+  fill: var(--alkali-metal);
+}
+
+.bulb-filament {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.charge {
+  fill: var(--noble-gas);
+}
+
+.wave-path {
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.wave-mark {
+  stroke: var(--metalloid);
+  stroke-width: 1.5;
+}
+
+.optic-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.optic-kinds button {
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 12px;
+}
+
+.optic-kinds button.active {
+  border-color: var(--noble-gas);
+  color: var(--noble-gas);
+}
+
+.lens-curve,
+.mirror-curve {
+  fill: rgba(117, 159, 255, 0.12);
+  stroke: var(--noble-gas);
+  stroke-width: 2;
+}
+
+.ray {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.ray polyline {
+  fill: none;
+  stroke: inherit;
+}
+
+.ray-parallel {
+  stroke: var(--noble-gas);
+}
+
+.ray-centre {
+  stroke: var(--metalloid);
+}
+
+.ray-focus {
+  stroke: var(--transition-metal);
+}
+
+.ray-dashed {
+  stroke-dasharray: 5 5;
+}
+
+.object-arrow {
+  stroke: var(--text);
+  fill: var(--text);
+  stroke-width: 2;
+}
+
+.image-arrow {
+  stroke: var(--alkali-metal);
+  fill: var(--alkali-metal);
+  stroke-width: 2;
+}
+
+.focus-tick {
+  stroke: var(--text-dim);
+  stroke-width: 1.5;
+}
+
+.optic-summary {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+
 .sim-controls {
   margin-top: 18px;
   display: grid;
@@ -98,7 +273,7 @@
 
 .sim-sliders label {
   display: grid;
-  grid-template-columns: 70px 1fr 84px;
+  grid-template-columns: 108px 1fr 88px;
   align-items: center;
   gap: 12px;
 }

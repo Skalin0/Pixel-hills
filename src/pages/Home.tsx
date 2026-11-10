@@ -13,7 +13,7 @@ const features = [
 const subjects = [
   { cls: 'c-chem', to: '/chemistry', glyph: '\u2697', name: 'Chemistry', body: 'Clickable periodic table, a drag-to-build molecule editor, and reactions you can actually run.', lessons: '32 lessons', level: 'Beginner+' },
   { cls: 'c-bio', to: '/biology', glyph: '\u2661', name: 'Biology', body: 'A clickable body \u2014 heart, lungs, brain \u2014 plus skeletal and nervous systems you can walk through.', lessons: '28 lessons', level: 'Beginner+' },
-  { cls: 'c-phys', to: '/physics', glyph: '\u21AF', name: 'Physics', body: 'Slide the variables on gravity, motion, and circuits and watch the simulation respond instantly.', lessons: '24 lessons', level: 'Intermediate' },
+  { cls: 'c-phys', to: '/physics', glyph: '\u21AF', name: 'Physics', body: 'A metre grid for projectile motion, plus circuits, waves, and optics you can change live.', lessons: '24 lessons', level: 'Intermediate' },
   { cls: 'c-geo', to: '/geography', glyph: '\u25C9', name: 'Geography', body: 'Explore Rwanda \u2014 its provinces, districts, and the best places to visit for tourism.', lessons: '18 lessons', level: 'Beginner' },
 ]
 
