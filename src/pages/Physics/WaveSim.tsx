@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSurface } from '../../i18n/surface'
 import { trackWavelengthMark, waveSpeed } from './formulas'
 
 const VIEW_W = 640
@@ -8,6 +9,7 @@ const LENGTH_M = 8
 const HEIGHT_M = 1.8
 
 export default function WaveSim() {
+  const { phys: p } = useSurface()
   const [amplitude, setAmplitude] = useState(0.6)
   const [wavelength, setWavelength] = useState(2)
   const [frequency, setFrequency] = useState(0.8)
@@ -81,7 +83,7 @@ export default function WaveSim() {
             </text>
           ))}
           <text x={(PAD.left + VIEW_W - PAD.right) / 2} y={VIEW_H - 6} textAnchor="middle" className="sim-axis-title">
-            Distance (m)
+            {p.distanceM}
           </text>
           <path d={path} className="sim-path wave-path" />
           <line x1={toX(crest)} y1={toY(amplitude) - 10} x2={toX(crest + wavelength)} y2={toY(amplitude) - 10} className="wave-mark" />
@@ -98,37 +100,37 @@ export default function WaveSim() {
       <div className="sim-controls">
         <div className="sim-sliders">
           <label>
-            <span>Amplitude</span>
+            <span>{p.amplitude}</span>
             <input type="range" min={0.2} max={1.5} step={0.1} value={amplitude} onChange={(e) => setAmplitude(+e.target.value)} />
             <output>{amplitude.toFixed(1)} m</output>
           </label>
           <label>
-            <span>Wavelength</span>
+            <span>{p.wavelength}</span>
             <input type="range" min={0.5} max={4} step={0.1} value={wavelength} onChange={(e) => setWavelength(+e.target.value)} />
             <output>{wavelength.toFixed(1)} m</output>
           </label>
           <label>
-            <span>Frequency</span>
+            <span>{p.frequency}</span>
             <input type="range" min={0.2} max={3} step={0.1} value={frequency} onChange={(e) => setFrequency(+e.target.value)} />
             <output>{frequency.toFixed(1)} Hz</output>
           </label>
         </div>
         <div className="sim-buttons">
           <button type="button" className="sim-launch" onClick={() => setPlaying((value) => !value)}>
-            {playing ? 'Pause' : 'Play'}
+            {playing ? p.pause : p.play}
           </button>
         </div>
         <div className="sim-readout">
           <div>
-            <span className="sim-stat-label">Period</span>
+            <span className="sim-stat-label">{p.period}</span>
             <span className="sim-stat-value">{period.toFixed(2)} s</span>
           </div>
           <div>
-            <span className="sim-stat-label">Wave speed</span>
+            <span className="sim-stat-label">{p.waveSpeed}</span>
             <span className="sim-stat-value">{speed.toFixed(2)} m/s</span>
           </div>
           <div>
-            <span className="sim-stat-label">Wavelength</span>
+            <span className="sim-stat-label">{p.wavelength}</span>
             <span className="sim-stat-value">{wavelength.toFixed(1)} m</span>
           </div>
         </div>

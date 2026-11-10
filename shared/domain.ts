@@ -28,7 +28,7 @@ export const EVENT_TYPES = [
 ] as const
 export type EventType = (typeof EVENT_TYPES)[number]
 
-export const BODY_SYSTEMS = ['cardiovascular', 'respiratory', 'digestive', 'nervous', 'skeletal'] as const
+export const BODY_SYSTEMS = ['cardiovascular', 'respiratory', 'digestive', 'nervous', 'skeletal', 'reproductive'] as const
 export type BodySystem = (typeof BODY_SYSTEMS)[number]
 
 export function isActivityModule(value: unknown): value is ActivityModule {

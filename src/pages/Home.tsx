@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '../i18n/LanguageContext'
 import type { MessageKey } from '../i18n/locales/en'
+import { useSurface } from '../i18n/surface'
 import './Home.css'
 
-const features = [
-  { icon: '\u25C6', title: '3D models you control', body: 'Rotate a human heart, spin a benzene ring, or drop a ball under changing gravity \u2014 built with real-time interaction, not screenshots.' },
-  { icon: '\u2726', title: 'An AI tutor on every page', body: 'Stuck on why sodium is reactive? Ask. It explains at your level, gives hints instead of answers, and never judges a wrong guess.' },
-  { icon: '\u25A4', title: 'Quizzes that show their work', body: 'Multiple choice, drag-and-drop, image questions \u2014 every result comes with the reasoning, not just a checkmark or an X.' },
-  { icon: '\u2697', title: "A lab you can't break", body: 'Mix acid and metal, overheat a reaction, short a circuit. Nothing catches fire except the pixels.' },
-  { icon: '\u25C8', title: 'Progress that means something', body: 'XP, streaks, and badges track real skill growth \u2014 charted weekly, not just a login counter.' },
-  { icon: '\u25C9', title: 'Built for the classroom too', body: 'Teachers assign labs, watch quiz scores land in real time, and see exactly where a class gets stuck.' },
-]
+const featureIcons = ['\u25C6', '\u2726', '\u25A4', '\u2697', '\u25C8', '\u25C9']
+const discountIcons = ['\u{1F3EB}', '\u{1F3E2}', '\u{1F3DB}']
 
 const subjects: Array<{
   cls: string
@@ -27,62 +22,16 @@ const subjects: Array<{
   { cls: 'c-geo', to: '/geography', glyph: '\u25C9', name: 'home.geo.name', body: 'home.geo.body', lessons: 'home.geo.lessons', level: 'home.geo.level' },
 ]
 
-const discounts = [
-  {
-    ic: '\u{1F3EB}',
-    badge: '50% off',
-    title: 'Schools & Universities',
-    body: 'Volume licensing for classrooms and campuses, with teacher dashboards and roster sync.',
-    perks: ['Per-seat pricing from $3/student', 'Unlimited teacher accounts', 'LMS & SSO integration'],
-  },
-  {
-    ic: '\u{1F3E2}',
-    badge: '35% off',
-    title: 'Enterprises',
-    body: 'Upskill teams with interactive STEM labs, analytics, and custom-branded learning paths.',
-    perks: ['Custom content & branding', 'Team analytics & reporting', 'Priority onboarding & support'],
-  },
-  {
-    ic: '\u{1F3DB}',
-    badge: '45% off',
-    title: 'Governments & NGOs',
-    body: 'National and regional deployments with data residency, accessibility, and offline modes.',
-    perks: ['Data residency & compliance', 'Offline / low-bandwidth mode', 'Dedicated success manager'],
-  },
-]
-
-interface Plan {
-  name: string
-  tag: string
-  price: string
-  unit?: string
-  was: string | null
-  discount: string | null
-  featured: boolean
-  perks: string[]
-  cta: string
-  to: string
-}
-
-const plans: Plan[] = [
-  { name: 'Student', tag: 'Individual', price: 'Free', was: null, discount: null, featured: false, perks: ['All interactive subjects', 'AI tutor (fair-use)', 'Personal progress tracking'], cta: 'Get started', to: '/login' },
-  { name: 'School', tag: 'Per classroom', price: '$3', unit: '/student/mo', was: '$6', discount: 'Save 50%', featured: true, perks: ['Everything in Student', 'Teacher dashboards', 'Assignments & live scores', 'Roster & LMS sync'], cta: 'Start school plan', to: '/login' },
-  { name: 'Enterprise', tag: 'Per organization', price: '$9', unit: '/seat/mo', was: '$14', discount: 'Save 35%', featured: false, perks: ['Custom branding & content', 'Team analytics', 'SSO & priority support'], cta: 'Contact sales', to: '/login' },
-  { name: 'Government', tag: 'National / regional', price: 'Custom', was: null, discount: 'Up to 45% off', featured: false, perks: ['Data residency & compliance', 'Offline deployment', 'Dedicated success manager'], cta: 'Request a quote', to: '/login' },
-]
-
 export default function Home() {
   const { t } = useI18n()
+  const { home: h } = useSurface()
   return (
     <div className="pixel-landing">
       {/* Advertisement / promo bar */}
       <div className="promo-bar">
-        <span className="promo-pill">Limited offer</span>
-        <span>
-          <strong>Back-to-school &amp; public-sector sale:</strong> save up to{' '}
-          <strong>50%</strong> on School, Enterprise &amp; Government licenses through Q3.
-        </span>
-        <a href="#enterprise">See discounts &rarr;</a>
+        <span className="promo-pill">{h.promoPill}</span>
+        <span>{h.promo}</span>
+        <a href="#enterprise">{h.promoLink} &rarr;</a>
       </div>
 
       {/* HERO */}
@@ -90,16 +39,12 @@ export default function Home() {
         <div className="grid-bg" />
         <div className="wrap hero-grid">
           <div>
-            <span className="eyebrow mono">&#9679; LIVE SIMULATION ENGINE</span>
+            <span className="eyebrow mono">&#9679; {h.eyebrow}</span>
             <h1 className="display">
               {t('home.hero1')}{' '}
               <span className="accent">{t('home.hero2')}</span>
             </h1>
-            <p className="hero-sub">
-              A science lab that lives in your browser. Titrate an acid, spin a molecule, walk
-              through a beating heart &mdash; with an AI tutor standing right next to you asking
-              "why?"
-            </p>
+            <p className="hero-sub">{h.heroSub}</p>
             <div className="hero-actions">
               <Link className="btn-primary" to="/chemistry">
                 {t('home.enter')} &rarr;
@@ -113,33 +58,21 @@ export default function Home() {
           <div className="specimen-stage">
             <div className="specimen s1">
               <div className="glyph">&#9879;</div>
-              <div className="tag mono">SPECIMEN &middot; 011</div>
-              <div className="name display">Sodium</div>
-              <div className="meta mono">
-                Na &middot; 22.99u
-                <br />
-                Reacts violently with water
-              </div>
+              <div className="tag mono">{h.spec1tag}</div>
+              <div className="name display">{h.spec1name}</div>
+              <div className="meta mono">{h.spec1meta}</div>
             </div>
             <div className="specimen s2">
               <div className="glyph">&#9825;</div>
-              <div className="tag mono">ORGAN &middot; 03</div>
-              <div className="name display">Heart</div>
-              <div className="meta mono">
-                4 chambers
-                <br />
-                ~100,000 beats/day
-              </div>
+              <div className="tag mono">{h.spec2tag}</div>
+              <div className="name display">{h.spec2name}</div>
+              <div className="meta mono">{h.spec2meta}</div>
             </div>
             <div className="specimen s3">
               <div className="glyph">&#8623;</div>
-              <div className="tag mono">FIELD &middot; KINEMATICS</div>
-              <div className="name display">Free fall</div>
-              <div className="meta mono">
-                g = 9.8 m/s&sup2;
-                <br />
-                drag: on
-              </div>
+              <div className="tag mono">{h.spec3tag}</div>
+              <div className="name display">{h.spec3name}</div>
+              <div className="meta mono">{h.spec3meta}</div>
             </div>
           </div>
         </div>
@@ -148,7 +81,7 @@ export default function Home() {
       {/* TRUSTED */}
       <div className="trusted">
         <div className="wrap">
-          <span className="trusted-label">Trusted by schools, teams &amp; ministries in 20+ countries</span>
+          <span className="trusted-label">{h.trusted}</span>
           <div className="trusted-logos">
             <span>NorthBridge University</span>
             <span>Delta School District</span>
@@ -161,16 +94,13 @@ export default function Home() {
       {/* FEATURES */}
       <section className="section" id="features">
         <div className="wrap">
-          <div className="section-label">HOW IT WORKS</div>
-          <h2 className="display">Every concept, three ways: see it, break it, get quizzed on it.</h2>
-          <p className="section-sub">
-            No walls of text. Every lesson pairs a hands-on model with an AI tutor that adapts to how
-            you're doing.
-          </p>
+          <div className="section-label">{h.howLabel}</div>
+          <h2 className="display">{h.howTitle}</h2>
+          <p className="section-sub">{h.howSub}</p>
           <div className="feature-grid">
-            {features.map((f) => (
+            {h.features.map((f, index) => (
               <div className="feature-card" key={f.title}>
-                <div className="fi">{f.icon}</div>
+                <div className="fi">{featureIcons[index]}</div>
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
               </div>
@@ -184,7 +114,7 @@ export default function Home() {
         <div className="wrap">
           <div className="section-label">{t('home.subjects')}</div>
           <h2 className="display">{t('home.pick')}</h2>
-          <p className="section-sub">Each subject opens into its own interactive world &mdash; not a page of notes.</p>
+          <p className="section-sub">{h.subjectsSub}</p>
           <div className="subject-grid">
             {subjects.map((s) => (
               <Link className={`subject-card ${s.cls}`} to={s.to} key={s.name}>
@@ -206,42 +136,35 @@ export default function Home() {
       {/* ENTERPRISE & GOVERNMENT */}
       <section className="section" id="enterprise">
         <div className="wrap">
-          <div className="section-label">ENTERPRISE &amp; GOVERNMENT</div>
-          <h2 className="display">Bring Pixel Hills to your whole institution.</h2>
-          <p className="section-sub">
-            Deploy interactive STEM learning at scale with volume discounts, admin controls, and the
-            compliance the public sector needs.
-          </p>
+          <div className="section-label">{h.entLabel}</div>
+          <h2 className="display">{h.entTitle}</h2>
+          <p className="section-sub">{h.entSub}</p>
 
           <div className="ad-panel">
             <div>
-              <span className="ad-flag">Public-sector offer</span>
-              <h3>Up to 45% off national &amp; regional government deployments.</h3>
-              <p>
-                Equip every classroom in your district or country with the same lab. We handle data
-                residency, accessibility standards, offline access for low-bandwidth regions, and a
-                dedicated success manager from rollout to results.
-              </p>
+              <span className="ad-flag">{h.adFlag}</span>
+              <h3>{h.adTitle}</h3>
+              <p>{h.adBody}</p>
               <div className="hero-actions">
                 <Link className="btn-primary" to="/login">
-                  Request a quote &rarr;
+                  {h.quote} &rarr;
                 </Link>
                 <a className="btn-ghost" href="#pricing">
-                  Compare plans
+                  {h.compare}
                 </a>
               </div>
             </div>
             <div className="ad-figure">
               <div className="big">45%</div>
-              <div className="cap mono">avg. savings on multi-year public contracts</div>
+              <div className="cap mono">{h.adCap}</div>
             </div>
           </div>
 
           <div className="disc-grid">
-            {discounts.map((d) => (
+            {h.discounts.map((d, index) => (
               <div className="disc-card" key={d.title}>
                 <span className="disc-badge">{d.badge}</span>
-                <div className="disc-ic">{d.ic}</div>
+                <div className="disc-ic">{discountIcons[index]}</div>
                 <h4>{d.title}</h4>
                 <p>{d.body}</p>
                 <ul>
@@ -258,15 +181,12 @@ export default function Home() {
       {/* PRICING */}
       <section className="section" id="pricing">
         <div className="wrap">
-          <div className="section-label">PRICING</div>
-          <h2 className="display">Plans that scale from one student to a nation.</h2>
-          <p className="section-sub">
-            Transparent per-seat pricing with automatic discounts for education, enterprise, and
-            government volume.
-          </p>
+          <div className="section-label">{h.priceLabel}</div>
+          <h2 className="display">{h.priceTitle}</h2>
+          <p className="section-sub">{h.priceSub}</p>
           <div className="pricing-grid">
-            {plans.map((p) => (
-              <div className={`price-card${p.featured ? ' featured' : ''}`} key={p.name}>
+            {h.plans.map((p, index) => (
+              <div className={`price-card${index === 1 ? ' featured' : ''}`} key={p.name}>
                 <div className="plan-name">{p.name}</div>
                 <div className="plan-tag">{p.tag}</div>
                 {p.discount && <span className="discount-flag">{p.discount}</span>}
@@ -274,13 +194,13 @@ export default function Home() {
                   {p.price}
                   {p.unit && <small>{p.unit}</small>}
                 </div>
-                {p.was ? <div className="was">{p.was}/seat/mo</div> : <div className="was">&nbsp;</div>}
+                {p.was ? <div className="was">{p.was}</div> : <div className="was">&nbsp;</div>}
                 <ul>
                   {p.perks.map((perk) => (
                     <li key={perk}>{perk}</li>
                   ))}
                 </ul>
-                <Link className="price-cta" to={p.to}>
+                <Link className="price-cta" to="/login">
                   {p.cta}
                 </Link>
               </div>
@@ -292,48 +212,21 @@ export default function Home() {
       {/* TESTIMONIALS */}
       <section className="section" id="testimonials">
         <div className="wrap">
-          <div className="section-label">FIELD NOTES</div>
-          <h2 className="display">Learners who stopped memorizing and started poking things.</h2>
+          <div className="section-label">{h.notesLabel}</div>
+          <h2 className="display">{h.notesTitle}</h2>
           <div className="testi-grid">
-            <div className="testi-card">
-              <p>
-                "I finally understood electron configuration because I could see the shells fill up
-                instead of just writing 2, 8, 8, 1 on paper."
-              </p>
-              <div className="testi-who">
-                <div className="testi-avatar" style={{ background: 'rgba(94,234,212,0.15)', color: '#5EEAD4' }}>AK</div>
-                <div>
-                  <div className="testi-name">Aline K.</div>
-                  <div className="testi-role">Secondary 5</div>
+            {h.notes.map((note) => (
+              <div className="testi-card" key={note.name}>
+                <p>&ldquo;{note.quote}&rdquo;</p>
+                <div className="testi-who">
+                  <div className="testi-avatar" style={{ background: 'rgba(94,234,212,0.15)', color: '#5EEAD4' }}>{note.name.slice(0, 2)}</div>
+                  <div>
+                    <div className="testi-name">{note.name}</div>
+                    <div className="testi-role">{note.role}</div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="testi-card">
-              <p>
-                "The AI tutor kept asking me questions back instead of giving answers. Annoying at
-                first, then it actually stuck."
-              </p>
-              <div className="testi-who">
-                <div className="testi-avatar" style={{ background: 'rgba(245,165,36,0.15)', color: '#F5A524' }}>JB</div>
-                <div>
-                  <div className="testi-name">Jean B.</div>
-                  <div className="testi-role">University, Year 1</div>
-                </div>
-              </div>
-            </div>
-            <div className="testi-card">
-              <p>
-                "We rolled Pixel Hills out across the district. By the next class I already know which
-                three students are stuck on the same concept."
-              </p>
-              <div className="testi-who">
-                <div className="testi-avatar" style={{ background: 'rgba(167,139,250,0.15)', color: '#A78BFA' }}>MT</div>
-                <div>
-                  <div className="testi-name">Mrs. Tuyishime</div>
-                  <div className="testi-role">District science lead</div>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -343,12 +236,12 @@ export default function Home() {
         <div className="wrap">
           <div className="cta-panel">
             <div className="section-label" style={{ justifyContent: 'center', display: 'flex' }}>
-              GET STARTED
+              {h.ctaLabel}
             </div>
-            <h2 className="display">Your first experiment is one click away.</h2>
-            <p>No lab coat required. Just curiosity and a browser.</p>
+            <h2 className="display">{h.ctaTitle}</h2>
+            <p>{h.ctaBody}</p>
             <Link className="btn-primary" to="/login" style={{ display: 'inline-flex' }}>
-              Create free account &rarr;
+              {h.ctaButton} &rarr;
             </Link>
           </div>
         </div>
@@ -362,15 +255,15 @@ export default function Home() {
             Pixel<span style={{ color: 'var(--pl-muted-2)' }}>Hills</span>
           </div>
           <div className="footer-links">
-            <a href="#subjects">Subjects</a>
-            <a href="#features">How it works</a>
-            <a href="#enterprise">Enterprise</a>
-            <a href="#pricing">Pricing</a>
-            <Link to="/login">Sign in</Link>
+            <a href="#subjects">{h.footSubjects}</a>
+            <a href="#features">{h.footHow}</a>
+            <a href="#enterprise">{h.footEnt}</a>
+            <a href="#pricing">{h.footPrice}</a>
+            <Link to="/login">{h.footSign}</Link>
           </div>
         </div>
         <div className="wrap">
-          <div className="foot-note">&copy; 2026 Pixel Hills &mdash; interactive science labs for curious minds.</div>
+          <div className="foot-note">{h.footNote}</div>
         </div>
       </footer>
     </div>

@@ -1,0 +1,21 @@
+/** Machine-drafted Kinyarwanda for the short element descriptions. */
+export const ELEMENT_SUMMARY_RW: Record<string, string> = {
+  H: 'Ni ikintu cyoroshe kandi kiboneka cyane mu isi yose. Ni kimwe mu bikubiyemo amazi n’inyenyeri.',
+  He: 'Ni gazi idasanzwe, yoroheye umwuka, ikoreshwa mu mabaro n’ubukonje.',
+  Li: 'Ni icyuma cyoroshye kandi gikora cyane, gikoreshwa mu bateri zongera gukoreshwa.',
+  C: 'Ni urufatiro rw’ubuzima buzwi. Ikora diamond, graphite, n’molekile nyinshi.',
+  N: 'Igira hafi 78% by’umwuka w’isi, kandi ikenewe mu poroteyine na DNA.',
+  O: 'Ikenewe mu guhumeka no gutwika. Ni kimwe mu bikubiyemo amazi.',
+  Na: 'Ni icyuma cyoroshye kandi gikora cyane. Ivanga na chlorine ikora umunyu.',
+  Si: 'Ni shingiro rya chip za mudasobwa n’ikirahuri.',
+  Cl: 'Ni gazi y’icyatsi ikoreshwa mu kugenzura amazi. Ni kimwe mu bice by’umunyu.',
+  Ca: 'Ikenewe mu magufwa no mu menyo.',
+  Ti: 'Ni ikomeye, yoroheye, kandi idasaza. Ikoreshwa mu ndege no mu mubiri.',
+  Fe: 'Ni kimwe mu bikubiyemo icyuma, kandi iri mu hemoglobin itwara oksijeni mu maraso.',
+  Cu: 'Ni umuyoboro mwiza ukoreshwa mu mafili no mu mafaranga.',
+  Ag: 'Ni icyuma gitwara amashanyarazi neza kurusha ibindi. Gikoreshwa mu bikoresho no mu mudasobwa.',
+  W: 'Ni icyuma gifite ubushyuhe bwo gushonga burenze ibindi. Gikoreshwa mu mpuru.',
+  Au: 'Ni icyuma gikomeye kandi kidakora cyane, gikoreshwa mu bikoresho no mu mudasobwa.',
+  Hg: 'Ni icyuma cyonyine kiba umutobe ku bushyuhe busanzwe.',
+  U: 'Ni icyuma kiremereye kandi gifite radiation, gikoreshwa nk’ingufu muri reactor.',
+}

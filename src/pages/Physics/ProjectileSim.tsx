@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { fill } from '../../i18n/LanguageContext'
+import { useSurface } from '../../i18n/surface'
 import { logEvent } from '../../study/logEvent'
 import { tickStep } from './formulas'
 
@@ -11,6 +13,7 @@ function formatTick(value: number, step: number): string {
 }
 
 export default function ProjectileSim() {
+  const { phys: p } = useSurface()
   const [angle, setAngle] = useState(45)
   const [speed, setSpeed] = useState(30)
   const [gravity, setGravity] = useState(9.8)
@@ -150,10 +153,10 @@ export default function ProjectileSim() {
             )
           })}
           <text x={(origin.px + far.px) / 2} y={VIEW_H - 8} textAnchor="middle" className="sim-axis-title">
-            Distance (m)
+            {p.distanceM}
           </text>
           <text x={16} y={(origin.py + far.py) / 2} textAnchor="middle" transform={`rotate(-90 16 ${(origin.py + far.py) / 2})`} className="sim-axis-title">
-            Height (m)
+            {p.heightM}
           </text>
           <line x1={origin.px} y1={origin.py} x2={far.px} y2={origin.py} className="sim-ground" />
           <path d={pathData} className="sim-path" />
@@ -168,7 +171,7 @@ export default function ProjectileSim() {
           <line x1={origin.px} y1={ball.py} x2={ball.px} y2={ball.py} className="sim-guide" />
           <circle cx={ball.px} cy={ball.py} r="8" className="sim-ball" />
           <text x={VIEW_W - PAD.right - 6} y={PAD.top + 16} textAnchor="end" className="sim-live-label">
-            {`${cx.toFixed(1)} m across, ${cy.toFixed(1)} m up`}
+            {fill(p.across, { x: cx.toFixed(1), y: cy.toFixed(1) })}
           </text>
         </svg>
       </div>
@@ -176,17 +179,17 @@ export default function ProjectileSim() {
       <div className="sim-controls">
         <div className="sim-sliders">
           <label>
-            <span>Angle</span>
+            <span>{p.angle}</span>
             <input type="range" min={5} max={85} value={angle} onChange={(e) => { reset(); setAngle(+e.target.value) }} />
             <output>{angle}&deg;</output>
           </label>
           <label>
-            <span>Speed</span>
+            <span>{p.speed}</span>
             <input type="range" min={5} max={60} value={speed} onChange={(e) => { reset(); setSpeed(+e.target.value) }} />
             <output>{speed} m/s</output>
           </label>
           <label>
-            <span>Gravity</span>
+            <span>{p.gravity}</span>
             <input type="range" min={1} max={25} step={0.1} value={gravity} onChange={(e) => { reset(); setGravity(+e.target.value) }} />
             <output>{gravity.toFixed(1)} m/s&sup2;</output>
           </label>
@@ -194,32 +197,32 @@ export default function ProjectileSim() {
 
         <div className="sim-buttons">
           <button className="sim-launch" onClick={launch} disabled={playing}>
-            &#9654; Launch
+            &#9654; {p.launch}
           </button>
           <button className="sim-reset" onClick={reset}>
-            Reset
+            {p.reset}
           </button>
         </div>
 
         <div className="sim-readout">
           <div>
-            <span className="sim-stat-label">Distance now</span>
+            <span className="sim-stat-label">{p.distanceNow}</span>
             <span className="sim-stat-value">{cx.toFixed(1)} m</span>
           </div>
           <div>
-            <span className="sim-stat-label">Height now</span>
+            <span className="sim-stat-label">{p.heightNow}</span>
             <span className="sim-stat-value">{cy.toFixed(1)} m</span>
           </div>
           <div>
-            <span className="sim-stat-label">Range</span>
+            <span className="sim-stat-label">{p.range}</span>
             <span className="sim-stat-value">{range.toFixed(1)} m</span>
           </div>
           <div>
-            <span className="sim-stat-label">Max height</span>
+            <span className="sim-stat-label">{p.maxHeight}</span>
             <span className="sim-stat-value">{maxHeight.toFixed(1)} m</span>
           </div>
           <div>
-            <span className="sim-stat-label">Flight time</span>
+            <span className="sim-stat-label">{p.flight}</span>
             <span className="sim-stat-value">{flightTime.toFixed(2)} s</span>
           </div>
         </div>

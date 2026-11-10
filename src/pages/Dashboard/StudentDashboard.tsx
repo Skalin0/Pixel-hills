@@ -9,10 +9,13 @@ import {
   isEnrolled,
   unenroll,
 } from '../../data/store'
+import { fill } from '../../i18n/LanguageContext'
+import { useSurface } from '../../i18n/surface'
 import { subjectColor } from './subjectColor'
 
 export default function StudentDashboard() {
   const { user } = useAuth()
+  const { dash: d } = useSurface()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -49,11 +52,9 @@ export default function StudentDashboard() {
       {error && <p className="form-error">{error}</p>}
 
       <section className="dash-section">
-        <h2>My Courses <span className="count">{myCourses.length}</span></h2>
+        <h2>{d.myCourses} <span className="count">{myCourses.length}</span></h2>
         {myCourses.length === 0 ? (
-          <p className="dash-empty">
-            You haven&rsquo;t enrolled in any courses yet. Browse the catalog below to get started.
-          </p>
+          <p className="dash-empty">{d.emptyMine}</p>
         ) : (
           <div className="course-grid">
             {myCourses.map((course) => (
@@ -69,9 +70,9 @@ export default function StudentDashboard() {
       </section>
 
       <section className="dash-section">
-        <h2>Course Catalog <span className="count">{available.length}</span></h2>
+        <h2>{d.catalog} <span className="count">{available.length}</span></h2>
         {available.length === 0 ? (
-          <p className="dash-empty">You&rsquo;re enrolled in everything available. Nice!</p>
+          <p className="dash-empty">{d.emptyCatalog}</p>
         ) : (
           <div className="course-grid">
             {available.map((course) => (
@@ -93,6 +94,7 @@ function CourseCard({
   enrolled?: boolean
   onToggle: () => void
 }) {
+  const { dash: d } = useSurface()
   return (
     <article
       className="course-card"
@@ -100,15 +102,15 @@ function CourseCard({
     >
       <div className="course-top">
         <span className="course-subject">{course.subject}</span>
-        <span className="course-enrolled-count">{countEnrollments(course.id)} enrolled</span>
+        <span className="course-enrolled-count">{countEnrollments(course.id)} {d.enrolled}</span>
       </div>
       <h3>{course.title}</h3>
       <p className="course-desc">{course.description}</p>
       <p className="course-meta">
-        {course.lessons.length} lessons &middot; by {course.teacherName}
+        {fill(d.lessonsMeta, { count: course.lessons.length, teacher: course.teacherName })}
       </p>
       <button className={enrolled ? 'course-btn leave' : 'course-btn join'} onClick={onToggle}>
-        {enrolled ? 'Leave course' : 'Enroll'}
+        {enrolled ? d.leave : d.enroll}
       </button>
     </article>
   )

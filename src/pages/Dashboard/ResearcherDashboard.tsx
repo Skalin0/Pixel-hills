@@ -16,6 +16,8 @@ import {
   type ScoreStats,
   type TimeOnTaskRow,
 } from '../../study/api'
+import { fill } from '../../i18n/LanguageContext'
+import { useSurface } from '../../i18n/surface'
 
 type PolicyChoice = 'random' | 'lab' | 'control'
 
@@ -34,13 +36,13 @@ function formatStat(stat: ScoreStats): string {
   return `${mean} (SD ${stat.sd.toFixed(1)}, n=${stat.n})`
 }
 
-function formatSurvey(row: SurveySummary): string {
-  if (!row.submittedAt) return 'Not yet'
+function formatSurvey(row: SurveySummary, notYet: string, feedback: string): string {
+  if (!row.submittedAt) return notYet
   if (row.form === 'lab' && row.susScore !== null) {
     const score = Number.isInteger(row.susScore) ? String(row.susScore) : row.susScore.toFixed(1)
     return `SUS ${score}`
   }
-  return 'Feedback sent'
+  return feedback
 }
 
 function choiceFrom(policy: AssignmentPolicy): PolicyChoice {
@@ -49,6 +51,7 @@ function choiceFrom(policy: AssignmentPolicy): PolicyChoice {
 }
 
 export default function ResearcherDashboard() {
+  const { dash: d } = useSurface()
   const [participants, setParticipants] = useState<ResearcherParticipant[]>([])
   const [timeRows, setTimeRows] = useState<TimeOnTaskRow[]>([])
   const [surveyRows, setSurveyRows] = useState<SurveySummary[]>([])
@@ -77,7 +80,7 @@ export default function ResearcherDashboard() {
         setError(null)
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Could not load the study list.')
+        setError(err instanceof Error ? err.message : d.listFail)
       })
       .finally(() => setLoading(false))
   }
@@ -95,12 +98,12 @@ export default function ResearcherDashboard() {
       .then(() => {
         setNotice(
           choice === 'random'
-            ? 'New students will be assigned to the smaller group.'
-            : `New students will join the ${choice} group.`,
+            ? d.assignRandom
+            : fill(d.assignChoice, { group: choice === 'lab' ? d.lab : d.control }),
         )
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Could not save the assignment setting.')
+        setError(err instanceof Error ? err.message : d.saveFail)
       })
   }
 
@@ -109,7 +112,7 @@ export default function ResearcherDashboard() {
     setError(null)
     void downloadResearchCsv(file)
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'The file could not be downloaded.')
+        setError(err instanceof Error ? err.message : d.downloadFail)
       })
       .finally(() => setDownloading(null))
   }
@@ -119,56 +122,51 @@ export default function ResearcherDashboard() {
     void reassignParticipant(participantId, group)
       .then(() => load())
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Could not change that group.')
+        setError(err instanceof Error ? err.message : d.groupFail)
       })
   }
 
   return (
     <section className="dash-section">
-      <h2>Study participants <span className="count">{participants.length}</span></h2>
-      <p className="dashboard-role">
-        This list uses anonymous IDs only. Names and emails are not shown here.
-      </p>
+      <h2>{d.participants} <span className="count">{participants.length}</span></h2>
+      <p className="dashboard-role">{d.anonymous}</p>
 
       <div className="policy-row">
         <label>
-          <span>Assignment for new students</span>
+          <span>{d.assignLabel}</span>
           <select value={choice} onChange={(event) => setChoice(event.target.value as PolicyChoice)}>
-            <option value="random">Balanced random</option>
-            <option value="lab">This class: virtual lab</option>
-            <option value="control">This class: textbook only</option>
+            <option value="random">{d.random}</option>
+            <option value="lab">{d.classLab}</option>
+            <option value="control">{d.classBook}</option>
           </select>
         </label>
         <button type="button" className="auth-submit" onClick={savePolicy}>
-          Save assignment
+          {d.save}
         </button>
       </div>
       {notice && <p className="form-notice">{notice}</p>}
       {error && <p className="form-error">{error}</p>}
 
-      <h2 style={{ marginTop: 28 }}>Score summary</h2>
-      <p className="dashboard-note">
-        Means use submitted pre-tests and post-tests only. The standard deviation is the sample standard
-        deviation. Gain is the post score minus the pre score. Practice tests are not included.
-      </p>
+      <h2 style={{ marginTop: 28 }}>{d.scoreSummary}</h2>
+      <p className="dashboard-note">{d.scoreNote}</p>
       {loading ? (
-        <p className="dash-empty">Loading the summary…</p>
+        <p className="dash-empty">{d.loadingSummary}</p>
       ) : (
         <div className="table-scroll">
           <table className="participant-table">
             <thead>
               <tr>
-                <th>Group</th>
-                <th>Students</th>
-                <th>Pre-test</th>
-                <th>Post-test</th>
-                <th>Gain</th>
+                <th>{d.group}</th>
+                <th>{d.students}</th>
+                <th>{d.pre}</th>
+                <th>{d.post}</th>
+                <th>{d.gain}</th>
               </tr>
             </thead>
             <tbody>
               {summary.map((row) => (
                 <tr key={row.group}>
-                  <td>{row.group === 'lab' ? 'Lab' : 'Control'}</td>
+                  <td>{row.group === 'lab' ? d.lab : d.control}</td>
                   <td>{row.size}</td>
                   <td>{formatStat(row.pre)}</td>
                   <td>{formatStat(row.post)}</td>
@@ -180,33 +178,30 @@ export default function ResearcherDashboard() {
         </div>
       )}
 
-      <h2 style={{ marginTop: 28 }}>Export</h2>
-      <p className="dashboard-note">
-        Each file uses participant IDs. Survey comments are included, and a comment might contain a name, so keep
-        the file private. Durations are in milliseconds.
-      </p>
+      <h2 style={{ marginTop: 28 }}>{d.export}</h2>
+      <p className="dashboard-note">{d.exportNote}</p>
       <div className="export-row">
         {RESEARCH_EXPORT_LABELS.map((item) => (
           <button key={item.file} type="button" disabled={downloading !== null} onClick={() => download(item.file)}>
-            {downloading === item.file ? 'Downloading…' : item.label}
+            {downloading === item.file ? d.downloading : d.files[item.file]}
           </button>
         ))}
       </div>
 
       {loading ? (
-        <p className="dash-empty">Loading participants…</p>
+        <p className="dash-empty">{d.loadingPeople}</p>
       ) : participants.length === 0 ? (
-        <p className="dash-empty">No student has accepted consent yet.</p>
+        <p className="dash-empty">{d.noConsent}</p>
       ) : (
         <div className="table-scroll">
           <table className="participant-table">
             <thead>
               <tr>
-                <th>Participant</th>
-                <th>Group</th>
-                <th>Assigned</th>
-                <th>Consent</th>
-                <th>Completion</th>
+                <th>{d.person}</th>
+                <th>{d.group}</th>
+                <th>{d.assigned}</th>
+                <th>{d.consent}</th>
+                <th>{d.completion}</th>
               </tr>
             </thead>
             <tbody>
@@ -215,14 +210,14 @@ export default function ResearcherDashboard() {
                   <td>{participant.participantId}</td>
                   <td>
                     <select
-                      aria-label={`Group for ${participant.participantId}`}
+                      aria-label={fill(d.groupFor, { id: participant.participantId })}
                       value={participant.group}
                       onChange={(event) =>
                         changeGroup(participant.participantId, event.target.value as StudyGroup)
                       }
                     >
-                      <option value="lab">Lab</option>
-                      <option value="control">Control</option>
+                      <option value="lab">{d.lab}</option>
+                      <option value="control">{d.control}</option>
                     </select>
                   </td>
                   <td>
@@ -230,10 +225,10 @@ export default function ResearcherDashboard() {
                   </td>
                   <td>
                     {participant.consent
-                      ? `Accepted, version ${participant.consent.version}`
-                      : 'Not accepted'}
+                      ? fill(d.accepted, { version: participant.consent.version })
+                      : d.notAccepted}
                   </td>
-                  <td>{participant.status === 'completed' ? 'Completed' : 'In progress'}</td>
+                  <td>{participant.status === 'completed' ? d.completed : d.inProgress}</td>
                 </tr>
               ))}
             </tbody>
@@ -241,35 +236,31 @@ export default function ResearcherDashboard() {
         </div>
       )}
 
-      <h2 style={{ marginTop: 28 }}>Active time on task</h2>
-      <p className="dashboard-note">
-        This clock runs only while the tab is visible and the student has used the page in the last 60 seconds.
-        It is separate from the quiz clock, which includes time away from the page. Element choices, reactions,
-        projectile launches, and body-system clicks are stored as events. Names are not stored with them.
-      </p>
+      <h2 style={{ marginTop: 28 }}>{d.timeTitle}</h2>
+      <p className="dashboard-note">{d.timeNote}</p>
       {loading ? (
-        <p className="dash-empty">Loading time on task…</p>
+        <p className="dash-empty">{d.loadingTime}</p>
       ) : timeRows.length === 0 ? (
-        <p className="dash-empty">No active time yet.</p>
+        <p className="dash-empty">{d.noTime}</p>
       ) : (
         <div className="table-scroll">
           <table className="participant-table">
             <thead>
               <tr>
-                <th>Participant</th>
-                <th>Group</th>
-                <th>Reaction lab</th>
-                <th>Biology</th>
-                <th>Physics</th>
-                <th>Textbook</th>
-                <th>Total</th>
+                <th>{d.person}</th>
+                <th>{d.group}</th>
+                <th>{d.reaction}</th>
+                <th>{d.biology}</th>
+                <th>{d.physics}</th>
+                <th>{d.textbook}</th>
+                <th>{d.total}</th>
               </tr>
             </thead>
             <tbody>
               {timeRows.map((row) => (
                 <tr key={row.participantId}>
                   <td>{row.participantId}</td>
-                  <td>{row.group === 'lab' ? 'Lab' : 'Control'}</td>
+                  <td>{row.group === 'lab' ? d.lab : d.control}</td>
                   <td>{formatActiveTime(row.modules['reaction-lab'])}</td>
                   <td>{formatActiveTime(row.modules.biology)}</td>
                   <td>{formatActiveTime(row.modules.physics)}</td>
@@ -282,34 +273,30 @@ export default function ResearcherDashboard() {
         </div>
       )}
 
-      <h2 style={{ marginTop: 28 }}>Survey</h2>
-      <p className="dashboard-note">
-        The lab group receives the System Usability Scale. The score runs from 0 to 100 and is calculated on the
-        server. The textbook group sends a short feedback form instead, so that score stays blank. Comments are
-        stored for export and are not shown here.
-      </p>
+      <h2 style={{ marginTop: 28 }}>{d.surveyTitle}</h2>
+      <p className="dashboard-note">{d.surveyNote}</p>
       {loading ? (
-        <p className="dash-empty">Loading surveys…</p>
+        <p className="dash-empty">{d.loadingSurveys}</p>
       ) : surveyRows.length === 0 ? (
-        <p className="dash-empty">No student has accepted consent yet.</p>
+        <p className="dash-empty">{d.noConsent}</p>
       ) : (
         <div className="table-scroll">
           <table className="participant-table">
             <thead>
               <tr>
-                <th>Participant</th>
-                <th>Group</th>
-                <th>Survey</th>
-                <th>Completion</th>
+                <th>{d.person}</th>
+                <th>{d.group}</th>
+                <th>{d.surveyCol}</th>
+                <th>{d.completion}</th>
               </tr>
             </thead>
             <tbody>
               {surveyRows.map((row) => (
                 <tr key={row.participantId}>
                   <td>{row.participantId}</td>
-                  <td>{row.group === 'lab' ? 'Lab' : 'Control'}</td>
-                  <td>{formatSurvey(row)}</td>
-                  <td>{row.status === 'completed' ? 'Completed' : 'In progress'}</td>
+                  <td>{row.group === 'lab' ? d.lab : d.control}</td>
+                  <td>{formatSurvey(row, d.notYet, d.feedback)}</td>
+                  <td>{row.status === 'completed' ? d.completed : d.inProgress}</td>
                 </tr>
               ))}
             </tbody>

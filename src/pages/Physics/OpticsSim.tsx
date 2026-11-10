@@ -1,14 +1,36 @@
 import { useMemo, useState } from 'react'
+import { useI18n } from '../../i18n/LanguageContext'
+import { useSurface } from '../../i18n/surface'
 import { describeImage, imageDistanceCm, magnification, signedFocalLength, type OpticKind } from './formulas'
 
 const VIEW_W = 640
 const VIEW_H = 300
 const PAD = { left: 24, right: 24, top: 28, bottom: 28 }
-const KINDS: { id: OpticKind; label: string }[] = [
-  { id: 'convex-lens', label: 'Convex lens' },
-  { id: 'concave-lens', label: 'Concave lens' },
-  { id: 'concave-mirror', label: 'Concave mirror' },
-]
+const KIND_IDS: OpticKind[] = ['convex-lens', 'concave-lens', 'concave-mirror']
+
+function kindLabel(id: OpticKind, labels: { convex: string; concaveLens: string; concaveMirror: string }): string {
+  if (id === 'convex-lens') return labels.convex
+  if (id === 'concave-lens') return labels.concaveLens
+  return labels.concaveMirror
+}
+
+function imageSummary(lang: 'en' | 'rw', kind: OpticKind, imageCm: number | null, objectCm: number): string {
+  if (lang !== 'rw') return describeImage(kind, imageCm, objectCm)
+  if (imageCm === null) return 'Imirongo isohoka igororotse, ni yo mpamvu ishusho iri kure cyane.'
+  const mag = magnification(imageCm, objectCm)
+  const real = imageCm > 0
+  const upright = mag > 0
+  const size = Math.abs(mag) > 1.05 ? 'nini kurusha ikintu' : Math.abs(mag) < 0.95 ? 'nto kurusha ikintu' : 'ingana n’ikintu'
+  const place =
+    kind === 'concave-mirror'
+      ? real
+        ? 'imbere y’indorerwamo'
+        : 'inyuma y’indorerwamo'
+      : real
+        ? 'ku ruhande rwa lense rutari urw’ikintu'
+        : 'ku ruhande rumwe n’ikintu'
+  return `${real ? 'Nyayo' : 'Idahari'}, ${upright ? 'ihagaze' : 'yikubye'}, kandi ${size}. Ikora ${place}.`
+}
 
 interface Point {
   x: number
@@ -187,6 +209,8 @@ export function buildRays(
 }
 
 export default function OpticsSim() {
+  const { lang } = useI18n()
+  const { phys: p } = useSurface()
   const [kind, setKind] = useState<OpticKind>('convex-lens')
   const [objectCm, setObjectCm] = useState(40)
   const [focalCm, setFocalCm] = useState(15)
@@ -194,7 +218,7 @@ export default function OpticsSim() {
   const focal = signedFocalLength(kind, focalCm)
   const imageCm = imageDistanceCm(focal, objectCm)
   const mag = imageCm === null ? null : magnification(imageCm, objectCm)
-  const summary = describeImage(kind, imageCm, objectCm)
+  const summary = imageSummary(lang, kind, imageCm, objectCm)
 
   const scene = useMemo(() => {
     const { minX, maxX } = sceneBounds(kind, objectCm, focalCm)
@@ -225,10 +249,10 @@ export default function OpticsSim() {
 
   return (
     <div className="sim">
-      <div className="optic-kinds" role="group" aria-label="Optical instrument">
-        {KINDS.map((item) => (
-          <button key={item.id} type="button" className={item.id === kind ? 'active' : ''} aria-pressed={item.id === kind} onClick={() => setKind(item.id)}>
-            {item.label}
+      <div className="optic-kinds" role="group" aria-label={p.opticLabel}>
+        {KIND_IDS.map((id) => (
+          <button key={id} type="button" className={id === kind ? 'active' : ''} aria-pressed={id === kind} onClick={() => setKind(id)}>
+            {kindLabel(id, p)}
           </button>
         ))}
       </div>
@@ -283,7 +307,7 @@ export default function OpticsSim() {
               <text x={toX(-2 * focalCm)} y={Math.min(axisY + 20, VIEW_H - 10)} textAnchor="middle" className="sim-axis-label">C</text>
             </>
           )}
-          <text x={objectX} y={Math.max(16, toY(1) - 8)} textAnchor="middle" className="sim-axis-label">object</text>
+          <text x={objectX} y={Math.max(16, toY(1) - 8)} textAnchor="middle" className="sim-axis-label">{p.object}</text>
           {scene.image && imageX !== null && (
             <text
               x={imageX + (imageX >= objectX ? 8 : -8)}
@@ -291,7 +315,7 @@ export default function OpticsSim() {
               textAnchor={imageX >= objectX ? 'start' : 'end'}
               className="sim-axis-label"
             >
-              image
+              {p.image}
             </text>
           )}
         </svg>
@@ -300,12 +324,12 @@ export default function OpticsSim() {
       <div className="sim-controls">
         <div className="sim-sliders">
           <label>
-            <span>Object</span>
+            <span>{p.object}</span>
             <input type="range" min={12} max={80} step={1} value={objectCm} onChange={(e) => setObjectCm(+e.target.value)} />
             <output>{objectCm} cm</output>
           </label>
           <label>
-            <span>Focal length</span>
+            <span>{p.focal}</span>
             <input type="range" min={8} max={30} step={1} value={focalCm} onChange={(e) => setFocalCm(+e.target.value)} />
             <output>{focalCm} cm</output>
           </label>
@@ -313,15 +337,15 @@ export default function OpticsSim() {
         <p className="optic-summary">{summary}</p>
         <div className="sim-readout">
           <div>
-            <span className="sim-stat-label">Object distance</span>
+            <span className="sim-stat-label">{p.objectDistance}</span>
             <span className="sim-stat-value">{objectCm} cm</span>
           </div>
           <div>
-            <span className="sim-stat-label">Image distance</span>
-            <span className="sim-stat-value">{imageCm === null ? 'very far' : `${imageCm.toFixed(1)} cm`}</span>
+            <span className="sim-stat-label">{p.imageDistance}</span>
+            <span className="sim-stat-value">{imageCm === null ? p.veryFar : `${imageCm.toFixed(1)} cm`}</span>
           </div>
           <div>
-            <span className="sim-stat-label">Magnification</span>
+            <span className="sim-stat-label">{p.magnification}</span>
             <span className="sim-stat-value">{mag === null ? '—' : `${mag.toFixed(2)}×`}</span>
           </div>
         </div>

@@ -83,10 +83,10 @@ export const tracks: Track[] = [
     level: 'basics',
     subject: 'Geography',
     title: 'Rwanda at a Glance',
-    description: 'Learn Rwanda\u2019s provinces, districts, and its most famous places to visit.',
+    description: 'Learn Rwanda’s provinces, districts, and sectors, and how land, water, and livelihoods fit together.',
     duration: '~2 hours',
-    topics: ['The 5 provinces', 'Districts & capitals', 'National parks', 'Top tourism sites'],
-    outcome: 'Locate every province and its key attractions.',
+    topics: ['The 5 provinces', 'Districts and sectors', 'Relief, climate, and rivers', 'What people grow and do'],
+    outcome: 'Locate every province and explain one fact about its districts.',
     to: '/geography',
   },
 

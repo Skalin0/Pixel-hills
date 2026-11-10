@@ -516,3 +516,33 @@
     max-width: 280px;
   }
 }
+
+.biochem-biology .figure-pair {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.biochem-biology .figure-label {
+  fill: var(--text, #e8eef6);
+  font-size: 22px;
+  font-family: inherit;
+}
+.biochem-biology .body-outline {
+  color: #8b9bb0;
+  opacity: 0.85;
+}
+.biochem-biology .repro-organs .organ-shape {
+  fill: #f9a8d4;
+  stroke: #fbcfe8;
+  stroke-width: 3;
+  cursor: pointer;
+}
+.biochem-biology .repro-organs .organ-shape path {
+  stroke-width: 4;
+}
+.biochem-biology .repro-organs .organ-shape:focus-visible {
+  outline: 2px solid #4cddf3;
+  outline-offset: 3px;
+}

@@ -9,10 +9,12 @@ import {
   Subject,
   SUBJECTS,
 } from '../../data/store'
+import { useSurface } from '../../i18n/surface'
 import { subjectColor } from './subjectColor'
 
 export default function TeacherDashboard() {
   const { user } = useAuth()
+  const { dash: d } = useSurface()
   const [version, setVersion] = useState(0)
   const refresh = () => setVersion((v) => v + 1)
 
@@ -34,7 +36,7 @@ export default function TeacherDashboard() {
     if (!user) return
     if (!title.trim() || !description.trim()) {
       setNotice(null)
-      setError('Please add a title and description.')
+      setError(d.needText)
       return
     }
     const lessons = lessonsText
@@ -57,10 +59,10 @@ export default function TeacherDashboard() {
         setDescription('')
         setLessonsText('')
         setSubject('Chemistry')
-        setNotice('Course published!')
+        setNotice(d.published)
         refresh()
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Could not publish the course.')
+        setError(err instanceof Error ? err.message : d.publishFail)
       } finally {
         setBusy(false)
       }
@@ -76,7 +78,7 @@ export default function TeacherDashboard() {
         await deleteCourse(course.id)
         refresh()
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Could not delete the course.')
+        setError(err instanceof Error ? err.message : d.deleteFail)
       } finally {
         setBusy(false)
       }
@@ -86,25 +88,25 @@ export default function TeacherDashboard() {
   return (
     <div className="teacher-layout">
       <section className="dash-section">
-        <h2>Create a course</h2>
+        <h2>{d.create}</h2>
         <form className="course-form" onSubmit={create}>
           <label className="auth-field">
-            <span>Title</span>
+            <span>{d.title}</span>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Intro to Atoms" />
           </label>
 
           <label className="auth-field">
-            <span>Description</span>
+            <span>{d.description}</span>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="What will students learn?"
+              placeholder={d.learnPlaceholder}
             />
           </label>
 
           <label className="auth-field">
-            <span>Subject</span>
+            <span>{d.subject}</span>
             <select value={subject} onChange={(e) => setSubject(e.target.value as Subject)}>
               {SUBJECTS.map((s) => (
                 <option key={s} value={s}>
@@ -115,12 +117,12 @@ export default function TeacherDashboard() {
           </label>
 
           <label className="auth-field">
-            <span>Lessons (one per line)</span>
+            <span>{d.lessons}</span>
             <textarea
               value={lessonsText}
               onChange={(e) => setLessonsText(e.target.value)}
               rows={4}
-              placeholder={'Lesson 1: ...\nLesson 2: ...'}
+              placeholder={d.lessonPlaceholder}
             />
           </label>
 
@@ -128,15 +130,15 @@ export default function TeacherDashboard() {
           {error && <p className="form-error">{error}</p>}
 
           <button type="submit" className="auth-submit" disabled={busy}>
-            Publish course
+            {d.publish}
           </button>
         </form>
       </section>
 
       <section className="dash-section">
-        <h2>My Courses <span className="count">{myCourses.length}</span></h2>
+        <h2>{d.myCourses} <span className="count">{myCourses.length}</span></h2>
         {myCourses.length === 0 ? (
-          <p className="dash-empty">You haven&rsquo;t published any courses yet.</p>
+          <p className="dash-empty">{d.noneYet}</p>
         ) : (
           <div className="course-grid">
             {myCourses.map((course) => (
@@ -147,7 +149,7 @@ export default function TeacherDashboard() {
               >
                 <div className="course-top">
                   <span className="course-subject">{course.subject}</span>
-                  <span className="course-enrolled-count">{countEnrollments(course.id)} enrolled</span>
+                  <span className="course-enrolled-count">{countEnrollments(course.id)} {d.enrolled}</span>
                 </div>
                 <h3>{course.title}</h3>
                 <p className="course-desc">{course.description}</p>
@@ -159,7 +161,7 @@ export default function TeacherDashboard() {
                   </ul>
                 )}
                 <button className="course-btn leave" onClick={() => remove(course)}>
-                  Delete
+                  {d.delete}
                 </button>
               </article>
             ))}

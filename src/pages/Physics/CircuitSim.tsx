@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSurface } from '../../i18n/surface'
 import { circuitCurrent } from './formulas'
 
 const LOOP = { left: 90, right: 520, top: 54, bottom: 186 }
@@ -19,6 +20,7 @@ function pointOnLoop(t: number): { x: number; y: number } {
 }
 
 export default function CircuitSim() {
+  const { phys: p } = useSurface()
   const [voltage, setVoltage] = useState(6)
   const [resistance, setResistance] = useState(10)
   const [closed, setClosed] = useState(true)
@@ -48,7 +50,7 @@ export default function CircuitSim() {
   return (
     <div className="sim">
       <div className="sim-stage">
-        <svg viewBox="0 0 640 240" className="sim-svg" role="img" aria-label="Series circuit with a battery, switch, and bulb">
+        <svg viewBox="0 0 640 240" className="sim-svg" role="img" aria-label={p.circuitLabel}>
           <line x1={LOOP.left} y1={LOOP.bottom} x2={LOOP.right} y2={LOOP.bottom} className="wire" />
           <line x1={LOOP.right} y1={LOOP.bottom} x2={LOOP.right} y2={LOOP.top} className="wire" />
           <line x1={LOOP.right} y1={LOOP.top} x2={300} y2={LOOP.top} className="wire" />
@@ -79,42 +81,42 @@ export default function CircuitSim() {
               <circle key={index} cx={charge.x} cy={charge.y} r="4" className="charge" />
             ))}
 
-          <text x={LOOP.left - 8} y={210} className="sim-axis-label">battery</text>
-          <text x={232} y={36} className="sim-axis-label">switch</text>
-          <text x={LOOP.right - 16} y={210} className="sim-axis-label">bulb</text>
+          <text x={LOOP.left - 8} y={210} className="sim-axis-label">{p.battery}</text>
+          <text x={232} y={36} className="sim-axis-label">{p.switch}</text>
+          <text x={LOOP.right - 16} y={210} className="sim-axis-label">{p.bulb}</text>
         </svg>
       </div>
 
       <div className="sim-controls">
         <div className="sim-sliders">
           <label>
-            <span>Battery</span>
+            <span>{p.battery}</span>
             <input type="range" min={1.5} max={12} step={0.5} value={voltage} onChange={(e) => setVoltage(+e.target.value)} />
             <output>{voltage.toFixed(1)} V</output>
           </label>
           <label>
-            <span>Bulb</span>
+            <span>{p.bulb}</span>
             <input type="range" min={2} max={40} step={1} value={resistance} onChange={(e) => setResistance(+e.target.value)} />
             <output>{resistance} Ω</output>
           </label>
         </div>
         <div className="sim-buttons">
           <button type="button" className="sim-launch" onClick={() => setClosed((value) => !value)} aria-pressed={closed}>
-            {closed ? 'Open switch' : 'Close switch'}
+            {closed ? p.openSwitch : p.closeSwitch}
           </button>
         </div>
         <div className="sim-readout">
           <div>
-            <span className="sim-stat-label">Current</span>
+            <span className="sim-stat-label">{p.current}</span>
             <span className="sim-stat-value">{current.toFixed(2)} A</span>
           </div>
           <div>
-            <span className="sim-stat-label">Power in the bulb</span>
+            <span className="sim-stat-label">{p.power}</span>
             <span className="sim-stat-value">{power.toFixed(2)} W</span>
           </div>
           <div>
-            <span className="sim-stat-label">Bulb</span>
-            <span className="sim-stat-value">{closed && brightness > 0.05 ? 'Lit' : 'Off'}</span>
+            <span className="sim-stat-label">{p.bulb}</span>
+            <span className="sim-stat-value">{closed && brightness > 0.05 ? p.lit : p.off}</span>
           </div>
         </div>
       </div>

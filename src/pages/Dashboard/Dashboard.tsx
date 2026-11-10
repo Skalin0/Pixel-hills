@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { fill } from '../../i18n/LanguageContext'
+import { useSurface } from '../../i18n/surface'
 import { loadCatalog } from '../../data/store'
 import StudentDashboard from './StudentDashboard'
 import TeacherDashboard from './TeacherDashboard'
@@ -9,6 +11,7 @@ import './dashboard.css'
 
 export default function Dashboard() {
   const { user, study } = useAuth()
+  const { dash: d } = useSurface()
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [message, setMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -23,7 +26,7 @@ export default function Dashboard() {
       .catch((err: unknown) => {
         if (!active) return
         setStatus('error')
-        setMessage(err instanceof Error ? err.message : 'Could not load your courses.')
+        setMessage(err instanceof Error ? err.message : d.courseError)
       })
     return () => {
       active = false
@@ -36,19 +39,21 @@ export default function Dashboard() {
     <div className="dashboard">
       <header className="dashboard-head">
         <div>
-          <h1>Welcome back, {user.name.split(' ')[0]}</h1>
+          <h1>{fill(d.welcome, { name: user.name.split(' ')[0] ?? '' })}</h1>
           <p className="dashboard-role">
-            You are signed in as a <strong>{user.role}</strong>.
+            {fill(d.role, {
+              role: user.role === 'teacher' ? d.teacher : user.role === 'researcher' ? d.researcher : d.student,
+            })}
           </p>
           {study.participant && (
             <p className="dashboard-role">
-              Participant ID <strong>{study.participant.id}</strong>
+              {d.participant} <strong>{study.participant.id}</strong>
               {' · '}
-              {study.participant.group === 'lab' ? 'virtual lab group' : 'textbook group'}
+              {study.participant.group === 'lab' ? d.labGroup : d.bookGroup}
               {' · '}
-              <Link to="/tests">Study tests</Link>
+              <Link to="/tests">{d.tests}</Link>
               {' · '}
-              <Link to="/survey">Survey</Link>
+              <Link to="/survey">{d.survey}</Link>
             </p>
           )}
         </div>
@@ -56,12 +61,12 @@ export default function Dashboard() {
 
       {user.role === 'researcher' && <ResearcherDashboard />}
 
-      {status === 'loading' && <p className="dash-empty">Loading your courses…</p>}
+      {status === 'loading' && <p className="dash-empty">{d.loadingCourses}</p>}
       {status === 'error' && (
         <div className="dash-empty">
           <p className="form-error">{message}</p>
           <button type="button" className="course-btn join" onClick={() => setReloadKey((key) => key + 1)}>
-            Try again
+            {d.tryAgain}
           </button>
         </div>
       )}

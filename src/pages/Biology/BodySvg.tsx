@@ -1,5 +1,13 @@
 import { CSSProperties, KeyboardEvent } from 'react'
-import { SystemKey } from '../../data/bodySystems'
+import { BIOLOGY_RW } from '../../data/biologyRw'
+import { SYSTEMS, SystemKey } from '../../data/bodySystems'
+import { useI18n } from '../../i18n/LanguageContext'
+
+function organTitle(lang: string, system: SystemKey, id: string): string {
+  const english = SYSTEMS[system].organs[id]?.name ?? id
+  if (lang !== 'rw') return english
+  return BIOLOGY_RW[system].organs[id]?.name ?? english
+}
 
 interface BodySvgProps {
   activeSystem: SystemKey | null
@@ -31,6 +39,7 @@ const VEINS = [
 ]
 
 export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrgan }: BodySvgProps) {
+  const { lang } = useI18n()
   const groupActive = (key: SystemKey): boolean =>
     coMode ? key === 'cardiovascular' || key === 'respiratory' : activeSystem === key
 
@@ -129,7 +138,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
 
       <g id="sys-skeletal" className={`system-group${groupActive('skeletal') ? ' active-system' : ''}`} data-system="skeletal">
         <g className={organClass('skeletal', 'skull')} {...organProps('skeletal', 'skull')}>
-          <title>Skull</title>
+          <title>{organTitle(lang, 'skeletal', 'skull')}</title>
           <path d="M160 34 C132 34 116 56 118 82 C120 104 132 118 144 122 L148 136 L172 136 L176 122 C188 118 202 104 202 82 C204 56 188 34 160 34 Z" />
           <path d="M154 92 L160 106 L166 92 Z" fill="#2c241c" opacity="0.45" />
           <path d="M146 122 H174" fill="none" stroke="#2c241c" strokeWidth="1.2" opacity="0.45" />
@@ -137,7 +146,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           <ellipse cx="174" cy="78" rx="8" ry="6" fill="#2a241c" opacity="0.4" />
         </g>
         <g className={organClass('skeletal', 'ribcage', 'rib-line')} {...organProps('skeletal', 'ribcage')}>
-          <title>Ribcage</title>
+          <title>{organTitle(lang, 'skeletal', 'ribcage')}</title>
           <path d="M160 196 L160 330" />
           <path d="M160 208 C140 204 122 214 114 230" />
           <path d="M160 208 C180 204 198 214 206 230" />
@@ -151,7 +160,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           <path d="M160 302 C174 306 186 318 188 332" />
         </g>
         <g className={organClass('skeletal', 'spine')} {...organProps('skeletal', 'spine')}>
-          <title>Spine</title>
+          <title>{organTitle(lang, 'skeletal', 'spine')}</title>
           {SPINE_TICKS.map((y) => (
             <ellipse key={y} className="bone-joint" cx="160" cy={y} rx="7" ry="4.2" />
           ))}
@@ -161,10 +170,10 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           d="M118 430 C124 408 144 400 160 404 C176 400 196 408 202 430 C196 452 176 464 160 458 C144 464 124 452 118 430 Z"
           {...organProps('skeletal', 'pelvis')}
         >
-          <title>Pelvis</title>
+          <title>{organTitle(lang, 'skeletal', 'pelvis')}</title>
         </path>
         <g className={organClass('skeletal', 'longBones', 'bone-path')} {...organProps('skeletal', 'longBones')}>
-          <title>Long bones</title>
+          <title>{organTitle(lang, 'skeletal', 'longBones')}</title>
           <path d="M86 188 L74 300" />
           <path d="M74 308 L70 404" />
           <path d="M234 188 L246 300" />
@@ -186,7 +195,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           d="M160 44 C142 42 130 56 132 72 C122 76 120 92 132 100 C138 108 150 108 156 100 C160 108 172 108 178 100 C186 108 200 98 196 84 C206 74 200 58 184 52 C176 44 168 42 160 44 Z"
           {...organProps('nervous', 'brain')}
         >
-          <title>Brain</title>
+          <title>{organTitle(lang, 'nervous', 'brain')}</title>
         </path>
         <path d="M160 70 L160 112" fill="none" stroke="#ddd6fe" strokeWidth="1.2" opacity="0.8" />
         <path
@@ -195,7 +204,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('nervous', 'spinalCord')}
         >
-          <title>Spinal cord</title>
+          <title>{organTitle(lang, 'nervous', 'spinalCord')}</title>
         </path>
         <path
           className={organClass('nervous', 'peripheralNerves', 'nerve-path')}
@@ -203,7 +212,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('nervous', 'peripheralNerves')}
         >
-          <title>Peripheral nerves</title>
+          <title>{organTitle(lang, 'nervous', 'peripheralNerves')}</title>
         </path>
         {showNerves
           ? [0, 0.85, 1.7].map((delay) => (
@@ -219,21 +228,21 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('respiratory', 'trachea')}
         >
-          <title>Trachea</title>
+          <title>{organTitle(lang, 'respiratory', 'trachea')}</title>
         </path>
         <path
           className={organClass('respiratory', 'lungRight')}
           d="M156 214 C148 198 122 196 110 214 C98 234 96 286 106 328 C114 360 138 368 154 350 C164 334 166 270 156 214 Z"
           {...organProps('respiratory', 'lungRight')}
         >
-          <title>Right lung</title>
+          <title>{organTitle(lang, 'respiratory', 'lungRight')}</title>
         </path>
         <path
           className={organClass('respiratory', 'lungLeft')}
           d="M176 220 C188 204 212 206 220 226 C228 252 222 304 208 328 C196 346 178 336 174 312 C166 286 166 250 176 232 C180 224 176 220 176 220 Z"
           {...organProps('respiratory', 'lungLeft')}
         >
-          <title>Left lung</title>
+          <title>{organTitle(lang, 'respiratory', 'lungLeft')}</title>
         </path>
       </g>
 
@@ -244,7 +253,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('cardiovascular', 'aorta')}
         >
-          <title>Aorta and arteries</title>
+          <title>{organTitle(lang, 'cardiovascular', 'aorta')}</title>
         </path>
         <path
           className={organClass('cardiovascular', 'venaCava', 'vessel-path')}
@@ -252,10 +261,10 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('cardiovascular', 'venaCava')}
         >
-          <title>Vena cava and veins</title>
+          <title>{organTitle(lang, 'cardiovascular', 'venaCava')}</title>
         </path>
         <g className={organClass('cardiovascular', 'heart', 'heart-pulse')} {...organProps('cardiovascular', 'heart')}>
-          <title>Heart</title>
+          <title>{organTitle(lang, 'cardiovascular', 'heart')}</title>
           <path d="M196 286 C196 272 212 262 224 272 C238 282 236 304 222 318 C210 332 196 348 196 348 C196 348 182 332 170 318 C156 304 156 282 170 272 C182 262 196 272 196 286 Z" />
           <path d="M196 300 C188 312 184 324 196 334 C208 324 204 312 196 300 Z" fill="#7f1d1d" opacity="0.35" />
         </g>
@@ -274,14 +283,14 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('digestive', 'esophagus')}
         >
-          <title>Esophagus</title>
+          <title>{organTitle(lang, 'digestive', 'esophagus')}</title>
         </path>
         <path
           className={organClass('digestive', 'stomach')}
           d="M176 360 C194 346 222 354 226 378 C230 404 214 426 192 428 C174 430 164 410 168 392 C170 376 170 366 176 360 Z"
           {...organProps('digestive', 'stomach')}
         >
-          <title>Stomach</title>
+          <title>{organTitle(lang, 'digestive', 'stomach')}</title>
         </path>
         <path
           className={organClass('digestive', 'intestines', 'digest-path')}
@@ -289,7 +298,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           fill="none"
           {...organProps('digestive', 'intestines')}
         >
-          <title>Intestines</title>
+          <title>{organTitle(lang, 'digestive', 'intestines')}</title>
         </path>
         {showFood
           ? [0, 1.35].map((delay) => (

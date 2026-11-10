@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useSurface } from '../../i18n/surface'
 import { fetchStudyMaterials, type StudyMaterials as Materials } from '../../study/api'
 import { useModuleActivity } from '../../study/useModuleActivity'
 import './materials.css'
 
 export default function StudyMaterials() {
   useModuleActivity('study-materials')
+  const { materials: copy } = useSurface()
   const [materials, setMaterials] = useState<Materials | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -33,7 +35,7 @@ export default function StudyMaterials() {
   if (!materials) {
     return (
       <div className="materials-page">
-        <p className="consent-muted">Loading study materials…</p>
+        <p className="consent-muted">{copy.loading}</p>
       </div>
     )
   }

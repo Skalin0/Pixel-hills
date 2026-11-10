@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { BIOLOGY_RW } from '../../data/biologyRw'
 import { SYSTEM_KEYS, SYSTEMS, SystemKey } from '../../data/bodySystems'
 import { useI18n } from '../../i18n/LanguageContext'
 import type { MessageKey } from '../../i18n/locales/en'
 import { logEvent } from '../../study/logEvent'
 import { useModuleActivity } from '../../study/useModuleActivity'
 import BodySvg from './BodySvg'
+import { ClothedFigures, ReproductiveFigures } from './FigurePair'
 import './biology.css'
 
 const SYSTEM_LABEL: Record<SystemKey, MessageKey> = {
@@ -13,6 +15,7 @@ const SYSTEM_LABEL: Record<SystemKey, MessageKey> = {
   digestive: 'bio.digestive',
   nervous: 'bio.nervous',
   skeletal: 'bio.skeletal',
+  reproductive: 'bio.reproductive',
 }
 
 export default function Biology() {
@@ -90,12 +93,21 @@ export default function Biology() {
 
         <div className="bio-layout">
           <div className="panel body-stage">
-            <BodySvg
-              activeSystem={activeSystem}
-              activeOrgan={activeOrgan}
-              coMode={coMode}
-              onSelectOrgan={selectOrgan}
-            />
+            {coMode || (activeSystem !== null && activeSystem !== 'reproductive') ? (
+              <BodySvg
+                activeSystem={activeSystem}
+                activeOrgan={activeOrgan}
+                coMode={coMode}
+                onSelectOrgan={selectOrgan}
+              />
+            ) : activeSystem === 'reproductive' ? (
+              <ReproductiveFigures
+                activeOrgan={activeOrgan}
+                onSelect={(organ) => selectOrgan('reproductive', organ)}
+              />
+            ) : (
+              <ClothedFigures />
+            )}
           </div>
           <div id="bio-info-panel">
             <InfoPanel
@@ -117,13 +129,12 @@ export default function Biology() {
           <circle cx="12" cy="17" r="1.1" fill="#450a0a" />
         </svg>
         <div className="msg">
-          <strong>Toxic gas detected: Carbon Monoxide (CO)</strong>
-          This colorless gas can be dangerous to the human body. See what it actually does.
+          <strong>{t('bio.bannerTitle')}</strong> {t('bio.bannerBody')}
         </div>
         <button type="button" onClick={simulateCOImpact}>
-          Simulate Impact on Human Body
+          {t('bio.simulate')}
         </button>
-        <button type="button" className="dismiss" onClick={dismissBanner} aria-label="Dismiss">
+        <button type="button" className="dismiss" onClick={dismissBanner} aria-label={t('bio.dismiss')}>
           &times;
         </button>
       </div>
@@ -139,31 +150,48 @@ interface InfoPanelProps {
   onReset: () => void
 }
 
+function localized(lang: string, system: SystemKey, organId: string | null) {
+  const sys = SYSTEMS[system]
+  const rwSys = lang === 'rw' ? BIOLOGY_RW[system] : null
+  if (organId) {
+    const organ = sys.organs[organId]
+    const rw = rwSys?.organs[organId]
+    if (!organ) return null
+    return {
+      color: sys.color,
+      name: rw?.name ?? organ.name,
+      systemName: rwSys?.name ?? sys.label,
+      purpose: rw?.purpose ?? organ.purpose,
+      cycle: rw?.cycle ?? organ.cycle,
+      dependencies: rw?.dependencies ?? organ.dependencies,
+    }
+  }
+  return {
+    color: sys.color,
+    name: rwSys?.name ?? sys.label,
+    systemName: rwSys?.name ?? sys.label,
+    purpose: rwSys?.purpose ?? sys.purpose,
+    cycle: rwSys?.cycle ?? sys.cycle,
+    dependencies: rwSys?.dependencies ?? sys.dependencies,
+  }
+}
+
 function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset }: InfoPanelProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   if (coMode) {
     return (
       <>
-        <h3 style={{ color: '#ea580c' }}>Carbon Monoxide Poisoning</h3>
-        <p>
-          <em>Cardiovascular &amp; Respiratory Systems &mdash; Warning State</em>
-        </p>
-        <p>
-          Carbon monoxide (CO) entered the bloodstream through the lungs during breathing, following
-          the same pathway oxygen normally takes.
-        </p>
-        <div className="section-label">What Happens Inside the Body</div>
+        <h3 style={{ color: '#ea580c' }}>{t('bio.coTitle')}</h3>
+        <p><em>{t('bio.coLead')}</em></p>
+        <p>{t('bio.coIntro')}</p>
+        <div className="section-label">{t('bio.coHead')}</div>
         <ul>
-          <li><strong>Step 1 &mdash; Absorption:</strong> CO crosses from the alveoli in the lungs into the bloodstream, just as oxygen does.</li>
-          <li><strong>Step 2 &mdash; Binding:</strong> CO binds to hemoglobin in red blood cells roughly 200 times more strongly than oxygen does, forming a stable compound called carboxyhemoglobin.</li>
-          <li><strong>Step 3 &mdash; Blockage:</strong> Because hemoglobin is now occupied by CO, it can no longer pick up or release oxygen efficiently.</li>
-          <li><strong>Step 4 &mdash; Tissue Starvation:</strong> Vital organs, especially the heart and brain, receive far less oxygen than they need, causing symptoms like headache, dizziness, confusion, and, in severe cases, organ failure.</li>
+          <li>{t('bio.co1')}</li>
+          <li>{t('bio.co2')}</li>
+          <li>{t('bio.co3')}</li>
+          <li>{t('bio.co4')}</li>
         </ul>
-        <div className="impact-box">
-          <strong>Why this matters:</strong> Unlike normal combustion products, CO is colorless and
-          odorless, so this internal disruption can happen without any obvious warning sign, which is
-          why carbon monoxide detectors are essential wherever fuel is burned indoors.
-        </div>
+        <div className="impact-box">{t('bio.coWhy')}</div>
         <button className="btn btn-clear" style={{ marginTop: 14, width: '100%' }} onClick={onReset}>
           {t('bio.reset')}
         </button>
@@ -172,26 +200,23 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
   }
 
   if (activeSystem && activeOrgan) {
-    const sys = SYSTEMS[activeSystem]
-    const organ = sys.organs[activeOrgan]
-    if (!organ) return null
+    const copy = localized(lang, activeSystem, activeOrgan)
+    if (!copy) return null
     return (
       <>
-        <h3 style={{ color: sys.color }}>{organ.name}</h3>
-        <p>
-          <em>Part of the {sys.label} System</em>
-        </p>
-        <div className="section-label">Fundamental Purpose</div>
-        <p>{organ.purpose}</p>
-        <div className="section-label">Physiological Cycle (3 Steps)</div>
+        <h3 style={{ color: copy.color }}>{copy.name}</h3>
+        <p><em>{t('bio.partOf', { system: copy.systemName })}</em></p>
+        <div className="section-label">{t('bio.purpose')}</div>
+        <p>{copy.purpose}</p>
+        <div className="section-label">{t('bio.cycle')}</div>
         <ol>
-          {organ.cycle.map((step, i) => (
+          {copy.cycle.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
         </ol>
-        <div className="section-label">Inter-System Dependencies</div>
+        <div className="section-label">{t('bio.deps')}</div>
         <ul>
-          {organ.dependencies.map((d, i) => (
+          {copy.dependencies.map((d, i) => (
             <li key={i} dangerouslySetInnerHTML={{ __html: d }} />
           ))}
         </ul>
@@ -203,25 +228,26 @@ function InfoPanel({ activeSystem, activeOrgan, coMode, onBackToSystem, onReset 
   }
 
   if (activeSystem) {
-    const sys = SYSTEMS[activeSystem]
+    const copy = localized(lang, activeSystem, null)
+    if (!copy) return null
     return (
       <>
-        <h3 style={{ color: sys.color }}>{sys.label} System</h3>
-        <div className="section-label">Fundamental Purpose</div>
-        <p>{sys.purpose}</p>
-        <div className="section-label">Physiological Cycle (3 Steps)</div>
+        <h3 style={{ color: copy.color }}>{t('bio.systemTitle', { system: copy.name })}</h3>
+        <div className="section-label">{t('bio.purpose')}</div>
+        <p>{copy.purpose}</p>
+        <div className="section-label">{t('bio.cycle')}</div>
         <ol>
-          {sys.cycle.map((step, i) => (
+          {copy.cycle.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
         </ol>
-        <div className="section-label">Inter-System Dependencies</div>
+        <div className="section-label">{t('bio.deps')}</div>
         <ul>
-          {sys.dependencies.map((d, i) => (
+          {copy.dependencies.map((d, i) => (
             <li key={i} dangerouslySetInnerHTML={{ __html: d }} />
           ))}
         </ul>
-        <div className="section-label">Tap an Organ</div>
+        <div className="section-label">{t('bio.tapLabel')}</div>
         <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
           {t('bio.tap')}
         </p>

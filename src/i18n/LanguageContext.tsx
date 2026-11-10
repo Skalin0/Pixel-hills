@@ -14,7 +14,7 @@ interface LanguageValue {
 
 const LanguageContext = createContext<LanguageValue | null>(null)
 
-function fill(template: string, vars?: Record<string, string | number>): string {
+export function fill(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => {
     const value = vars[name]

@@ -24,6 +24,7 @@ export type SystemKey =
   | 'digestive'
   | 'nervous'
   | 'skeletal'
+  | 'reproductive'
 
 export const SYSTEMS: Record<SystemKey, SystemInfo> = {
   cardiovascular: {
@@ -367,6 +368,128 @@ export const SYSTEMS: Record<SystemKey, SystemInfo> = {
           '<strong>Muscular:</strong> Tendons insert on bony prominences (tubercles, trochanters) to convert muscle contraction into joint motion.',
           '<strong>Nervous:</strong> Periosteal and joint receptors provide proprioception for coordinated gait and grip.',
           '<strong>Cardiovascular:</strong> Nutrient arteries penetrate bone to supply osteocytes and marrow; fracture disrupts local perfusion.',
+        ],
+      },
+    },
+  },
+  reproductive: {
+    label: 'Reproductive',
+    color: '#f9a8d4',
+    purpose:
+      'The reproductive system makes the cells that can start a new human life. Females and males have different organs, so this view shows both.',
+    cycle: [
+      'Females: an ovary releases an egg. The egg travels along a fallopian tube toward the uterus.',
+      'Males: the testes make sperm. The sperm travel through the vas deferens, past the prostate, and out through the penis.',
+      'If a sperm cell meets an egg, the fertilised egg can implant in the uterus and grow. If not, the cycle begins again.',
+    ],
+    dependencies: [
+      '<strong>Nervous and hormones:</strong> The brain signals the ovaries and testes when to release eggs or make sperm.',
+      '<strong>Cardiovascular:</strong> Blood brings the hormones and the oxygen these organs need.',
+      '<strong>Skeletal:</strong> The pelvis protects the uterus, ovaries, prostate, and the paths the cells travel.',
+    ],
+    organs: {
+      ovaries: {
+        name: 'Ovaries',
+        purpose: 'Two small organs in the female pelvis. They store eggs and release one during each cycle. They also make hormones.',
+        cycle: [
+          'An egg matures inside a follicle in the ovary.',
+          'The ovary releases the egg. This is ovulation.',
+          'The ovary then makes hormones that prepare the uterus.',
+        ],
+        dependencies: [
+          '<strong>Fallopian tubes:</strong> The released egg moves into a tube.',
+          '<strong>Uterus:</strong> Ovarian hormones change the lining of the uterus.',
+        ],
+      },
+      fallopianTubes: {
+        name: 'Fallopian tubes',
+        purpose: 'Two tubes that carry an egg from an ovary to the uterus. Fertilisation usually happens here.',
+        cycle: [
+          'Tiny hairs and muscle in the tube move the egg toward the uterus.',
+          'Sperm can meet the egg inside the tube.',
+          'The egg, fertilised or not, continues toward the uterus.',
+        ],
+        dependencies: [
+          '<strong>Ovaries:</strong> Each tube opens next to an ovary.',
+          '<strong>Uterus:</strong> The other end of the tube joins the uterus.',
+        ],
+      },
+      uterus: {
+        name: 'Uterus',
+        purpose: 'A muscular organ in the female pelvis. Its lining can hold a pregnancy, and its muscle can push a baby out during birth.',
+        cycle: [
+          'The lining thickens to prepare for a fertilised egg.',
+          'If there is no pregnancy, the lining is shed. This is menstruation.',
+          'The cycle then starts again.',
+        ],
+        dependencies: [
+          '<strong>Ovaries:</strong> Their hormones control the lining.',
+          '<strong>Vagina:</strong> The cervix of the uterus opens toward the vagina.',
+        ],
+      },
+      vagina: {
+        name: 'Vagina',
+        purpose: 'A muscular canal that connects the uterus to the outside of the body. A baby passes through it during birth.',
+        cycle: [
+          'It stays collapsed and moist when at rest.',
+          'It can stretch during birth.',
+          'It then returns toward its usual size.',
+        ],
+        dependencies: [
+          '<strong>Uterus:</strong> The cervix sits at the inner end.',
+          '<strong>Pelvis:</strong> The pelvic muscles support the canal.',
+        ],
+      },
+      testes: {
+        name: 'Testes',
+        purpose: 'Two organs in the male scrotum. They make sperm and the hormone testosterone. They sit outside the body because sperm develop best slightly below body temperature.',
+        cycle: [
+          'Cells inside the testes divide to make sperm.',
+          'Sperm mature and are stored nearby.',
+          'They then enter the vas deferens.',
+        ],
+        dependencies: [
+          '<strong>Vas deferens:</strong> This tube carries sperm onward.',
+          '<strong>Hormones:</strong> Signals from the brain control how much sperm is made.',
+        ],
+      },
+      vasDeferens: {
+        name: 'Vas deferens',
+        purpose: 'A pair of tubes that carry sperm from the testes up into the pelvis and toward the urethra.',
+        cycle: [
+          'Muscle in the wall of the tube contracts.',
+          'Sperm move up from the scrotum into the pelvis.',
+          'They pass the prostate and join the urethra.',
+        ],
+        dependencies: [
+          '<strong>Testes:</strong> Sperm enter from the testes.',
+          '<strong>Prostate:</strong> Fluid from the prostate mixes with the sperm.',
+        ],
+      },
+      prostate: {
+        name: 'Prostate',
+        purpose: 'A gland under the male bladder. It adds fluid that helps sperm move.',
+        cycle: [
+          'The gland makes a thin fluid.',
+          'During ejaculation the fluid mixes with sperm.',
+          'The mixture leaves through the urethra.',
+        ],
+        dependencies: [
+          '<strong>Bladder:</strong> The prostate sits just below it. The urethra passes through the prostate.',
+          '<strong>Testes:</strong> They supply the sperm that the fluid carries.',
+        ],
+      },
+      penis: {
+        name: 'Penis',
+        purpose: 'The external male organ. The urethra inside it carries urine from the bladder, and it is also the path sperm leave the body.',
+        cycle: [
+          'Blood can fill the tissue so the penis becomes firm.',
+          'Sperm pass along the urethra.',
+          'The tissue then softens again.',
+        ],
+        dependencies: [
+          '<strong>Cardiovascular:</strong> Blood flow changes its firmness.',
+          '<strong>Urethra:</strong> One tube serves both urine and sperm, at different times.',
         ],
       },
     },
