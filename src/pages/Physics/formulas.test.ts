@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   circuitCurrent,
+  crestPosition,
   describeImage,
   imageDistanceCm,
+  leftmostFullCrest,
   magnification,
   signedFocalLength,
   tickStep,
+  trackWavelengthMark,
   waveSpeed,
 } from './formulas'
 
@@ -23,6 +26,20 @@ describe('physics formulas', () => {
 
   it('uses v = f λ for a wave', () => {
     expect(waveSpeed(0.8, 2)).toBeCloseTo(1.6)
+  })
+
+  it('keeps a wavelength marker on one crest until that crest leaves the screen', () => {
+    const first = leftmostFullCrest(2, 0, 8)
+    expect(first.x).toBeCloseTo(0.5)
+    const riding = trackWavelengthMark(first.index, 2, 1, 8)
+    expect(riding.index).toBe(first.index)
+    expect(riding.x).toBeCloseTo(crestPosition(2, 1, first.index))
+    expect(riding.x).toBeGreaterThan(first.x)
+
+    const leaving = trackWavelengthMark(first.index, 2, 3, 8)
+    expect(leaving.index).not.toBe(first.index)
+    expect(leaving.x).toBeGreaterThanOrEqual(-1e-6)
+    expect(leaving.x + 2).toBeLessThanOrEqual(8 + 1e-6)
   })
 
   it('places a real image for a convex lens and a concave mirror', () => {

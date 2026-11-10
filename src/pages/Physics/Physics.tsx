@@ -44,9 +44,9 @@ export default function Physics() {
         <div className="sim-card-head">
           <h2>Projectile motion</h2>
           <p>
-            A projectile launched at an angle follows a parabola. The grid is in metres: read the
-            distance across the ground and the height from the labels. The view rescales so the
-            whole flight fits, and the numbers stay true distances.
+            A projectile launched at an angle follows a parabola. The metre grid covers the whole
+            graph: read the distance across the ground and the height from the labels. The squares
+            stay square, and the numbers stay true distances.
           </p>
         </div>
         <ProjectileSim />

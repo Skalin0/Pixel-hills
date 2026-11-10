@@ -3,7 +3,7 @@ import { describeImage, imageDistanceCm, magnification, signedFocalLength, type 
 
 const VIEW_W = 640
 const VIEW_H = 300
-const PAD = { left: 28, right: 28, top: 24, bottom: 24 }
+const PAD = { left: 24, right: 24, top: 28, bottom: 28 }
 const KINDS: { id: OpticKind; label: string }[] = [
   { id: 'convex-lens', label: 'Convex lens' },
   { id: 'concave-lens', label: 'Concave lens' },
@@ -15,102 +15,175 @@ interface Point {
   y: number
 }
 
-function atX(a: Point, b: Point, x: number): Point {
-  const dx = b.x - a.x
-  if (Math.abs(dx) < 1e-9) return { x, y: a.y }
-  const t = (x - a.x) / dx
-  return { x, y: a.y + t * (b.y - a.y) }
-}
-
 interface Ray {
   name: string
   solid: Point[]
   dashed: Point[]
 }
 
+function atX(a: Point, b: Point, x: number): Point | null {
+  const dx = b.x - a.x
+  if (Math.abs(dx) < 1e-6) return null
+  const t = (x - a.x) / dx
+  return { x, y: a.y + t * (b.y - a.y) }
+}
+
 /**
- * Three textbook rays. x is centimetres (light travels toward +x for a lens).
- * y is in object-heights, so the object tip is at y = 1 and the image tip is at y = magnification.
+ * A fixed centimetre window. The object and the image move inside it.
+ * The picture does not zoom out when the image rushes off toward infinity.
  */
-function buildRays(kind: OpticKind, objectCm: number, focalCm: number, imageCm: number | null, minX: number, maxX: number): Ray[] {
+export function sceneBounds(kind: OpticKind, objectCm: number, focalCm: number): { minX: number; maxX: number } {
+  const minX = Math.min(-110, -objectCm - 16, -focalCm * 2 - 16)
+  const maxX = kind === 'concave-mirror' ? Math.max(55, focalCm + 12) : Math.max(120, focalCm * 2 + 16)
+  return { minX, maxX }
+}
+
+function onScreen(x: number, y: number, minX: number, maxX: number): boolean {
+  return x >= minX + 4 && x <= maxX - 4 && Math.abs(y) <= 8
+}
+
+function clipEnd(inside: Point, outside: Point, minX: number, maxX: number, limitY: number): Point {
+  let t = 1
+  const dx = outside.x - inside.x
+  const dy = outside.y - inside.y
+  const consider = (delta: number, start: number, limit: number) => {
+    if (Math.abs(delta) < 1e-9) return
+    const hit = (limit - start) / delta
+    if (hit >= 0 && hit < t) t = hit
+  }
+  if (outside.x < minX) consider(dx, inside.x, minX)
+  if (outside.x > maxX) consider(dx, inside.x, maxX)
+  if (outside.y < -limitY) consider(dy, inside.y, -limitY)
+  if (outside.y > limitY) consider(dy, inside.y, limitY)
+  return { x: inside.x + dx * t, y: inside.y + dy * t }
+}
+
+function clipLine(points: Point[], minX: number, maxX: number, limitY: number): Point[] {
+  const inside = (point: Point) => point.x >= minX && point.x <= maxX && Math.abs(point.y) <= limitY
+  const kept: Point[] = []
+  for (let i = 0; i < points.length; i++) {
+    const current = points[i]
+    if (inside(current)) {
+      kept.push(current)
+      continue
+    }
+    const previous = points[i - 1]
+    const next = points[i + 1]
+    if (previous && inside(previous)) kept.push(clipEnd(previous, current, minX, maxX, limitY))
+    if (next && inside(next)) kept.push(clipEnd(next, current, minX, maxX, limitY))
+  }
+  return kept
+}
+
+/**
+ * Three textbook rays. x is centimetres. y is in object-heights, so the object tip is at y = 1
+ * and a real image tip is at y = magnification. Rays stop at the image when it is on screen.
+ */
+export function buildRays(
+  kind: OpticKind,
+  objectCm: number,
+  focalCm: number,
+  image: Point | null,
+  minX: number,
+  maxX: number,
+): Ray[] {
   const object: Point = { x: -objectCm, y: 1 }
   const focal = Math.abs(focalCm)
-  const imageX = imageCm === null ? null : kind === 'concave-mirror' ? -imageCm : imageCm
-  const image: Point | null = imageCm === null || imageX === null ? null : { x: imageX, y: magnification(imageCm, objectCm) }
-  const virtual = imageCm !== null && imageCm < 0
+  const showImage = image !== null && onScreen(image.x, image.y, minX, maxX)
+  const virtual = image !== null && ((kind === 'concave-mirror' && image.x > 0) || (kind !== 'concave-mirror' && image.x < 0))
+
+  const forward = (from: Point, through: Point, stopX: number): Point => {
+    const end = atX(from, through, stopX) ?? { x: stopX, y: from.y }
+    return end
+  }
 
   if (kind === 'concave-mirror') {
     const focus: Point = { x: -focal, y: 0 }
     const centre: Point = { x: -2 * focal, y: 0 }
     const parallelHit: Point = { x: 0, y: 1 }
-    const throughFocusHit: Point = { x: 0, y: atX(focus, object, 0).y }
-    const throughCentreHit: Point = { x: 0, y: atX(object, centre, 0).y }
-    return [
+    const throughFocus = atX(focus, object, 0)
+    const throughCentre = atX(object, centre, 0)
+    const rays: Ray[] = [
       {
         name: 'parallel',
-        solid: [object, parallelHit, atX(parallelHit, focus, minX)],
-        dashed: virtual && image ? [parallelHit, image] : [],
-      },
-      {
-        name: 'focus',
-        solid: [object, throughFocusHit, { x: minX, y: throughFocusHit.y }],
-        dashed: virtual && image ? [throughFocusHit, image] : [],
-      },
-      {
-        name: 'centre',
-        solid: [atX(throughCentreHit, centre, minX), throughCentreHit],
-        dashed: virtual && image ? [throughCentreHit, image] : [],
+        solid: [object, parallelHit, showImage && image && image.x < 0 ? image : forward(parallelHit, focus, minX)],
+        dashed: virtual && showImage && image ? [parallelHit, image] : [],
       },
     ]
+    if (throughFocus) {
+      rays.push({
+        name: 'focus',
+        solid: [object, throughFocus, { x: minX, y: throughFocus.y }],
+        dashed: virtual && showImage && image ? [throughFocus, image] : [],
+      })
+    }
+    if (throughCentre) {
+      rays.push({
+        name: 'centre',
+        solid: [object, throughCentre],
+        dashed: virtual && showImage && image ? [throughCentre, image] : [],
+      })
+    }
+    return rays
   }
 
-  const signed = signedFocalLength(kind, focal)
-  const farFocus: Point = { x: Math.abs(signed), y: 0 }
-  const nearFocus: Point = { x: -Math.abs(signed), y: 0 }
+  const farFocus: Point = { x: focal, y: 0 }
+  const nearFocus: Point = { x: -focal, y: 0 }
   const centre: Point = { x: 0, y: 0 }
+  const centreEnd = atX(object, centre, maxX)
 
   if (kind === 'convex-lens') {
     const parallelHit: Point = { x: 0, y: 1 }
     const aimed = atX(object, nearFocus, 0)
-    return [
+    const rays: Ray[] = [
       {
         name: 'parallel',
-        solid: [object, parallelHit, atX(parallelHit, farFocus, maxX)],
-        dashed: virtual && image ? [parallelHit, image] : [],
-      },
-      {
-        name: 'centre',
-        solid: [object, atX(object, centre, maxX)],
-        dashed: virtual && image ? [centre, image] : [],
-      },
-      {
-        name: 'focus',
-        solid: [object, aimed, { x: maxX, y: aimed.y }],
-        dashed: virtual && image ? [aimed, image] : [],
+        solid: [object, parallelHit, showImage && image && image.x > 0 ? image : forward(parallelHit, farFocus, maxX)],
+        dashed: virtual && showImage && image ? [parallelHit, image] : [],
       },
     ]
+    if (centreEnd) {
+      // The centre ray is straight. A virtual image sits on its backward extension.
+      rays.push({
+        name: 'centre',
+        solid: [object, centreEnd],
+        dashed: virtual && showImage && image ? [centre, image] : [],
+      })
+    }
+    if (aimed) {
+      rays.push({
+        name: 'focus',
+        solid: [object, aimed, showImage && image && image.x > 0 ? image : { x: maxX, y: aimed.y }],
+        dashed: virtual && showImage && image ? [aimed, image] : [],
+      })
+    }
+    return rays
   }
 
   const parallelHit: Point = { x: 0, y: 1 }
   const aimed = atX(object, farFocus, 0)
-  // A concave lens spreads a parallel ray as if it had come from the near focus.
-  return [
+  const rays: Ray[] = [
     {
       name: 'parallel',
-      solid: [object, parallelHit, atX(nearFocus, parallelHit, maxX)],
-      dashed: image ? [parallelHit, image] : [],
-    },
-    {
-      name: 'centre',
-      solid: [object, atX(object, centre, maxX)],
-      dashed: image ? [centre, image] : [],
-    },
-    {
-      name: 'focus',
-      solid: [object, aimed, { x: maxX, y: aimed.y }],
-      dashed: image ? [aimed, image] : [],
+      solid: [object, parallelHit, forward(nearFocus, parallelHit, maxX)],
+      dashed: showImage && image ? [parallelHit, image] : [],
     },
   ]
+  if (centreEnd) {
+    rays.push({
+      name: 'centre',
+      solid: [object, centreEnd],
+      dashed: showImage && image ? [centre, image] : [],
+    })
+  }
+  if (aimed) {
+    rays.push({
+      name: 'focus',
+      solid: [object, aimed, { x: maxX, y: aimed.y }],
+      dashed: showImage && image ? [aimed, image] : [],
+    })
+  }
+  return rays
 }
 
 export default function OpticsSim() {
@@ -122,32 +195,33 @@ export default function OpticsSim() {
   const imageCm = imageDistanceCm(focal, objectCm)
   const mag = imageCm === null ? null : magnification(imageCm, objectCm)
   const summary = describeImage(kind, imageCm, objectCm)
-  const drawable = imageCm !== null && Math.abs(imageCm) <= 160
 
   const scene = useMemo(() => {
-    const focalMark = focalCm
-    const xs = [-objectCm, -2 * focalMark, 2 * focalMark, 0]
-    if (drawable && imageCm !== null) {
-      xs.push(kind === 'concave-mirror' ? -imageCm : imageCm)
-    }
-    const minX = Math.min(...xs) - 12
-    const maxX = Math.max(...xs) + 12
-    const rays = buildRays(kind, objectCm, focalCm, drawable ? imageCm : null, minX, maxX)
-    const imageY = drawable && mag !== null ? mag : 0
-    const yExtent = Math.max(1.35, Math.abs(imageY) * 1.2, 1.35)
-    return { minX, maxX, rays, yExtent, imageY }
-  }, [drawable, focalCm, imageCm, kind, mag, objectCm])
+    const { minX, maxX } = sceneBounds(kind, objectCm, focalCm)
+    const imageX = imageCm === null || mag === null ? null : kind === 'concave-mirror' ? -imageCm : imageCm
+    const image = imageX === null || mag === null ? null : { x: imageX, y: mag }
+    const visible = image !== null && onScreen(image.x, image.y, minX, maxX)
+    const yExtent = Math.max(1.55, visible && image ? Math.abs(image.y) * 1.22 : 1.55)
+    const rays = buildRays(kind, objectCm, focalCm, visible ? image : null, minX, maxX).map((ray) => ({
+      ...ray,
+      solid: clipLine(ray.solid, minX, maxX, yExtent),
+      dashed: clipLine(ray.dashed, minX, maxX, yExtent),
+    }))
+    return { minX, maxX, rays, yExtent, image: visible ? image : null }
+  }, [focalCm, imageCm, kind, mag, objectCm])
 
   const scaleX = (VIEW_W - PAD.left - PAD.right) / (scene.maxX - scene.minX)
   const scaleY = (VIEW_H / 2 - PAD.top) / scene.yExtent
   const toX = (cm: number) => PAD.left + (cm - scene.minX) * scaleX
   const toY = (height: number) => VIEW_H / 2 - height * scaleY
   const axisY = toY(0)
-
   const line = (points: Point[]) => points.map((point) => `${toX(point.x).toFixed(1)},${toY(point.y).toFixed(1)}`).join(' ')
+
   const opticX = toX(0)
   const objectX = toX(-objectCm)
-  const imageX = drawable && imageCm !== null ? toX(kind === 'concave-mirror' ? -imageCm : imageCm) : null
+  const imageX = scene.image ? toX(scene.image.x) : null
+  const lensTop = 32
+  const lensBottom = VIEW_H - 32
 
   return (
     <div className="sim">
@@ -162,30 +236,33 @@ export default function OpticsSim() {
         <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="sim-svg" role="img" aria-label="Ray diagram">
           <line x1={PAD.left} y1={axisY} x2={VIEW_W - PAD.right} y2={axisY} className="sim-ground" />
           {kind === 'concave-mirror' ? (
-            <path d={`M ${opticX} ${toY(1.15)} Q ${opticX + 22} ${axisY} ${opticX} ${toY(-1.15)}`} className="mirror-curve" />
+            <path d={`M ${opticX} ${lensTop} Q ${opticX + 26} ${axisY} ${opticX} ${lensBottom}`} className="mirror-curve" />
           ) : kind === 'convex-lens' ? (
-            <path d={`M ${opticX} ${toY(1.15)} Q ${opticX + 16} ${axisY} ${opticX} ${toY(-1.15)} Q ${opticX - 16} ${axisY} ${opticX} ${toY(1.15)}`} className="lens-curve" />
+            <path d={`M ${opticX} ${lensTop} Q ${opticX + 18} ${axisY} ${opticX} ${lensBottom} Q ${opticX - 18} ${axisY} ${opticX} ${lensTop}`} className="lens-curve" />
           ) : (
-            <path d={`M ${opticX - 12} ${toY(1.15)} Q ${opticX + 10} ${axisY} ${opticX - 12} ${toY(-1.15)} M ${opticX + 12} ${toY(1.15)} Q ${opticX - 10} ${axisY} ${opticX + 12} ${toY(-1.15)}`} className="lens-curve" />
+            <path
+              d={`M ${opticX - 14} ${lensTop} Q ${opticX + 8} ${axisY} ${opticX - 14} ${lensBottom} M ${opticX + 14} ${lensTop} Q ${opticX - 8} ${axisY} ${opticX + 14} ${lensBottom}`}
+              className="lens-curve"
+            />
           )}
 
           {scene.rays.map((ray) => (
             <g key={ray.name} className={`ray ray-${ray.name}`}>
-              <polyline points={line(ray.solid)} />
+              {ray.solid.length > 1 && <polyline points={line(ray.solid)} />}
               {ray.dashed.length > 1 && <polyline points={line(ray.dashed)} className="ray-dashed" />}
             </g>
           ))}
 
           <line x1={objectX} y1={axisY} x2={objectX} y2={toY(1)} className="object-arrow" />
           <polygon points={`${objectX},${toY(1)} ${objectX - 5},${toY(1) + 8} ${objectX + 5},${toY(1) + 8}`} className="object-arrow" />
-          {imageX !== null && (
+          {scene.image && imageX !== null && (
             <>
-              <line x1={imageX} y1={axisY} x2={imageX} y2={toY(scene.imageY)} className="image-arrow" />
+              <line x1={imageX} y1={axisY} x2={imageX} y2={toY(scene.image.y)} className="image-arrow" />
               <polygon
                 points={
-                  scene.imageY >= 0
-                    ? `${imageX},${toY(scene.imageY)} ${imageX - 5},${toY(scene.imageY) + 8} ${imageX + 5},${toY(scene.imageY) + 8}`
-                    : `${imageX},${toY(scene.imageY)} ${imageX - 5},${toY(scene.imageY) - 8} ${imageX + 5},${toY(scene.imageY) - 8}`
+                  scene.image.y >= 0
+                    ? `${imageX},${toY(scene.image.y)} ${imageX - 5},${toY(scene.image.y) + 8} ${imageX + 5},${toY(scene.image.y) + 8}`
+                    : `${imageX},${toY(scene.image.y)} ${imageX - 5},${toY(scene.image.y) - 8} ${imageX + 5},${toY(scene.image.y) - 8}`
                 }
                 className="image-arrow"
               />
@@ -193,24 +270,24 @@ export default function OpticsSim() {
           )}
 
           <line x1={toX(-focalCm)} y1={axisY - 8} x2={toX(-focalCm)} y2={axisY + 8} className="focus-tick" />
-          <text x={toX(-focalCm)} y={axisY + 22} textAnchor="middle" className="sim-axis-label">F</text>
+          <text x={toX(-focalCm)} y={Math.min(axisY + 20, VIEW_H - 10)} textAnchor="middle" className="sim-axis-label">F</text>
           {kind !== 'concave-mirror' && (
             <>
               <line x1={toX(focalCm)} y1={axisY - 8} x2={toX(focalCm)} y2={axisY + 8} className="focus-tick" />
-              <text x={toX(focalCm)} y={axisY + 22} textAnchor="middle" className="sim-axis-label">F</text>
+              <text x={toX(focalCm)} y={Math.min(axisY + 20, VIEW_H - 10)} textAnchor="middle" className="sim-axis-label">F</text>
             </>
           )}
           {kind === 'concave-mirror' && (
             <>
               <line x1={toX(-2 * focalCm)} y1={axisY - 8} x2={toX(-2 * focalCm)} y2={axisY + 8} className="focus-tick" />
-              <text x={toX(-2 * focalCm)} y={axisY + 22} textAnchor="middle" className="sim-axis-label">C</text>
+              <text x={toX(-2 * focalCm)} y={Math.min(axisY + 20, VIEW_H - 10)} textAnchor="middle" className="sim-axis-label">C</text>
             </>
           )}
-          <text x={objectX} y={toY(1) - 8} textAnchor="middle" className="sim-axis-label">object</text>
-          {imageX !== null && (
+          <text x={objectX} y={Math.max(16, toY(1) - 8)} textAnchor="middle" className="sim-axis-label">object</text>
+          {scene.image && imageX !== null && (
             <text
               x={imageX + (imageX >= objectX ? 8 : -8)}
-              y={toY(scene.imageY) + (scene.imageY >= 0 ? -8 : 16)}
+              y={Math.max(16, Math.min(VIEW_H - 12, toY(scene.image.y) + (scene.image.y >= 0 ? -8 : 16)))}
               textAnchor={imageX >= objectX ? 'start' : 'end'}
               className="sim-axis-label"
             >

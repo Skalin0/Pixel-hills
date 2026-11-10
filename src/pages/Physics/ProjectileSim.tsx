@@ -4,7 +4,7 @@ import { tickStep } from './formulas'
 
 const VIEW_W = 640
 const VIEW_H = 380
-const PAD = { left: 58, right: 20, top: 28, bottom: 46 }
+const PAD = { left: 58, right: 16, top: 12, bottom: 42 }
 
 function formatTick(value: number, step: number): string {
   return step < 1 ? value.toFixed(1) : String(Math.round(value))
@@ -30,17 +30,17 @@ export default function ProjectileSim() {
     return { flightTime, range, maxHeight, vx, vy }
   }, [angle, speed, gravity])
 
-  // A little spare space so the landing and the top of the arc are not on the border.
-  const worldW = Math.max(range * 1.08, 1)
-  const worldH = Math.max(maxHeight * 1.18, 1)
+  // Square metres, extended so the grid covers the whole graph and not only the flight.
+  const usableW = VIEW_W - PAD.left - PAD.right
+  const usableH = VIEW_H - PAD.top - PAD.bottom
+  const plotAspect = usableW / usableH
+  const minWorldW = Math.max(range * 1.08, 1)
+  const minWorldH = Math.max(maxHeight * 1.18, 1)
+  const worldW = minWorldW / minWorldH > plotAspect ? minWorldW : minWorldH * plotAspect
+  const worldH = worldW / plotAspect
   const xStep = tickStep(worldW)
   const yStep = tickStep(worldH)
-
-  const scale = useMemo(() => {
-    const usableW = VIEW_W - PAD.left - PAD.right
-    const usableH = VIEW_H - PAD.top - PAD.bottom
-    return Math.min(usableW / worldW, usableH / worldH)
-  }, [worldW, worldH])
+  const scale = usableW / worldW
 
   const toScreen = (x: number, y: number) => ({
     px: PAD.left + x * scale,
@@ -60,18 +60,20 @@ export default function ProjectileSim() {
   }, [worldH, yStep])
 
   const pathData = useMemo(() => {
+    const project = (x: number, y: number) => ({
+      px: PAD.left + x * scale,
+      py: VIEW_H - PAD.bottom - y * scale,
+    })
     const steps = 60
     let d = ''
     for (let i = 0; i <= steps; i++) {
       const t = (flightTime * i) / steps
       const x = vx * t
       const y = Math.max(vy * t - 0.5 * gravity * t * t, 0)
-      const point = toScreen(x, y)
+      const point = project(x, y)
       d += `${i === 0 ? 'M' : 'L'}${point.px.toFixed(1)} ${point.py.toFixed(1)} `
     }
     return d
-    // toScreen only depends on scale, which is already listed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flightTime, vx, vy, gravity, scale])
 
   const cx = vx * time
@@ -116,6 +118,13 @@ export default function ProjectileSim() {
     <div className="sim">
       <div className="sim-stage">
         <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="sim-svg" role="img" aria-label="Projectile on a metre grid">
+          <rect
+            x={PAD.left}
+            y={PAD.top}
+            width={usableW}
+            height={usableH}
+            className="sim-grid-frame"
+          />
           {yTicks.map((y) => {
             const row = toScreen(0, y)
             return (
@@ -158,7 +167,7 @@ export default function ProjectileSim() {
           <line x1={ball.px} y1={ball.py} x2={ball.px} y2={origin.py} className="sim-guide" />
           <line x1={origin.px} y1={ball.py} x2={ball.px} y2={ball.py} className="sim-guide" />
           <circle cx={ball.px} cy={ball.py} r="8" className="sim-ball" />
-          <text x={VIEW_W - PAD.right} y={18} textAnchor="end" className="sim-live-label">
+          <text x={VIEW_W - PAD.right - 6} y={PAD.top + 16} textAnchor="end" className="sim-live-label">
             {`${cx.toFixed(1)} m across, ${cy.toFixed(1)} m up`}
           </text>
         </svg>

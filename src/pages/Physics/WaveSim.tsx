@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { waveSpeed } from './formulas'
+import { useEffect, useRef, useState } from 'react'
+import { trackWavelengthMark, waveSpeed } from './formulas'
 
 const VIEW_W = 640
 const VIEW_H = 280
@@ -13,6 +13,8 @@ export default function WaveSim() {
   const [frequency, setFrequency] = useState(0.8)
   const [phase, setPhase] = useState(0)
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const markIndex = useRef<number | null>(null)
+  const markedWavelength = useRef(wavelength)
 
   const speed = waveSpeed(frequency, wavelength)
   const period = 1 / frequency
@@ -49,11 +51,14 @@ export default function WaveSim() {
 
   const xTicks = [0, 1, 2, 3, 4, 5, 6, 7, 8]
   const yTicks = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5]
-  // A crest is one quarter cycle ahead of a zero crossing. Measure wavelength from one crest to the next.
-  const cycles = phase / (2 * Math.PI)
-  let crest = wavelength * (0.25 + cycles)
-  crest = ((crest % wavelength) + wavelength) % wavelength
-  if (crest + wavelength > LENGTH_M) crest -= wavelength
+  // Follow one crest. When that wavelength leaves the 8 m screen, jump to a new one that fits.
+  if (markedWavelength.current !== wavelength) {
+    markedWavelength.current = wavelength
+    markIndex.current = null
+  }
+  const mark = trackWavelengthMark(markIndex.current, wavelength, phase / (2 * Math.PI), LENGTH_M)
+  markIndex.current = mark.index
+  const crest = mark.x
 
   return (
     <div className="sim">

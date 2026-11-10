@@ -104,8 +104,10 @@
   filter: drop-shadow(0 0 6px var(--transition-metal));
 }
 
-.sim-grid {
-  stroke: rgba(232, 236, 243, 0.14);
+.sim-grid,
+.sim-grid-frame {
+  fill: none;
+  stroke: rgba(232, 236, 243, 0.22);
   stroke-width: 1;
 }
 

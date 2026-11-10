@@ -21,6 +21,41 @@ export function waveSpeed(frequencyHz: number, wavelengthM: number): number {
   return frequencyHz * wavelengthM
 }
 
+/** Position, in metres, of one crest. The index stays constant while that crest travels. */
+export function crestPosition(wavelengthM: number, cycles: number, index: number): number {
+  return wavelengthM * (0.25 + index + cycles)
+}
+
+/** The crest furthest left whose whole wavelength still fits on the screen. */
+export function leftmostFullCrest(wavelengthM: number, cycles: number, lengthM: number): { index: number; x: number } {
+  let index = Math.ceil(-0.25 - cycles - 1e-9)
+  let x = crestPosition(wavelengthM, cycles, index)
+  if (x < -1e-6 || x + wavelengthM > lengthM + 1e-6) {
+    index += 1
+    x = crestPosition(wavelengthM, cycles, index)
+  }
+  return { index, x }
+}
+
+/**
+ * Keep the marker on the same crest while that wavelength is on screen.
+ * When the crest runs off either edge, jump to the next full wavelength that fits.
+ */
+export function trackWavelengthMark(
+  previousIndex: number | null,
+  wavelengthM: number,
+  cycles: number,
+  lengthM: number,
+): { index: number; x: number } {
+  if (previousIndex !== null && wavelengthM > 0 && wavelengthM <= lengthM) {
+    const x = crestPosition(wavelengthM, cycles, previousIndex)
+    if (x >= -1e-4 && x + wavelengthM <= lengthM + 1e-4) {
+      return { index: previousIndex, x }
+    }
+  }
+  return leftmostFullCrest(wavelengthM, cycles, lengthM)
+}
+
 /** Converging optics use a positive focal length. A concave lens diverges, so its focal length is negative. */
 export function signedFocalLength(kind: OpticKind, magnitudeCm: number): number {
   return kind === 'concave-lens' ? -magnitudeCm : magnitudeCm
