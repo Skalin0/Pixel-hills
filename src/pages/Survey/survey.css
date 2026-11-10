@@ -1,0 +1,94 @@
+.survey-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.survey-page h1 {
+  margin-bottom: 8px;
+}
+
+.survey-lead,
+.survey-section-label {
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.survey-item {
+  margin-top: 16px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.survey-item legend {
+  padding: 0;
+  font-weight: 650;
+}
+
+.likert-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.likert-option {
+  position: relative;
+  flex: 1 1 88px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--bg-color);
+  font-weight: 700;
+}
+
+.likert-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.likert-option.selected,
+.likert-option:focus-within {
+  border-color: var(--post-transition-metal);
+  color: var(--post-transition-metal);
+}
+
+.likert-current {
+  margin: 8px 0 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.survey-comment {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 88px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--bg-color);
+  color: var(--text);
+  resize: vertical;
+}
+
+.survey-page .auth-submit {
+  margin-top: 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--post-transition-metal);
+  color: var(--bg-color);
+  font-weight: 700;
+  padding: 12px 16px;
+}
+
+.survey-page .auth-submit:disabled {
+  opacity: 0.45;
+}

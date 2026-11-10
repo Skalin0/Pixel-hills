@@ -47,6 +47,8 @@ export default function Dashboard() {
               {study.participant.group === 'lab' ? 'virtual lab group' : 'textbook group'}
               {' · '}
               <Link to="/tests">Study tests</Link>
+              {' · '}
+              <Link to="/survey">Survey</Link>
             </p>
           )}
         </div>

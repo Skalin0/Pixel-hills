@@ -68,7 +68,7 @@ There is no passwordless demo button.
 | `npm run dev:server` | API only |
 | `npm run dev` | Lab UI only |
 | `npm run seed` | Development accounts and starter courses |
-| `npm test` | API tests for auth, roles, consent, groups, the quiz, and the event log |
+| `npm test` | API tests for auth, roles, consent, groups, the quiz, events, and the survey |
 | `npm run build` | Typecheck the UI and the API, then build the UI |
 | `npm run preview` | Serve the built UI |
 
@@ -108,9 +108,19 @@ The logged actions are: module opened, module closed, active time on a module, e
 
 The timed pages are the reaction lab, biology, physics, and the textbook page (`study-materials`). Textbook time is how the control group’s study time is counted. Browsing the periodic table is not timed; choosing an element is an event. The researcher dashboard shows the summed active time for each participant and module. It does not show names.
 
+## Survey (phase 5)
+
+The survey opens after the post-test is submitted. Each student can submit it once. Submitting it marks that participant completed.
+
+The lab group answers the ten System Usability Scale statements (Brooke, 1996), three extra statements about engagement, confidence, and perceived learning, and up to three optional comments. The server turns the ten scale answers into the standard 0–100 score. Odd-numbered statements contribute the answer minus 1. Even-numbered statements contribute 5 minus the answer. Those ten contributions are multiplied by 2.5. The extra statements are stored and are not part of the score. The student sees a thank-you screen, not the number.
+
+The textbook group answers four statements about the written materials and one optional comment. That form has no usability score. Both groups finish the study by sending their own form.
+
+The wording lives in `content/survey.json`. You can edit a prompt, but do not change the question ids, and do not reword the ten usability statements, or the score is no longer the published scale. The researcher dashboard shows the score, or “Feedback sent” for the textbook group. It does not show comments, because a comment might contain a name. The comments stay in the database for the later export.
+
 Edit the wording in `content/consent.json`. Bump `version` when the wording changes so earlier acceptances are no longer enough. Edit `content/study-materials.json` and put images in `public/study-materials/`. Paths must look like `/study-materials/reactions.svg`.
 
-## Architecture (phase 1 to 4)
+## Architecture (phase 1 to 5)
 
 ```
 browser (React, port 5194)
@@ -124,8 +134,8 @@ shared/domain.ts          user, course, and enrollment types
 server/migrations/        numbered SQL files, applied once
 server/src/index.ts       starts the API
 server/src/seed.ts        development accounts and starter courses
-server/src/routes/        auth, courses, enrollments, study, researcher, tests, events
-content/                  consent text, textbook materials, and question banks
+server/src/routes/        auth, courses, enrollments, study, researcher, tests, events, survey
+content/                  consent text, textbook materials, question banks, and the survey
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)
 src/data/store.ts         cache the dashboards read; writes go to the API
 src/auth/AuthContext.tsx  login, signup, logout, session check
@@ -159,4 +169,4 @@ shared/domain.ts     # types used by both sides
 - Chemistry: more reactions, reaction categories, search.
 - Biology: full organ set and additional body layers, zoomable regions.
 - Physics: circuits, waves and optics simulations.
-- Study: survey and export. Consent, groups, tests, and the activity log are in place.
+- Study: export and analysis. Consent, groups, tests, the activity log, and the survey are in place.

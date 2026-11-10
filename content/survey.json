@@ -1,0 +1,48 @@
+{
+  "likert": [
+    { "value": 1, "label": "Strongly disagree" },
+    { "value": 2, "label": "Disagree" },
+    { "value": 3, "label": "Neither agree nor disagree" },
+    { "value": 4, "label": "Agree" },
+    { "value": 5, "label": "Strongly agree" }
+  ],
+  "lab": {
+    "title": "Virtual lab survey",
+    "intro": "The first ten statements are the System Usability Scale (Brooke, 1996). Leave their wording as it is, or the score is no longer the standard score. The later questions are extra and are not part of that score. Comments are optional.",
+    "sus": [
+      { "id": "sus-01", "prompt": "I think that I would like to use this system frequently." },
+      { "id": "sus-02", "prompt": "I found the system unnecessarily complex." },
+      { "id": "sus-03", "prompt": "I thought the system was easy to use." },
+      { "id": "sus-04", "prompt": "I think that I would need the support of a technical person to be able to use this system." },
+      { "id": "sus-05", "prompt": "I found the various functions in this system were well integrated." },
+      { "id": "sus-06", "prompt": "I thought there was too much inconsistency in this system." },
+      { "id": "sus-07", "prompt": "I would imagine that most people would learn to use this system very quickly." },
+      { "id": "sus-08", "prompt": "I found the system very cumbersome to use." },
+      { "id": "sus-09", "prompt": "I felt very confident using the system." },
+      { "id": "sus-10", "prompt": "I needed to learn a lot of things before I could get going with this system." }
+    ],
+    "extra": [
+      { "id": "lab-engagement", "prompt": "I felt engaged while using the virtual lab." },
+      { "id": "lab-confidence", "prompt": "I feel more confident about these science topics after using the virtual lab." },
+      { "id": "lab-learning", "prompt": "I believe the virtual lab helped me learn the material." }
+    ],
+    "comments": [
+      { "id": "lab-helpful", "prompt": "What was most helpful in the virtual lab?" },
+      { "id": "lab-confusing", "prompt": "What was confusing or difficult?" },
+      { "id": "lab-other", "prompt": "Is there anything else you want to say?" }
+    ]
+  },
+  "control": {
+    "title": "Study materials feedback",
+    "intro": "These questions are about the written study materials. You can skip the comment.",
+    "items": [
+      { "id": "control-clear", "prompt": "The study materials were clear." },
+      { "id": "control-engaged", "prompt": "I felt engaged while studying the materials." },
+      { "id": "control-confidence", "prompt": "I feel more confident about these science topics after studying." },
+      { "id": "control-learning", "prompt": "I believe the materials helped me learn." }
+    ],
+    "comments": [
+      { "id": "control-comment", "prompt": "What should be changed in the study materials?" }
+    ]
+  }
+}

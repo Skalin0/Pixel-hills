@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { StudyGroup } from '../../../shared/domain'
+import { fetchSurveySummaries, type SurveySummary } from '../../survey/api'
 import {
   fetchAssignmentPolicy,
   fetchResearchParticipants,
@@ -21,6 +22,15 @@ function formatActiveTime(ms: number): string {
   return `${minutes} min ${seconds} s`
 }
 
+function formatSurvey(row: SurveySummary): string {
+  if (!row.submittedAt) return 'Not yet'
+  if (row.form === 'lab' && row.susScore !== null) {
+    const score = Number.isInteger(row.susScore) ? String(row.susScore) : row.susScore.toFixed(1)
+    return `SUS ${score}`
+  }
+  return 'Feedback sent'
+}
+
 function choiceFrom(policy: AssignmentPolicy): PolicyChoice {
   if (policy.mode === 'manual' && policy.group) return policy.group
   return 'random'
@@ -29,6 +39,7 @@ function choiceFrom(policy: AssignmentPolicy): PolicyChoice {
 export default function ResearcherDashboard() {
   const [participants, setParticipants] = useState<ResearcherParticipant[]>([])
   const [timeRows, setTimeRows] = useState<TimeOnTaskRow[]>([])
+  const [surveyRows, setSurveyRows] = useState<SurveySummary[]>([])
   const [choice, setChoice] = useState<PolicyChoice>('random')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -36,10 +47,11 @@ export default function ResearcherDashboard() {
 
   const load = () => {
     setLoading(true)
-    return Promise.all([fetchResearchParticipants(), fetchAssignmentPolicy(), fetchTimeOnTask()])
-      .then(([rows, policy, times]) => {
+    return Promise.all([fetchResearchParticipants(), fetchAssignmentPolicy(), fetchTimeOnTask(), fetchSurveySummaries()])
+      .then(([rows, policy, times, surveys]) => {
         setParticipants(rows)
         setTimeRows(times)
+        setSurveyRows(surveys)
         setChoice(choiceFrom(policy))
         setError(null)
       })
@@ -185,6 +197,41 @@ export default function ResearcherDashboard() {
                   <td>{formatActiveTime(row.modules.physics)}</td>
                   <td>{formatActiveTime(row.modules['study-materials'])}</td>
                   <td>{formatActiveTime(row.totalMs)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2 style={{ marginTop: 28 }}>Survey</h2>
+      <p className="dashboard-note">
+        The lab group receives the System Usability Scale. The score runs from 0 to 100 and is calculated on the
+        server. The textbook group sends a short feedback form instead, so that score stays blank. Comments are
+        stored for export and are not shown here.
+      </p>
+      {loading ? (
+        <p className="dash-empty">Loading surveys…</p>
+      ) : surveyRows.length === 0 ? (
+        <p className="dash-empty">No student has accepted consent yet.</p>
+      ) : (
+        <div className="table-scroll">
+          <table className="participant-table">
+            <thead>
+              <tr>
+                <th>Participant</th>
+                <th>Group</th>
+                <th>Survey</th>
+                <th>Completion</th>
+              </tr>
+            </thead>
+            <tbody>
+              {surveyRows.map((row) => (
+                <tr key={row.participantId}>
+                  <td>{row.participantId}</td>
+                  <td>{row.group === 'lab' ? 'Lab' : 'Control'}</td>
+                  <td>{formatSurvey(row)}</td>
+                  <td>{row.status === 'completed' ? 'Completed' : 'In progress'}</td>
                 </tr>
               ))}
             </tbody>
