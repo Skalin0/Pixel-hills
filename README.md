@@ -47,7 +47,7 @@ npm run seed
 npm run dev:all
 ```
 
-Open `http://localhost:5194`. The Vite server proxies `/api` to the API on port 5195.
+Open `http://localhost:5194`. The Vite server proxies `/api` to the API on port 5195. The lab is laid out for a phone as well as a desktop: the menu collapses, the two biology figures stack, and wide pieces such as the periodic table scroll inside the page instead of stretching it.
 
 `npm run dev` starts only the lab UI. Login and the dashboard need `npm run dev:server` as well, which `dev:all` starts together.
 

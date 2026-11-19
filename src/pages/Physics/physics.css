@@ -405,7 +405,24 @@
 }
 
 @media (max-width: 640px) {
+  .physics-page {
+    padding: 20px 16px 48px;
+  }
+  .physics-intro h1 {
+    font-size: 1.6rem;
+  }
+  .sim-card {
+    padding: 14px;
+  }
+  .physics-nav a,
+  .sim-launch,
+  .sim-reset {
+    min-height: 44px;
+  }
   .sim-controls {
     grid-template-columns: 1fr;
+  }
+  .sim-sliders label {
+    min-height: 44px;
   }
 }

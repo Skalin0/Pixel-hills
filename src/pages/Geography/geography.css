@@ -360,7 +360,7 @@
 
 .attraction-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 
@@ -461,6 +461,15 @@
 }
 
 @media (max-width: 640px) {
+  .geo-page {
+    padding: 20px 16px 48px;
+  }
+  .geo-hero {
+    padding: 18px;
+  }
+  .geo-hero-text h1 {
+    font-size: 1.6rem;
+  }
   .geo-hero-stats {
     width: 100%;
     justify-content: space-around;

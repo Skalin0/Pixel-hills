@@ -61,6 +61,25 @@
   text-shadow: 0 0 10px currentColor;
 }
 
+@media (max-width: 640px) {
+  .detail-backdrop {
+    padding: 12px;
+    align-items: flex-end;
+  }
+  .detail-card {
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+    padding: 20px 16px;
+    gap: 12px;
+  }
+  .detail-visual {
+    flex: 1 1 100%;
+  }
+  .detail-info {
+    min-width: 0;
+  }
+}
+
 .detail-info h2 {
   margin: 4px 0 18px;
   font-size: 1.8rem;
