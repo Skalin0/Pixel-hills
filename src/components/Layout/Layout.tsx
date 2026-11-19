@@ -11,7 +11,6 @@ const links: Array<{ to: string; label: MessageKey; end?: boolean }> = [
   { to: '/biology', label: 'nav.biology' },
   { to: '/physics', label: 'nav.physics' },
   { to: '/geography', label: 'nav.geography' },
-  { to: '/plans', label: 'nav.plans' },
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {

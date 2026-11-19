@@ -5,7 +5,6 @@ import { useSurface } from '../i18n/surface'
 import './Home.css'
 
 const featureIcons = ['\u25C6', '\u2726', '\u25A4', '\u2697', '\u25C8', '\u25C9']
-const discountIcons = ['\u{1F3EB}', '\u{1F3E2}', '\u{1F3DB}']
 
 const subjects: Array<{
   cls: string
@@ -27,13 +26,6 @@ export default function Home() {
   const { home: h } = useSurface()
   return (
     <div className="pixel-landing">
-      {/* Advertisement / promo bar */}
-      <div className="promo-bar">
-        <span className="promo-pill">{h.promoPill}</span>
-        <span>{h.promo}</span>
-        <a href="#enterprise">{h.promoLink} &rarr;</a>
-      </div>
-
       {/* HERO */}
       <section className="hero">
         <div className="grid-bg" />
@@ -133,104 +125,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ENTERPRISE & GOVERNMENT */}
-      <section className="section" id="enterprise">
-        <div className="wrap">
-          <div className="section-label">{h.entLabel}</div>
-          <h2 className="display">{h.entTitle}</h2>
-          <p className="section-sub">{h.entSub}</p>
-
-          <div className="ad-panel">
-            <div>
-              <span className="ad-flag">{h.adFlag}</span>
-              <h3>{h.adTitle}</h3>
-              <p>{h.adBody}</p>
-              <div className="hero-actions">
-                <Link className="btn-primary" to="/login">
-                  {h.quote} &rarr;
-                </Link>
-                <a className="btn-ghost" href="#pricing">
-                  {h.compare}
-                </a>
-              </div>
-            </div>
-            <div className="ad-figure">
-              <div className="big">45%</div>
-              <div className="cap mono">{h.adCap}</div>
-            </div>
-          </div>
-
-          <div className="disc-grid">
-            {h.discounts.map((d, index) => (
-              <div className="disc-card" key={d.title}>
-                <span className="disc-badge">{d.badge}</span>
-                <div className="disc-ic">{discountIcons[index]}</div>
-                <h4>{d.title}</h4>
-                <p>{d.body}</p>
-                <ul>
-                  {d.perks.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* PRICING */}
-      <section className="section" id="pricing">
-        <div className="wrap">
-          <div className="section-label">{h.priceLabel}</div>
-          <h2 className="display">{h.priceTitle}</h2>
-          <p className="section-sub">{h.priceSub}</p>
-          <div className="pricing-grid">
-            {h.plans.map((p, index) => (
-              <div className={`price-card${index === 1 ? ' featured' : ''}`} key={p.name}>
-                <div className="plan-name">{p.name}</div>
-                <div className="plan-tag">{p.tag}</div>
-                {p.discount && <span className="discount-flag">{p.discount}</span>}
-                <div className="price">
-                  {p.price}
-                  {p.unit && <small>{p.unit}</small>}
-                </div>
-                {p.was ? <div className="was">{p.was}</div> : <div className="was">&nbsp;</div>}
-                <ul>
-                  {p.perks.map((perk) => (
-                    <li key={perk}>{perk}</li>
-                  ))}
-                </ul>
-                <Link className="price-cta" to="/login">
-                  {p.cta}
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIALS */}
-      <section className="section" id="testimonials">
-        <div className="wrap">
-          <div className="section-label">{h.notesLabel}</div>
-          <h2 className="display">{h.notesTitle}</h2>
-          <div className="testi-grid">
-            {h.notes.map((note) => (
-              <div className="testi-card" key={note.name}>
-                <p>&ldquo;{note.quote}&rdquo;</p>
-                <div className="testi-who">
-                  <div className="testi-avatar" style={{ background: 'rgba(94,234,212,0.15)', color: '#5EEAD4' }}>{note.name.slice(0, 2)}</div>
-                  <div>
-                    <div className="testi-name">{note.name}</div>
-                    <div className="testi-role">{note.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
       <section className="section" id="cta">
         <div className="wrap">
@@ -257,8 +151,6 @@ export default function Home() {
           <div className="footer-links">
             <a href="#subjects">{h.footSubjects}</a>
             <a href="#features">{h.footHow}</a>
-            <a href="#enterprise">{h.footEnt}</a>
-            <a href="#pricing">{h.footPrice}</a>
             <Link to="/login">{h.footSign}</Link>
           </div>
         </div>

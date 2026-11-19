@@ -8,9 +8,10 @@ import { useModuleGate } from '../../study/ModuleGate'
 import PeriodicTable from './PeriodicTable'
 import ElementDetail from './ElementDetail'
 import ReactionLab from './ReactionLab'
+import LabTools from './LabTools'
 import './chemistry.css'
 
-type Mode = 'explore' | 'reaction'
+type Mode = 'explore' | 'reaction' | 'tools'
 
 export default function Chemistry() {
   const [mode, setMode] = useState<Mode>('explore')
@@ -83,7 +84,9 @@ export default function Chemistry() {
     <div className="chemistry-page">
       <div className="chemistry-intro">
         <h1>{t('chem.title')}</h1>
-        <p>{mode === 'explore' ? t('chem.exploreHelp') : t('chem.reactionHelp')}</p>
+        <p>
+          {mode === 'explore' ? t('chem.exploreHelp') : mode === 'reaction' ? t('chem.reactionHelp') : t('chem.toolsHelp')}
+        </p>
         <div className="mode-switch">
           <button
             className={mode === 'explore' ? 'mode-btn active' : 'mode-btn'}
@@ -98,6 +101,9 @@ export default function Chemistry() {
           >
             {t('chem.lab')}
           </button>
+          <button className={mode === 'tools' ? 'mode-btn active' : 'mode-btn'} onClick={() => switchMode('tools')}>
+            {t('chem.tools')}
+          </button>
         </div>
         {blockedNote && (
           <p>
@@ -108,6 +114,9 @@ export default function Chemistry() {
         )}
       </div>
 
+      {mode === 'tools' ? <LabTools /> : null}
+
+      {mode !== 'tools' && (
       <div className={`chemistry-layout ${mode === 'reaction' ? 'with-lab' : ''}`}>
         <div className="table-wrap">
           <PeriodicTable
@@ -131,6 +140,7 @@ export default function Chemistry() {
           />
         )}
       </div>
+      )}
 
       {detailElement && (
         <ElementDetail element={detailElement} onClose={() => setDetailElement(null)} />

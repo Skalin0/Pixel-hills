@@ -13,6 +13,7 @@ import { sectorShapes } from '../../maps/rwandaBoundaries'
 import { useI18n } from '../../i18n/LanguageContext'
 import type { MessageKey } from '../../i18n/locales/en'
 import RwandaMap from './RwandaMap'
+import TerrainEras from './TerrainEras'
 import './geography.css'
 
 const TOPIC_KEY: Record<LessonTopic, MessageKey> = {
@@ -92,6 +93,8 @@ export default function Geography() {
           </div>
         </div>
       </header>
+
+      <TerrainEras />
 
       <section className="geo-provinces">
         <div className="province-tabs">

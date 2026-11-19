@@ -8,7 +8,6 @@ import Chemistry from './pages/Chemistry/Chemistry'
 import Biology from './pages/Biology/Biology'
 import Physics from './pages/Physics/Physics'
 import Geography from './pages/Geography/Geography'
-import Plans from './pages/Plans/Plans'
 import Login from './pages/Auth/Login'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Consent from './pages/Consent/Consent'
@@ -57,7 +56,7 @@ export default function App() {
             }
           />
           <Route path="/geography" element={<Geography />} />
-          <Route path="/plans" element={<Plans />} />
+          <Route path="/plans" element={<Navigate to="/" replace />} />
           <Route path="/login" element={<Login />} />
           <Route
             path="/consent"

@@ -1,6 +1,6 @@
 # Pixel Hills
 
-**Pixel Hills** is an interactive virtual learning lab for **Chemistry**, **Biology**, and **Physics**, built with React + Vite + TypeScript. The marketing landing page includes promotional offers and volume-discount tiers for schools, enterprises, and governments.
+**Pixel Hills** is an interactive virtual learning lab for **Chemistry**, **Biology**, **Physics**, and **Geography**, built with React + Vite + TypeScript.
 
 ## Features
 
@@ -9,7 +9,8 @@
 - **Category legend filter** — click a category (alkali metals, noble gasses, etc.) to highlight it and dim the rest.
 - **Element detail** — click any element to open an enlarged, animated Bohr-model atom with atomic number, mass, electron shells and a short description.
 - **Reaction Lab** — the periodic table stays above the lab. Under it, pick **two elements** or open a suggested reaction. Compound reactions, including sulfuric acid, are chosen from a substance list (for example `H2SO4 + 2NaOH → Na2SO4 + 2H2O`, `Zn + H2SO4 → ZnSO4 + H2`, `Zn + CuSO4 → ZnSO4 + Cu`). About 20 element reactions remain (for example `2Na + Cl2 → 2NaCl`).
-- **Language** — the header has an **EN / KIN** switch. Menus, the home page, physics controls, biology notes, study plans, dashboards, and element descriptions switch language. Strings live in `src/i18n/locales/` and `src/i18n/surface.ts`. The Kinyarwanda is a machine draft. While KIN is on, a banner says it needs native-speaker review. The choice is saved in the browser. Pre-test and post-test questions, the consent paragraphs, and the survey item wording stay in English so both study groups still see the same instruments.
+- **Lab tools** — a school bench. Tap a beaker, burette, Bunsen burner, balance, or goggles to read what that tool is for.
+- **Language** — the header has an **EN / KIN** switch. Menus, the home page, physics controls, biology notes, geography eras, dashboards, and element descriptions switch language. Strings live in `src/i18n/locales/` and `src/i18n/surface.ts`. The Kinyarwanda is a machine draft. While KIN is on, a banner says it needs native-speaker review. The choice is saved in the browser. Pre-test and post-test questions, the consent paragraphs, and the survey item wording stay in English so both study groups still see the same instruments.
 
 ### Biology — Human Anatomy Explorer
 - **Body-system explorer** — before a system is chosen, the page shows a clothed male figure and a clothed female figure, with no organs visible. Six systems can be selected: Cardiovascular, Respiratory, Digestive, Nervous, Skeletal, and Reproductive. Each system opens a male figure and a female figure. The organs on both figures can be clicked, and the shared systems use the same notes. Reproductive organs are drawn inside each pelvis: ovaries, fallopian tubes, uterus, and vagina on the female figure, and testes, vas deferens, prostate, and penis on the male figure. Cardiovascular plays a heartbeat with blood leaving the heart and returning through the veins. Nervous shows electrical pulses traveling from the brain down the spinal cord. Digestive shows swallowed food moving down the esophagus into the stomach. The motion pauses when the browser asks for reduced motion.
@@ -26,9 +27,7 @@
 - **Interactive map** — Rwanda’s real outline, stored in the app from [geoBoundaries](https://www.geoboundaries.org) (CC BY 4.0). Provinces are ADM1, districts are ADM2, and sectors are ADM3. Choosing a province zooms to its districts. Choosing a district opens its sectors and highlights the one you pick. The map does not depend on a network request.
 - **Province, district, and sector explorer** — browse the five provinces, then a district, then a sector. The notes are for class: neighbours, relief, climate, the Nile and Congo basins, and what people grow or do.
 - **Lesson cards** — primary and secondary checks on place, water, administration, livelihoods, and ecosystems. Each card hides the answer until the student asks for it.
-
-### Plans — Study plans by level
-- Choose a difficulty level (**Foundations**, **Intermediate**, **Advanced & Complex**) and follow a guided study track per subject, with topics, duration, and outcomes. Tracks link straight into the interactive modules.
+- **Past landscapes** — five eras of the same west-to-east slice: the old Kibaran rocks, a worn plateau, the opening of the Albertine Rift, the growth of the Virunga volcanoes, and the land on today’s map. Ages are approximate. Each era has a check question.
 
 ### Dashboard (accounts, courses, enrollment)
 - **Accounts** — sign up or log in as a **student** or **teacher**. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie.
@@ -36,7 +35,7 @@
 - **Teachers** — publish courses (title, description, subject, and a list of lessons), see how many students enrolled, and delete their own courses.
 - **Starter data** — `npm run seed` creates development accounts and three courses the first time the course table is empty.
 
-The periodic table, geography, and study plans still run in the browser without an account. Visitors who are not logged in can also open the reaction lab, the body explorer, and the physics simulation. A logged-in **control** student cannot: those three modules are refused by the API and replaced with the study materials page. A control student who logs out is treated as a visitor again, because the simulations themselves still live in the browser.
+The periodic table, geography, and lab-tool bench still run in the browser without an account. Visitors who are not logged in can also open the reaction lab, the body explorer, and the physics simulation. A logged-in **control** student cannot: those three modules are refused by the API and replaced with the study materials page. A control student who logs out is treated as a visitor again, because the simulations themselves still live in the browser.
 
 ## Getting started
 
