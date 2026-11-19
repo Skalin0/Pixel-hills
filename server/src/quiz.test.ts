@@ -5,6 +5,7 @@ import { createApp } from './app.ts'
 import { migrate, openDatabase, type Sqlite } from './db.ts'
 import { loadQuestionBank } from './questions.ts'
 import { scoreAnswers } from './scoring.ts'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -45,6 +46,19 @@ async function consentedStudent(app: Express, email: string) {
 function answersFor(body: { questions: Array<{ id: string; choices: unknown[] }> }) {
   return body.questions.map((question) => ({ questionId: question.id, choicePosition: 0 }))
 }
+
+describe('published question files', () => {
+  it('does not include the answer key', () => {
+    const dir = join(contentDir, 'questions')
+    const files = readdirSync(dir).filter((name) => name.endsWith('.json') && name !== 'answer-key.json')
+    expect(files.length).toBeGreaterThan(0)
+    for (const name of files) {
+      const text = readFileSync(join(dir, name), 'utf8')
+      expect(text).not.toContain('correctIndex')
+      expect(text).not.toContain('explanation')
+    }
+  })
+})
 
 describe('pre-test and post-test rules', () => {
   let app: Express

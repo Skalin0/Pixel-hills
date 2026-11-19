@@ -53,13 +53,13 @@ Open `http://localhost:5194`. The Vite server proxies `/api` to the API on port 
 
 ### Development accounts
 
-These exist only after `npm run seed`, and only with the passwords in your `.env`. The checked-in example is for local development. Change them before any real study:
+These exist only after `npm run seed`. Set each password in your local `.env`. The repository leaves those passwords blank.
 
-| Role | Email | Example password |
-| --- | --- | --- |
-| Teacher | `teacher@lab.dev` | `dev-teacher-pass` |
-| Student | `student@lab.dev` | `dev-student-pass` |
-| Researcher | `researcher@lab.dev` | `dev-researcher-pass` |
+| Role | Email |
+| --- | --- |
+| Teacher | `teacher@lab.dev` |
+| Student | `student@lab.dev` |
+| Researcher | `researcher@lab.dev` |
 
 There is no passwordless demo button.
 
@@ -97,11 +97,11 @@ The researcher dashboard lists participant ID, group, consent version, and compl
 
 ## Tests (phase 3)
 
-Question banks live in `content/questions/`. Each file is one topic. A question has an id, a prompt, two or more choices, one `correctIndex`, and an optional explanation. The sample banks are placeholders: each prompt starts with “Placeholder question.” Replace them with your own items, and do not change an id after a student has started a test.
+Question prompts and choices live in `content/questions/`. Each file is one topic. The correct choice stays in `content/questions/answer-key.json` on the server. That file is not in the repository and is not published, so opening a site file does not reveal the answers. The sample banks are placeholders: each prompt starts with “Placeholder question.” Replace them with your own items, and do not change an id after a student has started a test.
 
 The pre-test and the post-test use the same question ids. Each attempt stores a shuffle seed plus the question order and the option order, so the order can be rebuilt. A student can submit the pre-test once and the post-test once. The post-test stays locked until the pre-test is submitted. Practice can be repeated, by topic or across all topics.
 
-Every answer is stored with the original choice index, whether it was correct, the start time, the submit time, and the duration. The duration is submit time minus start time, so it includes time spent away from the page. Pre-test and post-test results show a neutral “submitted” screen with no score and no answers. Practice shows the score only, not the correct options. Explanations stay in the question file for you; they are not sent to the browser.
+Every answer is stored with the original choice index, whether it was correct, the start time, the submit time, and the duration. The duration is submit time minus start time, so it includes time spent away from the page. Pre-test and post-test results show a neutral “submitted” screen with no score and no answers. Practice shows the score only, not the correct options. Explanations stay in the server answer key; they are not sent to the browser.
 
 ## Activity log (phase 4)
 

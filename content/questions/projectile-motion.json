@@ -5,58 +5,82 @@
     {
       "id": "phys-01",
       "prompt": "Placeholder question. If air resistance is ignored, what shape is a projectile's path?",
-      "choices": ["A straight line", "A circle", "A parabola", "A square"],
-      "correctIndex": 2,
-      "explanation": "Placeholder explanation. Constant horizontal velocity and changing vertical velocity make a parabola."
+      "choices": [
+        "A straight line",
+        "A circle",
+        "A parabola",
+        "A square"
+      ]
     },
     {
       "id": "phys-02",
       "prompt": "Placeholder question. Which velocity stays constant when air resistance is ignored?",
-      "choices": ["Horizontal velocity", "Vertical velocity", "Both velocities", "Neither velocity"],
-      "correctIndex": 0,
-      "explanation": "Placeholder explanation. Gravity acts vertically, so horizontal velocity stays constant."
+      "choices": [
+        "Horizontal velocity",
+        "Vertical velocity",
+        "Both velocities",
+        "Neither velocity"
+      ]
     },
     {
       "id": "phys-03",
       "prompt": "Placeholder question. What changes the vertical velocity of a projectile?",
-      "choices": ["Its colour", "Gravity", "The launch pad's name", "The horizontal speed only"],
-      "correctIndex": 1,
-      "explanation": "Placeholder explanation. Gravity accelerates the projectile downward."
+      "choices": [
+        "Its colour",
+        "Gravity",
+        "The launch pad's name",
+        "The horizontal speed only"
+      ]
     },
     {
       "id": "phys-04",
       "prompt": "Placeholder question. On level ground, which launch angle gives the greatest range if air resistance is ignored?",
-      "choices": ["0 degrees", "30 degrees", "45 degrees", "90 degrees"],
-      "correctIndex": 2,
-      "explanation": "Placeholder explanation. Complementary angles share a range, and 45 degrees is the maximum."
+      "choices": [
+        "0 degrees",
+        "30 degrees",
+        "45 degrees",
+        "90 degrees"
+      ]
     },
     {
       "id": "phys-05",
       "prompt": "Placeholder question. What is the vertical velocity at the top of the path?",
-      "choices": ["It is greatest", "It is zero", "It equals the launch speed", "It is horizontal"],
-      "correctIndex": 1,
-      "explanation": "Placeholder explanation. Vertical velocity falls to zero at the highest point."
+      "choices": [
+        "It is greatest",
+        "It is zero",
+        "It equals the launch speed",
+        "It is horizontal"
+      ]
     },
     {
       "id": "phys-06",
       "prompt": "Placeholder question. Increasing the launch speed, with the same angle and gravity, does what to the range?",
-      "choices": ["Decreases it", "Leaves it unchanged", "Increases it", "Makes the path a circle"],
-      "correctIndex": 2,
-      "explanation": "Placeholder explanation. A faster launch travels farther before landing."
+      "choices": [
+        "Decreases it",
+        "Leaves it unchanged",
+        "Increases it",
+        "Makes the path a circle"
+      ]
     },
     {
       "id": "phys-07",
       "prompt": "Placeholder question. Stronger gravity, with the same launch, does what to the time in the air?",
-      "choices": ["Makes it longer", "Makes it shorter", "Removes gravity's effect", "Stops the projectile"],
-      "correctIndex": 1,
-      "explanation": "Placeholder explanation. Stronger gravity pulls the projectile down sooner."
+      "choices": [
+        "Makes it longer",
+        "Makes it shorter",
+        "Removes gravity's effect",
+        "Stops the projectile"
+      ]
     },
     {
       "id": "phys-08",
       "prompt": "Placeholder question. A projectile launched straight up has a launch angle of what?",
-      "choices": ["0 degrees", "45 degrees", "90 degrees", "180 degrees"],
-      "correctIndex": 2,
-      "explanation": "Placeholder explanation. Straight up is 90 degrees from the horizontal."
+      "choices": [
+        "0 degrees",
+        "45 degrees",
+        "90 degrees",
+        "180 degrees"
+      ]
     },
     {
       "id": "phys-09",
@@ -66,9 +90,7 @@
         "The horizontal distance from launch to landing",
         "The launch speed",
         "The time to the top"
-      ],
-      "correctIndex": 1,
-      "explanation": "Placeholder explanation. Range is the horizontal distance travelled."
+      ]
     },
     {
       "id": "phys-10",
@@ -78,9 +100,7 @@
         "Launch speed, angle, and gravity",
         "Temperature only",
         "The name of the projectile"
-      ],
-      "correctIndex": 1,
-      "explanation": "Placeholder explanation. Those three inputs set the path when air resistance is ignored."
+      ]
     }
   ]
 }

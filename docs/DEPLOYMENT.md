@@ -2,7 +2,7 @@
 
 Pixel Hills is one Node process and one SQLite file. That is a good fit for a small study on a VPS. Render and Railway can run it too if the disk that holds the database survives a restart. An ephemeral disk will delete the study the next time the service redeploys.
 
-Use Node.js 22. Do not use the development passwords in `.env.example`. Generate a new `JWT_SECRET` of at least 16 characters. Do not commit `.env` or `data/`.
+Use Node.js 22. Generate a `JWT_SECRET` of at least 16 characters and choose the demo passwords on the host. The repository leaves both blank. Do not commit `.env`, `data/`, or `content/questions/answer-key.json`.
 
 ## Build and run
 
@@ -47,7 +47,7 @@ Create a web service from this repository.
 
 - Build command: `npm ci && npm run build`
 - Start command: `NODE_ENV=production HOST=0.0.0.0 SERVE_STATIC=1 npm run dev:server`
-- Add the environment variables from `.env.example`, with real secrets. Do not set `PORT` if the platform provides it.
+- Set each variable named in `.env.example`. Generate `JWT_SECRET` and the demo passwords on the host. Do not set `PORT` if the platform provides it.
 - Attach a persistent disk and set `DATABASE_PATH` to a file on that disk.
 
 Without the disk, the next deploy starts from an empty database. Students would be able to register again and the old `P-0001` rows would be gone.
