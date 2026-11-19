@@ -6,7 +6,7 @@ import type { MessageKey } from '../../i18n/locales/en'
 import { logEvent } from '../../study/logEvent'
 import { useModuleActivity } from '../../study/useModuleActivity'
 import BodySvg from './BodySvg'
-import { ClothedFigures, ReproductiveFigures } from './FigurePair'
+import { ClothedFigures } from './FigurePair'
 import './biology.css'
 
 const SYSTEM_LABEL: Record<SystemKey, MessageKey> = {
@@ -93,20 +93,23 @@ export default function Biology() {
 
         <div className="bio-layout">
           <div className="panel body-stage">
-            {coMode || (activeSystem !== null && activeSystem !== 'reproductive') ? (
-              <BodySvg
-                activeSystem={activeSystem}
-                activeOrgan={activeOrgan}
-                coMode={coMode}
-                onSelectOrgan={selectOrgan}
-              />
-            ) : activeSystem === 'reproductive' ? (
-              <ReproductiveFigures
-                activeOrgan={activeOrgan}
-                onSelect={(organ) => selectOrgan('reproductive', organ)}
-              />
-            ) : (
+            {!coMode && activeSystem === null ? (
               <ClothedFigures />
+            ) : (
+              <div className="anatomy-pair">
+                {(['male', 'female'] as const).map((sex) => (
+                  <div className="anatomy-slot" key={sex}>
+                    <BodySvg
+                      sex={sex}
+                      activeSystem={activeSystem}
+                      activeOrgan={activeOrgan}
+                      coMode={coMode}
+                      onSelectOrgan={selectOrgan}
+                    />
+                    <p className="figure-caption">{sex === 'female' ? t('bio.female') : t('bio.male')}</p>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
           <div id="bio-info-panel">

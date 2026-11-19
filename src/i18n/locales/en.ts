@@ -102,7 +102,7 @@ const en = {
   'bio.partOf': 'Part of the {system} system',
   'bio.systemTitle': '{system} system',
   'bio.tapLabel': 'Tap an organ',
-  'bio.tap': 'With this system highlighted, tap a structure in the figure for organ-specific detail. Cardiovascular shows the heartbeat and blood flow, nervous shows signals leaving the brain, digestive shows food moving to the stomach, and reproductive shows the female and male organs together.',
+  'bio.tap': 'With this system highlighted, tap a structure on the male or female figure. Cardiovascular shows the heartbeat and blood flow, nervous shows signals leaving the brain, digestive shows food moving to the stomach, and reproductive shows the organs sized to each pelvis.',
   'bio.empty': 'No system is selected, so these two figures stay clothed and the organs stay hidden. Choose a body system to look inside.',
   'bio.bannerTitle': 'Toxic gas detected: carbon monoxide (CO)',
   'bio.bannerBody': 'This colourless gas can be dangerous. See what it actually does inside the body.',

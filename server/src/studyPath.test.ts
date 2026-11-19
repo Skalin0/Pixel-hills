@@ -146,7 +146,7 @@ describe('study path from consent to export', () => {
 
     const summary = await office.get('/api/researcher/summary')
     const labSummary = summary.body.groups.find((group: { group: string }) => group.group === 'lab')
-    expect(labSummary.gain).toMatchObject({ n: 1, mean: Number(labLine[gainAt]), sd: null })
+    expect(labSummary.gain).toMatchObject({ n: 1, mean: csvNumber(labLine[gainAt]), sd: null })
     expect(labSummary.size).toBe(1)
 
     const events = await office.get('/api/researcher/export/events')

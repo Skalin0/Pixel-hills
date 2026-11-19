@@ -10,6 +10,7 @@ function organTitle(lang: string, system: SystemKey, id: string): string {
 }
 
 interface BodySvgProps {
+  sex: 'male' | 'female'
   activeSystem: SystemKey | null
   activeOrgan: string | null
   coMode: boolean
@@ -38,8 +39,9 @@ const VEINS = [
   'M148 148 C150 178 154 206 158 236',
 ]
 
-export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrgan }: BodySvgProps) {
-  const { lang } = useI18n()
+export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSelectOrgan }: BodySvgProps) {
+  const { lang, t } = useI18n()
+  const uid = sex
   const groupActive = (key: SystemKey): boolean =>
     coMode ? key === 'cardiovascular' || key === 'respiratory' : activeSystem === key
 
@@ -74,50 +76,57 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
 
   return (
     <svg
-      id="bodySvg"
-      className={svgClass}
+      className={`anatomy-figure ${svgClass}`}
       viewBox="0 0 320 760"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Interactive front-view human figure. Choose a body system to see it move."
+      aria-label={sex === 'female' ? t('bio.female') : t('bio.male')}
       style={motionStyle}
     >
       <defs>
-        <linearGradient id="bodySkin" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${uid}-skin`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#f3d2b8" />
           <stop offset="42%" stopColor="#e0b08c" />
           <stop offset="100%" stopColor="#c48968" />
         </linearGradient>
-        <radialGradient id="faceLight" cx="42%" cy="38%" r="65%">
+        <radialGradient id={`${uid}-face`} cx="42%" cy="38%" r="65%">
           <stop offset="0%" stopColor="#f6d7c0" />
           <stop offset="70%" stopColor="#e2b292" />
           <stop offset="100%" stopColor="#c48968" />
         </radialGradient>
-        <linearGradient id="hairFill" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${uid}-hair`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#3b271c" />
           <stop offset="100%" stopColor="#1c120e" />
         </linearGradient>
-        <filter id="softBody" x="-20%" y="-10%" width="140%" height="130%">
+        <filter id={`${uid}-shadow`} x="-20%" y="-10%" width="140%" height="130%">
           <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#000" floodOpacity="0.28" />
         </filter>
       </defs>
 
       <ellipse className="ground-shadow" cx="160" cy="724" rx="78" ry="10" />
 
-      <g className="body-outline" filter="url(#softBody)">
-        <path className="limb" d={LEFT_ARM} fill="url(#bodySkin)" />
-        <path className="limb" d={RIGHT_ARM} fill="url(#bodySkin)" />
-        <path className="limb" d={LEFT_LEG} fill="url(#bodySkin)" />
-        <path className="limb" d={RIGHT_LEG} fill="url(#bodySkin)" />
-        <path className="torso" d={TORSO} fill="url(#bodySkin)" />
-        <path className="neck" d="M144 118 C142 132 140 146 142 162 L178 162 C180 146 178 132 176 118 Z" fill="url(#bodySkin)" />
+      <g className="body-outline" filter={`url(#${uid}-shadow)`}>
+        <path className="limb" d={LEFT_ARM} fill={`url(#${uid}-skin)`} />
+        <path className="limb" d={RIGHT_ARM} fill={`url(#${uid}-skin)`} />
+        <path className="limb" d={sex === 'female' ? FEMALE_LEFT_LEG : LEFT_LEG} fill={`url(#${uid}-skin)`} />
+        <path className="limb" d={sex === 'female' ? FEMALE_RIGHT_LEG : RIGHT_LEG} fill={`url(#${uid}-skin)`} />
+        <path className="torso" d={sex === 'female' ? FEMALE_TORSO : TORSO} fill={`url(#${uid}-skin)`} />
+        <path className="neck" d="M144 118 C142 132 140 146 142 162 L178 162 C180 146 178 132 176 118 Z" fill={`url(#${uid}-skin)`} />
         <ellipse cx="122" cy="78" rx="8" ry="13" fill="#d7a484" />
         <ellipse cx="198" cy="78" rx="8" ry="13" fill="#d7a484" />
-        <ellipse cx="160" cy="74" rx="38" ry="46" fill="url(#faceLight)" />
-        <path
-          d="M126 70 C124 36 142 22 168 24 C196 26 206 48 200 74 C192 48 174 40 154 44 C140 48 132 58 126 70 Z"
-          fill="url(#hairFill)"
-        />
+        {sex === 'female' ? (
+          <path
+            d="M124 78 C108 28 132 8 164 12 C198 8 214 36 202 78 C214 48 196 132 180 176 C164 128 150 128 134 176 C118 132 106 52 124 78 Z"
+            fill={`url(#${uid}-hair)`}
+          />
+        ) : null}
+        <ellipse cx="160" cy="74" rx="38" ry="46" fill={`url(#${uid}-face)`} />
+        {sex === 'male' ? (
+          <path
+            d="M126 70 C124 36 142 22 168 24 C196 26 206 48 200 74 C192 48 174 40 154 44 C140 48 132 58 126 70 Z"
+            fill={`url(#${uid}-hair)`}
+          />
+        ) : null}
         <path d="M136 62 Q146 58 154 64" fill="none" stroke="#6b4a38" strokeWidth="1.6" strokeLinecap="round" />
         <path d="M166 64 Q176 58 186 64" fill="none" stroke="#6b4a38" strokeWidth="1.6" strokeLinecap="round" />
         <ellipse cx="146" cy="74" rx="7.5" ry="4.6" fill="#f8f1ea" />
@@ -136,7 +145,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
         <path d="M252 414 L258 430 M242 418 L246 434 M232 416 L232 430" fill="none" stroke="#a86d52" strokeWidth="1.5" strokeLinecap="round" />
       </g>
 
-      <g id="sys-skeletal" className={`system-group${groupActive('skeletal') ? ' active-system' : ''}`} data-system="skeletal">
+      <g className={`sys-skeletal system-group${groupActive('skeletal') ? ' active-system' : ''}`} data-system="skeletal">
         <g className={organClass('skeletal', 'skull')} {...organProps('skeletal', 'skull')}>
           <title>{organTitle(lang, 'skeletal', 'skull')}</title>
           <path d="M160 34 C132 34 116 56 118 82 C120 104 132 118 144 122 L148 136 L172 136 L176 122 C188 118 202 104 202 82 C204 56 188 34 160 34 Z" />
@@ -167,7 +176,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
         </g>
         <path
           className={organClass('skeletal', 'pelvis')}
-          d="M118 430 C124 408 144 400 160 404 C176 400 196 408 202 430 C196 452 176 464 160 458 C144 464 124 452 118 430 Z"
+          d={sex === 'female' ? FEMALE_PELVIS : MALE_PELVIS}
           {...organProps('skeletal', 'pelvis')}
         >
           <title>{organTitle(lang, 'skeletal', 'pelvis')}</title>
@@ -178,18 +187,18 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           <path d="M74 308 L70 404" />
           <path d="M234 188 L246 300" />
           <path d="M246 308 L250 404" />
-          <path d="M128 470 L116 620" />
-          <path d="M116 628 L112 690" />
-          <path d="M192 470 L204 620" />
-          <path d="M204 628 L208 690" />
+          <path d={sex === 'female' ? 'M124 478 L102 620' : 'M128 470 L116 620'} />
+          <path d={sex === 'female' ? 'M102 628 L96 690' : 'M116 628 L112 690'} />
+          <path d={sex === 'female' ? 'M196 478 L218 620' : 'M192 470 L204 620'} />
+          <path d={sex === 'female' ? 'M218 628 L224 690' : 'M204 628 L208 690'} />
           <circle cx="74" cy="304" r="5" className="bone-joint" />
           <circle cx="246" cy="304" r="5" className="bone-joint" />
-          <circle cx="116" cy="624" r="5.5" className="bone-joint" />
-          <circle cx="204" cy="624" r="5.5" className="bone-joint" />
+          <circle cx={sex === 'female' ? '102' : '116'} cy="624" r="5.5" className="bone-joint" />
+          <circle cx={sex === 'female' ? '218' : '204'} cy="624" r="5.5" className="bone-joint" />
         </g>
       </g>
 
-      <g id="sys-nervous" className={`system-group${groupActive('nervous') ? ' active-system' : ''}`} data-system="nervous">
+      <g className={`sys-nervous system-group${groupActive('nervous') ? ' active-system' : ''}`} data-system="nervous">
         <path
           className={organClass('nervous', 'brain')}
           d="M160 44 C142 42 130 56 132 72 C122 76 120 92 132 100 C138 108 150 108 156 100 C160 108 172 108 178 100 C186 108 200 98 196 84 C206 74 200 58 184 52 C176 44 168 42 160 44 Z"
@@ -221,7 +230,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           : null}
       </g>
 
-      <g id="sys-respiratory" className={`system-group${groupActive('respiratory') ? ' active-system' : ''}`} data-system="respiratory">
+      <g className={`sys-respiratory system-group${groupActive('respiratory') ? ' active-system' : ''}`} data-system="respiratory">
         <path
           className={organClass('respiratory', 'trachea', 'airway-path')}
           d="M160 150 L160 228 M160 228 C148 240 132 248 124 268 M160 228 C172 240 186 246 196 262"
@@ -246,7 +255,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
         </path>
       </g>
 
-      <g id="sys-cardiovascular" className={`system-group${groupActive('cardiovascular') ? ' active-system' : ''}`} data-system="cardiovascular">
+      <g className={`sys-cardiovascular system-group${groupActive('cardiovascular') ? ' active-system' : ''}`} data-system="cardiovascular">
         <path
           className={organClass('cardiovascular', 'aorta', 'vessel-path')}
           d={ARTERIES.join(' ')}
@@ -276,7 +285,7 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
           : null}
       </g>
 
-      <g id="sys-digestive" className={`system-group${groupActive('digestive') ? ' active-system' : ''}`} data-system="digestive">
+      <g className={`sys-digestive system-group${groupActive('digestive') ? ' active-system' : ''}`} data-system="digestive">
         <path
           className={organClass('digestive', 'esophagus', 'digest-path')}
           d={ESOPHAGUS}
@@ -306,6 +315,74 @@ export default function BodySvg({ activeSystem, activeOrgan, coMode, onSelectOrg
             ))
           : null}
       </g>
+
+      <g className={`sys-reproductive system-group${groupActive('reproductive') ? ' active-system' : ''}`} data-system="reproductive">
+        {sex === 'female' ? (
+          <>
+            <g className={organClass('reproductive', 'ovaries')} {...organProps('reproductive', 'ovaries')}>
+              <title>{organTitle(lang, 'reproductive', 'ovaries')}</title>
+              <ellipse cx="138" cy="418" rx="7" ry="10" />
+              <ellipse cx="182" cy="418" rx="7" ry="10" />
+            </g>
+            <path
+              className={organClass('reproductive', 'fallopianTubes', 'repro-path')}
+              d="M145 418 C152 404 156 410 160 428 M175 418 C168 404 164 410 160 428"
+              fill="none"
+              {...organProps('reproductive', 'fallopianTubes')}
+            >
+              <title>{organTitle(lang, 'reproductive', 'fallopianTubes')}</title>
+            </path>
+            <path
+              className={organClass('reproductive', 'uterus')}
+              d="M160 424 C148 424 144 436 146 448 C150 462 170 462 174 448 C176 436 172 424 160 424 Z"
+              {...organProps('reproductive', 'uterus')}
+            >
+              <title>{organTitle(lang, 'reproductive', 'uterus')}</title>
+            </path>
+            <path
+              className={organClass('reproductive', 'vagina')}
+              d="M154 458 H166 L163 496 H157 Z"
+              {...organProps('reproductive', 'vagina')}
+            >
+              <title>{organTitle(lang, 'reproductive', 'vagina')}</title>
+            </path>
+          </>
+        ) : (
+          <>
+            <ellipse
+              className={organClass('reproductive', 'prostate')}
+              cx="160"
+              cy="422"
+              rx="11"
+              ry="7"
+              {...organProps('reproductive', 'prostate')}
+            >
+              <title>{organTitle(lang, 'reproductive', 'prostate')}</title>
+            </ellipse>
+            <path
+              className={organClass('reproductive', 'vasDeferens', 'repro-path')}
+              d="M151 476 C144 456 146 436 154 424 M169 476 C176 456 174 436 166 424"
+              fill="none"
+              {...organProps('reproductive', 'vasDeferens')}
+            >
+              <title>{organTitle(lang, 'reproductive', 'vasDeferens')}</title>
+            </path>
+            <path
+              className={organClass('reproductive', 'penis')}
+              d="M155 436 H165 V472 Q160 480 155 472 Z"
+              {...organProps('reproductive', 'penis')}
+            >
+              <title>{organTitle(lang, 'reproductive', 'penis')}</title>
+            </path>
+            <g className={organClass('reproductive', 'testes')} {...organProps('reproductive', 'testes')}>
+              <title>{organTitle(lang, 'reproductive', 'testes')}</title>
+              <path d="M142 468 Q140 500 160 506 Q180 500 178 468 Q160 476 142 468 Z" />
+              <ellipse cx="151" cy="484" rx="6" ry="8" style={{ fill: '#be185d' }} />
+              <ellipse cx="169" cy="484" rx="6" ry="8" style={{ fill: '#be185d' }} />
+            </g>
+          </>
+        )}
+      </g>
     </svg>
   )
 }
@@ -314,6 +391,15 @@ const SPINE_TICKS = [168, 186, 204, 222, 242, 262, 282, 302, 322, 342, 362, 382,
 
 const TORSO =
   'M112 156 C98 170 90 196 88 228 L92 300 C96 348 106 390 118 424 C126 446 140 462 160 466 C180 462 194 446 202 424 C214 390 224 348 228 300 L232 228 C230 196 222 170 208 156 C190 140 130 140 112 156 Z'
+
+const FEMALE_TORSO =
+  'M116 158 C104 172 98 198 100 230 L96 308 C98 362 104 404 108 440 C118 468 138 486 160 490 C182 486 202 468 212 440 C216 404 222 362 224 308 L220 230 C222 198 216 172 204 158 C188 140 132 140 116 158 Z'
+
+const MALE_PELVIS =
+  'M118 430 C124 408 144 400 160 404 C176 400 196 408 202 430 C196 452 176 464 160 458 C144 464 124 452 118 430 Z'
+
+const FEMALE_PELVIS =
+  'M104 434 C112 404 136 392 160 398 C184 392 208 404 216 434 C208 464 180 480 160 474 C140 480 112 464 104 434 Z'
 
 const LEFT_ARM =
   'M114 166 C92 176 76 200 70 238 C64 280 58 328 62 368 C64 392 54 406 64 418 C78 432 102 424 108 406 C112 390 108 366 112 334 C116 294 120 252 126 214 C130 188 124 172 116 164 Z'
@@ -326,3 +412,9 @@ const LEFT_LEG =
 
 const RIGHT_LEG =
   'M198 456 C206 508 214 558 210 602 C206 636 212 664 218 690 L242 706 L170 712 L166 674 C162 632 164 582 160 528 L156 466 Z'
+
+const FEMALE_LEFT_LEG =
+  'M118 468 C108 516 98 566 104 608 C108 642 100 668 94 694 L68 710 L146 716 L150 676 C154 634 152 582 156 532 L158 478 Z'
+
+const FEMALE_RIGHT_LEG =
+  'M202 468 C212 516 222 566 216 608 C212 642 220 668 226 694 L252 710 L174 716 L170 676 C166 634 168 582 164 532 L162 478 Z'

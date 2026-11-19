@@ -103,7 +103,7 @@ const rw: Record<MessageKey, string> = {
   'bio.partOf': 'Igice cya sisitemu ya {system}',
   'bio.systemTitle': 'Sisitemu ya {system}',
   'bio.tapLabel': 'Kanda ku gice',
-  'bio.tap': 'Iyo uyu murongo uhisemo, kanda ku gice cy’umubiri urebe ibisobanuro. Umutima n’amaraso bigaragaza kubyina k’umutima n’amaraso, imitsi igaragaza udushya duturuka mu bwongo, ibyo kurya bigaragaza ibiryo bijya mu nda, gukora urubyaro bigaragaza ibice by’umugore n’iby’umugabo hamwe.',
+  'bio.tap': 'Iyo uyu murongo uhisemo, kanda ku gice ku muntu w’umugabo cyangwa w’umugore. Umutima n’amaraso bigaragaza kubyina k’umutima n’amaraso, imitsi igaragaza udushya duturuka mu bwongo, ibyo kurya bigaragaza ibiryo bijya mu nda, gukora urubyaro bigaragaza ibice biringaniye n’ikibuno cya buri wese.',
   'bio.empty': 'Nta sisitemu ihisemo, ni yo mpamvu aba bantu babiri bambaye imyenda kandi ibice by’imbere birahishwe. Hitamo umurongo kugira ngo urebe imbere.',
   'bio.bannerTitle': 'Hari gazi mbi: carbon monoxide (CO)',
   'bio.bannerBody': 'Iyi gazi nta ibara ifite kandi ishobora kuba mbi. Reba icyo ikora mu mubiri.',

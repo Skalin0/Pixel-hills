@@ -133,17 +133,35 @@
   min-height: 440px;
   overflow: hidden;
 }
-.biochem-biology #bodySvg {
+.biochem-biology .anatomy-pair {
+  display: flex;
   width: 100%;
-  max-width: 380px;
+  gap: 8px;
+  align-items: flex-end;
+  justify-content: center;
+}
+.biochem-biology .anatomy-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 300px;
+}
+.biochem-biology .anatomy-figure {
+  width: 100%;
+  max-width: 100%;
   height: auto;
   display: block;
   touch-action: manipulation;
 }
+.biochem-biology .figure-caption {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text, #e8eef6);
+}
 .biochem-biology .body-outline {
   transition: opacity 0.3s ease;
 }
-.biochem-biology #bodySvg.system-focus .body-outline {
+.biochem-biology .anatomy-figure.system-focus .body-outline {
   opacity: 0.78;
 }
 .biochem-biology .ground-shadow {
@@ -159,73 +177,83 @@
   opacity: 1;
   pointer-events: auto;
 }
-.biochem-biology #bodySvg.system-focus .system-group:not(.active-system) {
+.biochem-biology .anatomy-figure.system-focus .system-group:not(.active-system) {
   opacity: 0.12;
 }
 
-.biochem-biology #sys-cardiovascular .organ-shape {
+.biochem-biology .sys-cardiovascular .organ-shape {
   fill: var(--accent-crimson);
   stroke: #fca5a5;
 }
-.biochem-biology #sys-cardiovascular .vessel-path {
+.biochem-biology .sys-cardiovascular .vessel-path {
   stroke: var(--accent-crimson);
   fill: none;
   stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.biochem-biology #sys-respiratory .organ-shape {
+.biochem-biology .sys-respiratory .organ-shape {
   fill: var(--accent-cyan);
   stroke: #67e8f9;
 }
-.biochem-biology #sys-respiratory .airway-path {
+.biochem-biology .sys-respiratory .airway-path {
   stroke: var(--accent-cyan);
   fill: none;
   stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.biochem-biology #sys-digestive .organ-shape {
+.biochem-biology .sys-digestive .organ-shape {
   fill: var(--accent-amber);
   stroke: #fcd34d;
 }
-.biochem-biology #sys-digestive .digest-path {
+.biochem-biology .sys-digestive .digest-path {
   stroke: var(--accent-amber);
   fill: none;
   stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.biochem-biology #sys-nervous .organ-shape {
+.biochem-biology .sys-nervous .organ-shape {
   fill: var(--accent-violet);
   stroke: #c4b5fd;
 }
-.biochem-biology #sys-nervous .nerve-path {
+.biochem-biology .sys-nervous .nerve-path {
   stroke: var(--accent-violet);
   fill: none;
   stroke-width: 3.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.biochem-biology #sys-skeletal .organ-shape {
+.biochem-biology .sys-skeletal .organ-shape {
   fill: var(--accent-bone);
   stroke: #f5edd8;
 }
-.biochem-biology #sys-skeletal .bone-path {
+.biochem-biology .sys-skeletal .bone-path {
   stroke: #f5edd8;
   fill: none;
   stroke-width: 7;
   stroke-linecap: round;
 }
-.biochem-biology #sys-skeletal .rib-line {
+.biochem-biology .sys-skeletal .rib-line {
   fill: none;
   stroke: #f5edd8;
   stroke-width: 3.2;
   stroke-linecap: round;
 }
-.biochem-biology #sys-skeletal .bone-joint {
+.biochem-biology .sys-skeletal .bone-joint {
   fill: #c9baa0;
   stroke: #f5edd8;
+}
+.biochem-biology .sys-reproductive .organ-shape {
+  fill: #f9a8d4;
+  stroke: #fbcfe8;
+}
+.biochem-biology .sys-reproductive .repro-path {
+  stroke: #f9a8d4;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
 }
 
 .biochem-biology .organ-shape {
@@ -274,31 +302,31 @@
   stroke: #fffbeb;
   stroke-width: 0.8;
 }
-.biochem-biology #bodySvg.co-highlight .flow-artery,
-.biochem-biology #bodySvg.co-highlight .flow-vein {
+.biochem-biology .anatomy-figure.co-highlight .flow-artery,
+.biochem-biology .anatomy-figure.co-highlight .flow-vein {
   stroke: #ffedd5;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .biochem-biology #sys-cardiovascular.active-system .heart-pulse {
+  .biochem-biology .sys-cardiovascular.active-system .heart-pulse {
     transform-box: fill-box;
     transform-origin: center;
     animation: heartbeat 0.92s ease-in-out infinite;
   }
-  .biochem-biology #sys-cardiovascular.active-system .flow-artery {
+  .biochem-biology .sys-cardiovascular.active-system .flow-artery {
     stroke-dasharray: 8 14;
     animation: blood-flow 1.25s linear infinite;
   }
-  .biochem-biology #sys-cardiovascular.active-system .flow-vein {
+  .biochem-biology .sys-cardiovascular.active-system .flow-vein {
     stroke-dasharray: 5 13;
     animation: blood-flow 1.7s linear infinite reverse;
   }
-  .biochem-biology #sys-nervous.active-system .nerve-pulse {
+  .biochem-biology .sys-nervous.active-system .nerve-pulse {
     offset-path: path(var(--signal-path));
     offset-rotate: 0deg;
     animation: signal-travel 2.6s linear infinite;
   }
-  .biochem-biology #sys-digestive.active-system .food-bolus {
+  .biochem-biology .sys-digestive.active-system .food-bolus {
     offset-path: path(var(--food-path));
     offset-rotate: 0deg;
     animation: signal-travel 2.7s linear infinite;
@@ -335,17 +363,17 @@
 }
 
 /* ---------- Carbon monoxide warning state ---------- */
-.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .organ-shape,
-.biochem-biology #bodySvg.co-highlight #sys-respiratory .organ-shape {
+.biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .organ-shape,
+.biochem-biology .anatomy-figure.co-highlight .sys-respiratory .organ-shape {
   filter: drop-shadow(0 0 6px rgba(234, 88, 12, 0.9));
 }
-.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .organ-shape:not([fill='none']),
-.biochem-biology #bodySvg.co-highlight #sys-respiratory .organ-shape:not([fill='none']) {
+.biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .organ-shape:not([fill='none']),
+.biochem-biology .anatomy-figure.co-highlight .sys-respiratory .organ-shape:not([fill='none']) {
   fill: #ea580c;
 }
-.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .vessel-path,
-.biochem-biology #bodySvg.co-highlight #sys-cardiovascular .airway-path,
-.biochem-biology #bodySvg.co-highlight #sys-respiratory .airway-path {
+.biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .vessel-path,
+.biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .airway-path,
+.biochem-biology .anatomy-figure.co-highlight .sys-respiratory .airway-path {
   stroke: #ea580c;
 }
 
@@ -512,8 +540,8 @@
     min-height: 320px;
     padding: 8px;
   }
-  .biochem-biology #bodySvg {
-    max-width: 280px;
+  .biochem-biology .anatomy-slot {
+    max-width: none;
   }
 }
 
@@ -529,7 +557,7 @@
   font-size: 22px;
   font-family: inherit;
 }
-.biochem-biology .body-outline {
+.biochem-biology .figure-pair .body-outline {
   color: #8b9bb0;
   opacity: 0.85;
 }
