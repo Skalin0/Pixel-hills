@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useI18n } from '../../i18n/LanguageContext'
-import { tutorPage, tutorReply } from '../../tutor/answer'
+import { tutorAnswer, tutorPage } from '../../tutor/answer'
 import './tutor.css'
 
 interface Note {
@@ -16,6 +16,7 @@ export default function Tutor() {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [notes, setNotes] = useState<Note[]>([])
+  const [busy, setBusy] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const page = tutorPage(location.pathname)
 
@@ -30,14 +31,14 @@ export default function Tutor() {
   const send = (event: FormEvent) => {
     event.preventDefault()
     const message = draft.trim()
-    if (!message) return
-    const reply = tutorReply(message, page, lang)
-    setNotes((current) => [
-      ...current,
-      { id: current.length + 1, from: 'student', text: message },
-      { id: current.length + 2, from: 'tutor', text: reply },
-    ])
+    if (!message || busy) return
     setDraft('')
+    setBusy(true)
+    setNotes((current) => [...current, { id: current.length + 1, from: 'student', text: message }])
+    void tutorAnswer(message, page, lang).then((reply) => {
+      setNotes((current) => [...current, { id: current.length + 1, from: 'tutor', text: reply }])
+      setBusy(false)
+    })
   }
 
   return (
@@ -56,6 +57,7 @@ export default function Tutor() {
                 {note.text}
               </p>
             ))}
+            {busy ? <p className="tutor-note tutor">{t('tutor.thinking')}</p> : null}
           </div>
           <form className="tutor-form" onSubmit={send}>
             <label className="sr-only" htmlFor="tutor-question">
@@ -67,8 +69,11 @@ export default function Tutor() {
               onChange={(event) => setDraft(event.target.value)}
               placeholder={t('tutor.placeholder')}
               autoComplete="off"
+              disabled={busy}
             />
-            <button type="submit">{t('tutor.send')}</button>
+            <button type="submit" disabled={busy}>
+              {t('tutor.send')}
+            </button>
           </form>
         </section>
       ) : null}

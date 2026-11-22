@@ -1,4 +1,84 @@
+import type { FetchLike } from './lookup'
+import { lookupSubject, speakReference } from './lookup'
+import { labPassages, type Passage, type Subject } from './passages'
+import { anchorHits, guessedSubject, otherSubject } from './subjects'
+import { askSentence, contentTokens } from './text'
+
 export type TutorPage = 'home' | 'chemistry' | 'biology' | 'physics' | 'geography' | 'other'
+
+const PASSAGES = labPassages()
+
+const SUBJECT_NAME: Record<Subject, { en: string; rw: string }> = {
+  chemistry: { en: 'chemistry', rw: 'kimiyu' },
+  biology: { en: 'biology', rw: 'ibinyabuzima' },
+  physics: { en: 'physics', rw: 'fiziki' },
+  geography: { en: 'geography', rw: 'jeografi' },
+}
+
+const PAGE_HINT: Record<TutorPage, { en: string; rw: string }> = {
+  home: {
+    en: 'Open chemistry, biology, physics, or the geography of Rwanda, then ask me anything about that subject. Which lab should we open?',
+    rw: 'Fungura kimiyu, ibinyabuzima, fiziki, cyangwa jeografi ya Rwanda, hanyuma umbaze ikibazo cyose cy’iryo somo. Ni iyihe laboratwari dufungura?',
+  },
+  chemistry: {
+    en: 'You are on chemistry, so ask me anything about atoms, elements, reactions, or the tools on the bench. What do you want to understand?',
+    rw: 'Uri kuri kimiyu, rero mbaza ikibazo cyose cy’atome, ibinyabutabire, imvange, cyangwa ibikoresho. Ni iki ushaka gusobanukirwa?',
+  },
+  biology: {
+    en: 'You are on biology, so ask me anything about the body, cells, or how a living system works. What do you want to understand?',
+    rw: 'Uri ku binyabuzima, rero mbaza ikibazo cyose cy’umubiri, selile, cyangwa uko ubuzima bukora. Ni iki ushaka gusobanukirwa?',
+  },
+  physics: {
+    en: 'You are on physics, so ask me anything about motion, forces, waves, light, or circuits. What do you want to understand?',
+    rw: 'Uri kuri fiziki, rero mbaza ikibazo cyose cy’igenda, imbaraga, imyuzure, urumuri, cyangwa amashanyarazi. Ni iki ushaka gusobanukirwa?',
+  },
+  geography: {
+    en: 'You are on the geography of Rwanda, so ask me anything about its land, provinces, climate, or water. What do you want to understand?',
+    rw: 'Uri kuri jeografi ya Rwanda, rero mbaza ikibazo cyose cy’ubutaka, intara, ikirere, cyangwa amazi. Ni iki ushaka gusobanukirwa?',
+  },
+  other: {
+    en: 'Ask me about chemistry, biology, physics, or the geography of Rwanda. Which of those are you studying?',
+    rw: 'Mbaza kimiyu, ibinyabuzima, fiziki, cyangwa jeografi ya Rwanda. Ni ikihe urimo kwiga?',
+  },
+}
+
+const OFF_SUBJECT: Record<Subject, { en: string; rw: string }> = {
+  chemistry: {
+    en: 'That does not look like a chemistry question. Ask about an atom, a reaction, an acid, or a tool on the bench. Which of those is it?',
+    rw: 'Iki ntikigaragara n’ikibazo cya kimiyu. Baza ku atome, imvange, aside, cyangwa igikoresho. Ni ikihe muri ibyo?',
+  },
+  biology: {
+    en: 'That does not look like a biology question. Ask about the body, a cell, or how a living system works. Which of those is it?',
+    rw: 'Iki ntikigaragara n’ikibazo cy’ibinyabuzima. Baza ku mubiri, selile, cyangwa uko ubuzima bukora. Ni ikihe muri ibyo?',
+  },
+  physics: {
+    en: 'That does not look like a physics question. Ask about motion, a force, a wave, light, or a circuit. Which of those is it?',
+    rw: 'Iki ntikigaragara n’ikibazo cya fiziki. Baza ku genda, imbaraga, imyuzure, urumuri, cyangwa uruziga. Ni ikihe muri ibyo?',
+  },
+  geography: {
+    en: 'That does not look like a question about the geography of Rwanda. Ask about the land, a province, the climate, or the water. Which of those is it?',
+    rw: 'Iki ntikigaragara n’ikibazo cya jeografi ya Rwanda. Baza ku butaka, intara, ikirere, cyangwa amazi. Ni ikihe muri ibyo?',
+  },
+}
+
+const LOOKUP_FAILED: Record<Subject, { en: string; rw: string }> = {
+  chemistry: {
+    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
+    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
+  },
+  biology: {
+    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
+    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
+  },
+  physics: {
+    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
+    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
+  },
+  geography: {
+    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
+    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
+  },
+}
 
 export function tutorPage(pathname: string): TutorPage {
   if (pathname.startsWith('/chemistry')) return 'chemistry'
@@ -9,105 +89,131 @@ export function tutorPage(pathname: string): TutorPage {
   return 'other'
 }
 
-interface Topic {
-  keys: string[]
-  en: string
-  rw: string
-}
-
-const TOPICS: Topic[] = [
-  {
-    keys: ['heart', 'umutima', 'cardio', 'blood', 'amaraso'],
-    en: 'The heart sits in the middle of the chest, with its pointed end toward the person’s left. It has four chambers and pumps blood out through arteries and back through veins. Why does the left side of the heart have thicker muscle?',
-    rw: 'Umutima uri hagati y’igikiriza, umusozi wawo werekeza ibumoso bw’umuntu. Ufite ibyumba bine, ukandagira amaraso mu mitsi akayiye, akagaruka mu mitsi ayinjira. Kuki uruhande rw’ibumoso rw’umutima rufite imitsi ikomeye?',
-  },
-  {
-    keys: ['lung', 'lungs', 'ibihaha', 'breath', 'oxygen', 'trachea'],
-    en: 'The lungs fill the chest on either side of the heart. The person’s right lung is larger. Air comes down the trachea and the blood picks up oxygen. Which lung has to leave room for the heart?',
-    rw: 'Ibihaha byuzuye igikiriza, iburyo n’ibumoso bw’umutima. Igihaha cy’iburyo bw’umuntu kinini. Umwuka umanuka mu muhogo, amaraso akajyana umwuka mwiza. Ni ikihe gihaha kigomba gusiga umwanya w’umutima?',
-  },
-  {
-    keys: ['stomach', 'inda', 'digest', 'intestin', 'esophagus'],
-    en: 'The stomach is a J-shaped bag in the upper abdomen, on the person’s left, under the left lung. Food reaches it through the esophagus. The intestines continue the work below it. What does the stomach do that the mouth has not finished?',
-    rw: 'Inda ni umufuka w’imiterere ya J, hejuru y’inda, ibumoso bw’umuntu, munsi y’igihaha cy’ibumoso. Ibiryo bibigeraho binyuze mu muhogo. Amara akomeza akazi hepfo. Ni iki inda ikora umunwa utararangiye?',
-  },
-  {
-    keys: ['brain', 'ubwonko', 'nerve', 'spine', 'umugongo'],
-    en: 'The brain sits inside the skull and sends signals down the spinal cord. Nerves then branch to the arms and legs. The bones protect that soft tissue. Which bone is wrapped around the brain?',
-    rw: 'Ubwonko buri imbere mu mutwe, bukohereza ubutumwa bugana mu mugongo. Imitsi igabanyukira mu maboko n’amaguru. Amagufwa arinda iyo nyama yoroshye. Ni irihe gufwa rikingiye ubwonko?',
-  },
-  {
-    keys: ['sodium', 'sodiyumu', 'alkali', 'electron'],
-    en: 'Sodium has one electron in its outer shell, so it gives that electron away easily. That is why it reacts strongly with water. Look at the atom on the chemistry page. How many electrons are in the shell farthest from the nucleus?',
-    rw: 'Sodiyumu ifite elektroni imwe ku gice cyo hanze, ni yo mpamvu iyitanga vuba. Ni yo mpamvu ivugana cyane n’amazi. Reba atome ku paji ya kimiyu. Ni elektroni zingahe ziri ku gice kiri kure y’uruyongoyongo?',
-  },
-  {
-    keys: ['burette', 'birete', 'beaker', 'igikombe', 'titration', 'pipette', 'cylinder'],
-    en: 'A beaker holds or heats a liquid, but its marks are only a rough guide. A measuring cylinder is for volume. A burette adds liquid one drop at a time and measures how much you added, which is what a titration needs. Which tool would you trust for an exact volume?',
-    rw: 'Igikombe gifata cyangwa gishyushya amazi, ariko ibimenyetso byacyo ni igenekerezo. Icyo gupima ingano gipima neza. Birete yongeraho itone ku tone ikapima ingano, ni yo ikenewe mu gupima aside. Ni ikihe gikoresho wizeraho ingano nyayo?',
-  },
-  {
-    keys: ['projectile', 'parabola', 'gravity', 'angle', 'umuvuduko'],
-    en: 'With air resistance ignored, a projectile follows a parabola. Horizontal speed stays constant. Gravity changes only the vertical speed. On level ground the greatest range is at 45 degrees. What happens to the time in the air if gravity gets stronger?',
-    rw: 'Iyo udatekereje umuyaga, ikintu kirohwe gikurikira umukororombya. Umuvuduko uhagaze ntuhinduka. Imyanya ihindura umuvuduko ujya hejuru no hasi gusa. Ku butaka dusanzwe, intera nini iba ku ngero ya 45. Ni iki cyaba ku gihe cyo kuguruka iyo imyanya ikomeye?',
-  },
-  {
-    keys: ['circuit', 'current', 'voltage', 'bulb', 'switch', 'ampure'],
-    en: 'In this series circuit, current is the battery voltage divided by the bulb’s resistance. Opening the switch breaks the only loop, so the current falls to zero and the bulb goes out. What would the current be if the switch is open?',
-    rw: 'Muri uru ruziga, umuriro ni voltage ya bateri igabanyijemo resistance y’ampure. Gufungura switch bica uruziga rumwe, umuriro ugera kuri zeru, ampure ikazima. Umuriro uba angahe iyo switch ifunguye?',
-  },
-  {
-    keys: ['rift', 'kivu', 'volcano', 'ibirunga', 'hill', 'umusozi', 'congo', 'nile', 'nilu'],
-    en: 'The steep hills are an old plateau that rivers cut after the Albertine Rift opened on the west. Lake Kivu sits in that trough. The Virunga volcanoes in the north are much younger, and some are still active. Are the thousand hills themselves volcanoes?',
-    rw: 'Imisozi iremereye ni ikidumburwa cya kera inzuzi zacukuye nyuma y’uko umwobo wa Albertine ufunguye iburengerazuba. Ikiyaga cya Kivu kiri muri uwo mwobo. Ibirunga bya Virunga mu majyaruguru ni nshya kurushaho, kandi bimwe biracyakora. Imisozi igihumbi ubwayo ni ibirunga?',
-  },
-  {
-    keys: ['pelvis', 'uterus', 'ovary', 'testes', 'reproductive'],
-    en: 'The reproductive organs sit in the pelvis, low in the trunk, not up in the chest. On the female figure the uterus is in the midline and the ovaries are to either side. On the male figure the prostate is in the pelvis and the testes are in the scrotum. Why is the female pelvis drawn wider?',
-    rw: 'Ibice by’imyororokere biri mu gice cyo hepfo y’umubiri, si mu gikiriza. Ku mugore, nyababyeyi iri hagati, n’imigi iburyo n’ibumoso. Ku mugabo, prostate iri mu gice cyo hepfo, imibya iri mu mufuka. Kuki uruhande rw’abagore rw’amagembe rushushanywa rurerure?',
-  },
-]
-
-const PAGE_HINT: Record<TutorPage, { en: string; rw: string }> = {
-  home: {
-    en: 'Pick a subject first, then ask me about what you see. Which lab do you want to open?',
-    rw: 'Banza uhitemo isomo, hanyuma umbaze ibyo ubona. Ni iyihe laboratwari ushaka gufungura?',
-  },
-  chemistry: {
-    en: 'You are on the chemistry page. You can ask about an element, a reaction, or a tool on the bench. What are you looking at?',
-    rw: 'Uri ku paji ya kimiyu. Ushobora kumbaza ikinyabutabire, imvange, cyangwa igikoresho ku meza. Ni iki urimo kureba?',
-  },
-  biology: {
-    en: 'You are on the biology page. Ask about a system or an organ on the figure. The heart, lungs, and stomach are good places to start. Which one is unclear?',
-    rw: 'Uri ku paji y’ibinyabuzima. Baza ku murongo cyangwa igice kiri ku ishusho. Umutima, ibihaha, n’inda ni ahantu heza ho gutangira. Ni iki kitumvikana?',
-  },
-  physics: {
-    en: 'You are on the physics page. Ask about the projectile, the circuit, the wave, or the lens. Which control did you just change?',
-    rw: 'Uri ku paji ya fiziki. Baza ku kintu kirohwe, uruziga, imyuzure, cyangwa ilense. Ni ikihe kintu uherutse guhindura?',
-  },
-  geography: {
-    en: 'You are on the geography page. Ask about a province on the map, or about how the land used to look. Which era is on the screen?',
-    rw: 'Uri ku paji ya jeografi. Baza ku ntara iri ku ikarita, cyangwa uko ubutaka bwahoraga. Ni ikihe gihe kiri ku rupapuro?',
-  },
-  other: {
-    en: 'Ask me about chemistry, biology, physics, or the geography of Rwanda. Which of those are you studying?',
-    rw: 'Mbaza kimiyu, ibinyabuzima, fiziki, cyangwa jeografi ya Rwanda. Ni ikihe urimo kwiga?',
-  },
+export function pageSubject(page: TutorPage): Subject | null {
+  if (page === 'chemistry' || page === 'biology' || page === 'physics' || page === 'geography') return page
+  return null
 }
 
 function wantsTestAnswer(message: string): boolean {
   return /answer key|correct (choice|answer|option)|which (choice|option) is (right|correct)|igisubizo|amahitamo nyayo/.test(message)
 }
 
-export function tutorReply(message: string, page: TutorPage, lang: 'en' | 'rw'): string {
-  const text = message.trim().toLowerCase()
-  if (!text) return lang === 'rw' ? PAGE_HINT[page].rw : PAGE_HINT[page].en
-  if (wantsTestAnswer(text)) {
-    return lang === 'rw'
-      ? 'Sinza gutanga igisubizo cy’ikizamini. Mbwira icyo ushaka gusobanukirwa, nzagufashe utekereza. Ni ikihe gitekerezo gihari?'
-      : 'I will not give a test answer. Tell me the idea you want to understand, and I will help you think it through. Which idea is it?'
+function speak(passage: Passage, lang: 'en' | 'rw'): string {
+  const title = lang === 'rw' ? passage.titleRw : passage.title
+  const body = lang === 'rw' ? passage.bodyRw : passage.body
+  const ask = askSentence(lang === 'rw' ? passage.askRw : passage.ask)
+  return `${title}. ${body} ${ask}`
+}
+
+interface Score {
+  titleHits: number
+  hits: number
+  value: number
+}
+
+function scorePassage(query: string[], passage: Passage): Score {
+  const titleTokens = new Set(contentTokens(`${passage.title} ${passage.titleRw} ${passage.aliases.join(' ')}`))
+  const bodyTokens = new Set(contentTokens(`${passage.body} ${passage.bodyRw}`))
+  let titleHits = 0
+  let hits = 0
+  let value = 0
+  for (const token of query) {
+    if (titleTokens.has(token)) {
+      titleHits += 1
+      hits += 1
+      value += 3
+    } else if (bodyTokens.has(token)) {
+      hits += 1
+      value += 1
+    }
   }
-  const topic = TOPICS.find((item) => item.keys.some((key) => text.includes(key)))
-  if (topic) return lang === 'rw' ? topic.rw : topic.en
-  return lang === 'rw' ? PAGE_HINT[page].rw : PAGE_HINT[page].en
+  return { titleHits, hits, value: query.length ? value / query.length : 0 }
+}
+
+function acceptable(score: Score): boolean {
+  return score.titleHits > 0 || score.hits >= 2
+}
+
+function bestPassage(query: string[], subject: Subject | null): Passage | null {
+  let best: Passage | null = null
+  let bestValue = 0
+  for (const passage of PASSAGES) {
+    if (subject && passage.subject !== subject) continue
+    const score = scorePassage(query, passage)
+    if (!acceptable(score)) continue
+    if (score.value > bestValue) {
+      best = passage
+      bestValue = score.value
+    }
+  }
+  return best
+}
+
+function redirect(current: Subject, other: Subject, lang: 'en' | 'rw'): string {
+  const here = SUBJECT_NAME[current][lang]
+  const there = SUBJECT_NAME[other][lang]
+  if (lang === 'rw') {
+    return `Uri kuri ${here}, ni yo mpamvu nzansubiza ${here} gusa. Iki kibazo ni icya ${there}. Fungura ${there}, cyangwa umbaze ikibazo cya ${here}. Ni ikihe uzahitamo?`
+  }
+  return `You are on ${here}, so I will answer ${here} only. That question belongs with ${there}. Open ${there}, or ask me a ${here} question. Which will you do?`
+}
+
+function line(copy: { en: string; rw: string }, lang: 'en' | 'rw'): string {
+  return lang === 'rw' ? copy.rw : copy.en
+}
+
+type LocalReply = { kind: 'final'; text: string } | { kind: 'lookup'; subject: Subject }
+
+export function localReply(message: string, page: TutorPage, lang: 'en' | 'rw'): LocalReply {
+  const text = message.trim().toLowerCase()
+  if (!text) return { kind: 'final', text: line(PAGE_HINT[page], lang) }
+  if (wantsTestAnswer(text)) {
+    return {
+      kind: 'final',
+      text:
+        lang === 'rw'
+          ? 'Sinza gutanga igisubizo cy’ikizamini. Mbwira icyo ushaka gusobanukirwa, nzagufashe utekereza. Ni ikihe gitekerezo gihari?'
+          : 'I will not give a test answer. Tell me the idea you want to understand, and I will help you think it through. Which idea is it?',
+    }
+  }
+
+  const query = contentTokens(text)
+  const subject = pageSubject(page)
+  if (!subject) {
+    const guessed = guessedSubject(text)
+    const passage = bestPassage(query, guessed)
+    if (passage) return { kind: 'final', text: speak(passage, lang) }
+    if (guessed && query.length > 0) return { kind: 'lookup', subject: guessed }
+    return { kind: 'final', text: line(PAGE_HINT.home, lang) }
+  }
+
+  const passage = bestPassage(query, subject)
+  if (passage) return { kind: 'final', text: speak(passage, lang) }
+
+  const elsewhere = otherSubject(text, subject)
+  if (elsewhere && anchorHits(text, subject) === 0) {
+    return { kind: 'final', text: redirect(subject, elsewhere, lang) }
+  }
+  if (query.length === 0) return { kind: 'final', text: line(PAGE_HINT[page], lang) }
+  return { kind: 'lookup', subject }
+}
+
+export function tutorReply(message: string, page: TutorPage, lang: 'en' | 'rw'): string {
+  const local = localReply(message, page, lang)
+  if (local.kind === 'final') return local.text
+  return line(OFF_SUBJECT[local.subject], lang)
+}
+
+export async function tutorAnswer(
+  message: string,
+  page: TutorPage,
+  lang: 'en' | 'rw',
+  fetchImpl?: FetchLike,
+): Promise<string> {
+  const local = localReply(message, page, lang)
+  if (local.kind === 'final') return local.text
+  const found = await lookupSubject(message, local.subject, lang, fetchImpl)
+  if (found && found !== 'error') return speakReference(found, lang)
+  if (found === 'error') return line(LOOKUP_FAILED[local.subject], lang)
+  return line(OFF_SUBJECT[local.subject], lang)
 }

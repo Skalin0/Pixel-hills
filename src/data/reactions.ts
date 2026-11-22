@@ -16,7 +16,7 @@ export function pairKey(a: string, b: string): string {
   return [a, b].sort().join('-')
 }
 
-const reactionList: Reaction[] = [
+export const reactionList: Reaction[] = [
   {
     reactants: ['Na', 'Cl'],
     productName: 'Sodium chloride (table salt)',

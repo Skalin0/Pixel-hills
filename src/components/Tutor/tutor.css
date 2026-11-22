@@ -22,6 +22,11 @@
   padding: 0 16px;
 }
 
+.tutor-form button:disabled,
+.tutor-form input:disabled {
+  opacity: 0.6;
+}
+
 .tutor-panel {
   width: min(100vw - 24px, 380px);
   max-height: min(70vh, 520px);

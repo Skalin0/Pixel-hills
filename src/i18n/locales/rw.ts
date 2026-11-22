@@ -23,8 +23,9 @@ const rw: Record<MessageKey, string> = {
   'tutor.title': 'Umwigisha wa laboratwari',
   'tutor.close': 'Funga umwigisha',
   'tutor.send': 'Ohereza',
-  'tutor.placeholder': 'Baza kuri iyi paji',
-  'tutor.intro': 'Baza ku paji uriho. Nsobanura laboratwari, hanyuma nkubaza ikibazo. Sinza gutanga igisubizo cy’ikizamini.',
+  'tutor.placeholder': 'Baza kuri iri somo',
+  'tutor.intro': 'Baza ikibazo cyose kijyanye n’isomo riri kuri iyi paji. Nsobanura ukurikije inyandiko za laboratwari, kandi niba zitabigira mpora nshakisha mu nkoranyamakuru rusange. Hanyuma nkubaza. Sinza gutanga igisubizo cy’ikizamini.',
+  'tutor.thinking': 'Ndamushakisha…',
 
   'home.hero1': 'Reka gusoma imihurire gusa.',
   'home.hero2': 'Yirebe ikora.',

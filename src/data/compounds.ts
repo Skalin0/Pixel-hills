@@ -51,7 +51,7 @@ export const compounds: Compound[] = [
   { formula: 'BaCl2', name: 'Barium chloride', nameRw: 'Kilorure ya bariyumu' },
 ]
 
-const compoundReactions: CompoundReaction[] = [
+export const compoundReactions: CompoundReaction[] = [
   {
     reactants: ['H2SO4', 'NaOH'],
     equation: 'H\u2082SO\u2084 + 2NaOH \u2192 Na\u2082SO\u2084 + 2H\u2082O',

@@ -22,8 +22,9 @@ const en = {
   'tutor.title': 'Lab tutor',
   'tutor.close': 'Close tutor',
   'tutor.send': 'Send',
-  'tutor.placeholder': 'Ask about this page',
-  'tutor.intro': 'Ask about the page you are on. I explain the lab, then I ask you a question. I will not give away a test answer.',
+  'tutor.placeholder': 'Ask about this subject',
+  'tutor.intro': 'Ask any question about the subject on this page. I answer from the lab notes, and if they do not cover it I check a public encyclopedia. Then I ask you something back. I will not give away a test answer.',
+  'tutor.thinking': 'Looking that up…',
 
   'home.hero1': 'Stop reading about the reaction.',
   'home.hero2': 'Watch it happen.',

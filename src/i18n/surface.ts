@@ -15,7 +15,7 @@ const en = {
     spec3meta: 'g = 9.8 m/s² · drag on',
     howLabel: 'How it works',
     howTitle: 'Every concept, three ways: see it, break it, get quizzed on it.',
-    howSub: 'Every lesson pairs a hands-on model with a tutor. Ask about the page you are on. It explains, then asks you why.',
+    howSub: 'Every lesson pairs a hands-on model with a tutor. Ask it anything about the subject you have open. It explains, then asks you why.',
     subjectsSub: 'Each subject opens into its own interactive world, not a page of notes.',
     features: [
       { title: '3D models you control', body: 'Rotate a human heart, spin a benzene ring, or drop a ball under changing gravity. Built with real-time interaction, not screenshots.' },
@@ -214,7 +214,7 @@ const rw = {
     spec3meta: 'g = 9.8 m/s² · umuyaga urimo',
     howLabel: 'Uko ikora',
     howTitle: 'Buri gitekerezo, mu buryo butatu: kirebe, kigerageze, ukibazwe.',
-    howSub: 'Buri somo rifite icyitegererezo ukora n’umwigisha. Mubaze ku paji muriho. Asobanura, hanyuma akubaza impamvu.',
+    howSub: 'Buri somo rifite icyitegererezo ukora n’umwigisha. Mubaze ikibazo cyose kijyanye n’isomo mwafunguye. Asobanura, hanyuma akubaza impamvu.',
     subjectsSub: 'Buri somo rifungura isi yaryo y’imyitozo, si urupapuro rw’inyandiko.',
     features: [
       { title: 'Ibyitegererezo ugenzura', body: 'Zunguruka umutima, uzunguruke benzene, cyangwa ute ikibumbano mu butaka buhinduka. Bikozwe nk’imyitozo, si amafoto.' },
