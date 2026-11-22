@@ -188,7 +188,7 @@
 .biochem-biology .sys-cardiovascular .vessel-path {
   stroke: var(--accent-crimson);
   fill: none;
-  stroke-width: 6;
+  stroke-width: 3.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -199,7 +199,7 @@
 .biochem-biology .sys-respiratory .airway-path {
   stroke: var(--accent-cyan);
   fill: none;
-  stroke-width: 5;
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -210,7 +210,7 @@
 .biochem-biology .sys-digestive .digest-path {
   stroke: var(--accent-amber);
   fill: none;
-  stroke-width: 7;
+  stroke-width: 3.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -232,7 +232,7 @@
 .biochem-biology .sys-skeletal .bone-path {
   stroke: #f5edd8;
   fill: none;
-  stroke-width: 7;
+  stroke-width: 5.5;
   stroke-linecap: round;
 }
 .biochem-biology .sys-skeletal .rib-line {
