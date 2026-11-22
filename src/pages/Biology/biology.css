@@ -617,22 +617,6 @@
   }
 }
 
-.biochem-biology .figure-pair {
-  width: 100%;
-  max-width: 640px;
-  height: auto;
-  display: block;
-  margin: 0 auto;
-}
-.biochem-biology .figure-label {
-  fill: var(--text, #e8eef6);
-  font-size: 22px;
-  font-family: inherit;
-}
-.biochem-biology .figure-pair .body-outline {
-  color: #8b9bb0;
-  opacity: 0.85;
-}
 .biochem-biology .repro-organs .organ-shape {
   fill: #f9a8d4;
   stroke: #fbcfe8;

@@ -14,6 +14,7 @@ interface BodySvgProps {
   activeSystem: SystemKey | null
   activeOrgan: string | null
   coMode: boolean
+  clothed?: boolean
   onSelectOrgan: (system: SystemKey, organ: string) => void
 }
 
@@ -73,7 +74,7 @@ const FEMALE_RIBS = [
   'M162 180 C184 170 208 174 224 190',
 ]
 
-export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSelectOrgan }: BodySvgProps) {
+export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, clothed = false, onSelectOrgan }: BodySvgProps) {
   const { lang, t } = useI18n()
   const uid = sex
   const female = sex === 'female'
@@ -117,11 +118,11 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
   const arteries = [
     'M166 208 C160 190 156 174 168 164 C182 152 186 170 180 194',
     female
-      ? 'M156 168 C138 162 118 172 108 184 L72 304 L74 402'
-      : 'M156 168 C136 160 116 168 108 176 L54 294 L56 412',
+      ? 'M158 166 C134 156 114 164 102 180 C86 204 72 248 68 296 C66 340 70 372 74 402'
+      : 'M160 164 C142 156 118 158 100 172 C78 196 58 240 50 290 C46 330 50 370 54 412',
     female
-      ? 'M178 164 C198 156 214 168 212 184 L248 304 L246 402'
-      : 'M178 164 C196 156 214 166 212 176 L266 294 L264 412',
+      ? 'M162 166 C186 156 206 164 218 180 C234 204 248 248 252 296 C254 340 250 372 246 402'
+      : 'M160 164 C178 156 202 158 220 172 C242 196 262 240 270 290 C274 330 270 370 266 412',
     `M174 328 L172 ${bifur}`,
     female
       ? `M174 ${bifur} C156 468 138 540 124 620 L118 698`
@@ -143,17 +144,17 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
       ? `M184 698 C180 620 168 530 160 ${bifur}`
       : `M182 700 C176 600 166 510 160 ${bifur}`,
     female
-      ? 'M64 402 C70 320 96 220 132 184 L146 210'
-      : 'M48 412 C54 310 86 214 132 178 L146 210',
+      ? 'M62 402 C58 350 60 290 68 246 C78 210 96 180 118 170 C134 178 144 196 148 212'
+      : 'M46 412 C42 360 46 300 54 250 C66 210 84 178 110 166 C130 174 142 192 148 210',
     female
-      ? 'M256 402 C248 320 220 210 186 176 C168 184 156 200 150 210'
-      : 'M272 412 C264 310 230 206 188 174 C166 184 154 200 150 210',
+      ? 'M258 402 C262 350 260 290 252 246 C242 210 224 180 202 170 C186 178 176 196 172 212'
+      : 'M274 412 C278 360 274 300 266 250 C254 210 236 178 210 166 C190 174 178 192 172 210',
     'M146 124 C148 160 148 190 146 210',
     'M174 124 C168 160 158 190 152 210',
   ]
   const nerves = female
-    ? 'M160 172 C140 186 122 196 108 184 L72 304 L74 402 M160 176 C180 188 198 196 212 184 L248 304 L246 402 M160 388 C148 430 140 470 140 486 L128 620 L124 698 M160 388 C172 430 180 470 180 486 L192 620 L196 698'
-    : 'M160 172 C140 184 120 190 108 176 L54 294 L56 412 M160 176 C180 186 200 192 212 176 L266 294 L264 412 M160 388 C146 420 138 450 138 460 L124 600 L126 698 M160 388 C174 420 182 450 182 460 L196 600 L194 698'
+    ? 'M160 172 C138 168 116 170 102 182 C84 208 72 258 70 308 L74 402 M160 176 C182 172 204 170 218 182 C236 208 248 258 250 308 L246 402 M160 388 C150 430 142 460 142 478 L128 620 L124 698 M160 388 C170 430 178 460 178 478 L192 620 L196 698'
+    : 'M160 172 C140 166 118 164 100 174 C78 200 58 252 52 294 L56 412 M160 176 C180 170 202 164 220 174 C242 200 262 252 268 294 L264 412 M160 388 C148 424 140 446 140 456 L124 600 L126 698 M160 388 C172 424 180 446 180 456 L196 600 L194 698'
 
   const motionStyle = {
     '--signal-path': `"${SPINE_SIGNAL}"`,
@@ -184,6 +185,32 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
           <stop offset="0%" stopColor="#3b271c" />
           <stop offset="100%" stopColor="#1c120e" />
         </linearGradient>
+        <linearGradient id={`${uid}-shirt`} x1="0" y1="0" x2="1" y2="0.15">
+          <stop offset="0%" stopColor="#1d4e6e" />
+          <stop offset="46%" stopColor="#4b93c4" />
+          <stop offset="100%" stopColor="#1d4e6e" />
+        </linearGradient>
+        <linearGradient id={`${uid}-shorts`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3a4a63" />
+          <stop offset="100%" stopColor="#1e293b" />
+        </linearGradient>
+        <linearGradient id={`${uid}-dress`} x1="0" y1="0" x2="1" y2="0.2">
+          <stop offset="0%" stopColor="#4c3d86" />
+          <stop offset="46%" stopColor="#8b7bc4" />
+          <stop offset="100%" stopColor="#4c3d86" />
+        </linearGradient>
+        <clipPath id={`${uid}-shirt-clip`}>
+          <rect x="0" y="162" width="320" height="240" />
+        </clipPath>
+        <clipPath id={`${uid}-sleeve-clip`}>
+          <rect x="0" y="148" width="320" height={female ? 132 : 124} />
+        </clipPath>
+        <clipPath id={`${uid}-shorts-clip`}>
+          <rect x="0" y="388" width="320" height="158" />
+        </clipPath>
+        <clipPath id={`${uid}-dress-clip`}>
+          <rect x="0" y="166" width="320" height="250" />
+        </clipPath>
         <radialGradient id={`${uid}-heart`} cx="32%" cy="28%" r="78%">
           <stop offset="0%" stopColor="#fecaca" />
           <stop offset="42%" stopColor="#ef4444" />
@@ -226,6 +253,7 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
         <path className="limb" d={female ? FEMALE_LEFT_ARM : LEFT_ARM} fill={`url(#${uid}-skin)`} />
         <path className="limb" d={female ? FEMALE_RIGHT_ARM : RIGHT_ARM} fill={`url(#${uid}-skin)`} />
         <path className="torso" d={female ? FEMALE_TORSO : TORSO} fill={`url(#${uid}-skin)`} />
+        {clothed ? <Clothes female={female} uid={uid} /> : null}
         <path d={female ? FEMALE_HAIR : MALE_HAIR} fill={`url(#${uid}-hair)`} />
         <path d={female ? 'M146 128 C144 142 144 156 146 168 L174 168 C176 156 176 142 174 128 Z' : 'M144 126 C142 142 142 158 144 170 L176 170 C178 158 178 142 176 126 Z'} fill={`url(#${uid}-skin)`} />
         <path d={HEAD} fill={`url(#${uid}-face)`} />
@@ -240,11 +268,17 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
         <path d="M160 94 C157 104 156 110 159 114" fill="none" stroke="#b57d64" strokeWidth="1.4" strokeLinecap="round" />
         <path d="M155 114 Q160 117 165 114" fill="none" stroke="#c48b74" strokeWidth="1" strokeLinecap="round" />
         <path d="M148 124 Q160 129 172 124" fill="none" stroke="#a86b62" strokeWidth="1.3" strokeLinecap="round" />
-        <path d={female ? 'M96 176 Q160 188 224 176' : 'M78 174 Q160 190 242 174'} fill="none" stroke="#c48968" strokeWidth="1.3" opacity="0.65" />
-        <path d={female ? 'M118 300 Q160 308 202 300' : 'M112 312 Q160 320 208 312'} fill="none" stroke="#c48968" strokeWidth="1.1" opacity="0.4" />
-        <ellipse cx="160" cy={female ? 368 : 352} rx="2.6" ry="3.4" fill="#b57d64" opacity="0.5" />
+        {clothed ? null : (
+          <>
+            <path d={female ? 'M96 176 Q160 188 224 176' : 'M78 174 Q160 190 242 174'} fill="none" stroke="#c48968" strokeWidth="1.3" opacity="0.65" />
+            <path d={female ? 'M118 300 Q160 308 202 300' : 'M112 312 Q160 320 208 312'} fill="none" stroke="#c48968" strokeWidth="1.1" opacity="0.4" />
+            <ellipse cx="160" cy={female ? 368 : 352} rx="2.6" ry="3.4" fill="#b57d64" opacity="0.5" />
+          </>
+        )}
       </g>
 
+      {!clothed ? (
+      <>
       <g className={`sys-skeletal system-group${groupActive('skeletal') ? ' active-system' : ''}`} data-system="skeletal">
         <g className={organClass('skeletal', 'skull')} {...organProps('skeletal', 'skull')}>
           <title>{organTitle(lang, 'skeletal', 'skull')}</title>
@@ -276,16 +310,16 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
         </g>
         <g className={organClass('skeletal', 'longBones', 'bone-path')} {...organProps('skeletal', 'longBones')}>
           <title>{organTitle(lang, 'skeletal', 'longBones')}</title>
-          <path d={female ? 'M108 184 L72 310' : 'M108 176 L54 294'} />
-          <path d={female ? 'M72 318 L74 402' : 'M54 302 L56 412'} />
-          <path d={female ? 'M212 184 L248 310' : 'M212 176 L266 294'} />
-          <path d={female ? 'M248 318 L246 402' : 'M266 302 L264 412'} />
-          <path d={female ? 'M140 486 L128 620' : 'M138 460 L124 600'} />
+          <path d={female ? 'M102 184 C84 220 72 270 70 308' : 'M100 174 C78 206 58 255 52 294'} />
+          <path d={female ? 'M70 318 L74 402' : 'M52 306 L56 412'} />
+          <path d={female ? 'M218 184 C236 220 248 270 250 308' : 'M220 174 C242 206 262 255 268 294'} />
+          <path d={female ? 'M250 318 L246 402' : 'M268 306 L264 412'} />
+          <path d={female ? 'M142 478 L128 620' : 'M140 456 L124 600'} />
           <path d={female ? 'M128 628 L124 698' : 'M124 608 L126 698'} />
-          <path d={female ? 'M180 486 L192 620' : 'M182 460 L196 600'} />
+          <path d={female ? 'M178 478 L192 620' : 'M180 456 L196 600'} />
           <path d={female ? 'M192 628 L196 698' : 'M196 608 L194 698'} />
-          <circle cx={female ? 72 : 54} cy={female ? 310 : 294} r="5" className="bone-joint" />
-          <circle cx={female ? 248 : 266} cy={female ? 310 : 294} r="5" className="bone-joint" />
+          <circle cx={female ? 70 : 52} cy={female ? 308 : 294} r="5" className="bone-joint" />
+          <circle cx={female ? 250 : 268} cy={female ? 308 : 294} r="5" className="bone-joint" />
           <circle cx={female ? 128 : 124} cy={female ? 620 : 600} r="5.5" className="bone-joint" />
           <circle cx={female ? 192 : 196} cy={female ? 620 : 600} r="5.5" className="bone-joint" />
         </g>
@@ -489,7 +523,44 @@ export default function BodySvg({ sex, activeSystem, activeOrgan, coMode, onSele
           </>
         )}
       </g>
+      </>
+      ) : null}
     </svg>
+  )
+}
+
+function Clothes({ female, uid }: { female: boolean; uid: string }) {
+  const shirt = `url(#${uid}-shirt)`
+  const shorts = `url(#${uid}-shorts)`
+  const dress = `url(#${uid}-dress)`
+  if (female) {
+    return (
+      <g className="clothes">
+        <g clipPath={`url(#${uid}-dress-clip)`}>
+          <path d={FEMALE_TORSO} fill={dress} />
+        </g>
+        <path d="M108 388 L104 640 H216 L212 388 Z" fill={dress} />
+        <g clipPath={`url(#${uid}-sleeve-clip)`}>
+          <path d={FEMALE_LEFT_ARM} fill={dress} />
+          <path d={FEMALE_RIGHT_ARM} fill={dress} />
+        </g>
+      </g>
+    )
+  }
+  return (
+    <g className="clothes">
+      <g clipPath={`url(#${uid}-shirt-clip)`}>
+        <path d={TORSO} fill={shirt} />
+      </g>
+      <g clipPath={`url(#${uid}-sleeve-clip)`}>
+        <path d={LEFT_ARM} fill={shirt} />
+        <path d={RIGHT_ARM} fill={shirt} />
+      </g>
+      <path
+        d="M118 392 C112 424 116 458 110 496 C104 528 112 552 130 552 L146 552 L156 508 L160 496 L164 508 L174 552 L190 552 C208 552 216 528 210 496 C204 458 208 424 202 392 Z"
+        fill={shorts}
+      />
+    </g>
   )
 }
 
@@ -509,10 +580,10 @@ const FEMALE_TORSO =
   'M146 150 C128 158 102 166 88 180 C78 192 88 212 100 228 C108 246 104 274 102 300 C98 332 104 372 116 410 C126 442 136 468 146 488 C152 500 156 506 160 508 C164 506 168 500 174 488 C184 468 194 442 204 410 C216 372 222 332 218 300 C216 274 212 246 220 228 C232 212 242 192 232 180 C218 166 192 158 174 150 C164 144 156 144 146 150 Z'
 
 const MALE_PELVIS =
-  'M114 424 C106 392 132 370 150 384 L160 398 L170 384 C188 370 214 392 206 424 L212 452 C204 468 184 476 166 468 L160 480 L154 468 C136 476 116 468 108 452 Z'
+  'M122 392 L122 418 C118 436 128 450 140 456 C148 462 152 456 160 460 C168 456 172 462 180 456 C192 450 202 436 198 418 L198 392 C188 378 172 372 166 378 L160 384 L154 378 C148 372 132 378 122 392 Z'
 
 const FEMALE_PELVIS =
-  'M104 430 C96 396 126 372 148 388 L160 402 L172 388 C194 372 224 396 216 430 L222 460 C212 478 188 488 168 478 L160 492 L152 478 C132 488 108 478 98 460 Z'
+  'M118 404 L118 438 C114 458 128 474 142 478 C150 484 154 478 160 482 C166 478 170 484 178 478 C192 474 206 458 202 438 L202 404 C192 388 174 380 166 386 L160 392 L154 386 C146 380 128 388 118 404 Z'
 
 const LEFT_ARM =
   'M92 168 C60 176 40 210 36 258 C32 308 34 352 40 386 C44 406 32 418 26 430 C22 442 34 454 50 452 C66 450 74 436 76 418 C78 398 70 382 68 352 C66 310 70 260 82 220 C90 196 108 176 124 166 C112 156 100 158 92 168 Z'
