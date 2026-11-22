@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/LanguageContext'
 import type { MessageKey } from '../../i18n/locales/en'
+import Tutor from '../Tutor/Tutor'
 import './Layout.css'
 
 const links: Array<{ to: string; label: MessageKey; end?: boolean }> = [
@@ -124,6 +125,8 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main" className="app-main">
         {children}
       </main>
+
+      <Tutor />
 
       <footer className="app-footer">
         Pixel Hills &middot; {t('nav.chemistry')} &middot; {t('nav.biology')} &middot; {t('nav.physics')} &middot; {t('nav.geography')}

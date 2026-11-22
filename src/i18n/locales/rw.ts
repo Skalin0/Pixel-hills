@@ -19,6 +19,13 @@ const rw: Record<MessageKey, string> = {
   'nav.login': 'Injira',
   'nav.logout': 'Sohoka',
 
+  'tutor.open': 'Baza umwigisha',
+  'tutor.title': 'Umwigisha wa laboratwari',
+  'tutor.close': 'Funga umwigisha',
+  'tutor.send': 'Ohereza',
+  'tutor.placeholder': 'Baza kuri iyi paji',
+  'tutor.intro': 'Baza ku paji uriho. Nsobanura laboratwari, hanyuma nkubaza ikibazo. Sinza gutanga igisubizo cy’ikizamini.',
+
   'home.hero1': 'Reka gusoma imihurire gusa.',
   'home.hero2': 'Yirebe ikora.',
   'home.enter': 'Injira mu laboratwari',

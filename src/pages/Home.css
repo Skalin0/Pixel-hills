@@ -216,35 +216,6 @@
   }
 }
 
-/* TRUSTED STRIP */
-.pixel-landing .trusted {
-  border-top: 1px solid var(--pl-panel-line);
-  padding: 34px 0;
-}
-.pixel-landing .trusted .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.pixel-landing .trusted-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--pl-muted-2);
-}
-.pixel-landing .trusted-logos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--pl-muted);
-}
-
 /* SECTIONS */
 .pixel-landing .section {
   padding: 100px 0;

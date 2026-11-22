@@ -13,10 +13,9 @@ const en = {
     spec3tag: 'Field · kinematics',
     spec3name: 'Free fall',
     spec3meta: 'g = 9.8 m/s² · drag on',
-    trusted: 'Trusted by schools, teams and ministries in 20+ countries',
     howLabel: 'How it works',
     howTitle: 'Every concept, three ways: see it, break it, get quizzed on it.',
-    howSub: 'No walls of text. Every lesson pairs a hands-on model with an AI tutor that adapts to how you are doing.',
+    howSub: 'Every lesson pairs a hands-on model with a tutor. Ask about the page you are on. It explains, then asks you why.',
     subjectsSub: 'Each subject opens into its own interactive world, not a page of notes.',
     features: [
       { title: '3D models you control', body: 'Rotate a human heart, spin a benzene ring, or drop a ball under changing gravity. Built with real-time interaction, not screenshots.' },
@@ -213,10 +212,9 @@ const rw = {
     spec3tag: 'Imyitozo · kugenda',
     spec3name: 'Kugwa',
     spec3meta: 'g = 9.8 m/s² · umuyaga urimo',
-    trusted: 'Yizewe n’amashuri, amatsinda, n’ubuyobozi mu bihugu birenga 20',
     howLabel: 'Uko ikora',
     howTitle: 'Buri gitekerezo, mu buryo butatu: kirebe, kigerageze, ukibazwe.',
-    howSub: 'Nta myandiko miremire. Buri somo rifite icyitegererezo ukora, n’umwigisha wa AI uhinduka ukurikije uko ukora.',
+    howSub: 'Buri somo rifite icyitegererezo ukora n’umwigisha. Mubaze ku paji muriho. Asobanura, hanyuma akubaza impamvu.',
     subjectsSub: 'Buri somo rifungura isi yaryo y’imyitozo, si urupapuro rw’inyandiko.',
     features: [
       { title: 'Ibyitegererezo ugenzura', body: 'Zunguruka umutima, uzunguruke benzene, cyangwa ute ikibumbano mu butaka buhinduka. Bikozwe nk’imyitozo, si amafoto.' },

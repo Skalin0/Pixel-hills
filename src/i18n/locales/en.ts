@@ -18,6 +18,13 @@ const en = {
   'nav.login': 'Log in',
   'nav.logout': 'Log out',
 
+  'tutor.open': 'Ask the tutor',
+  'tutor.title': 'Lab tutor',
+  'tutor.close': 'Close tutor',
+  'tutor.send': 'Send',
+  'tutor.placeholder': 'Ask about this page',
+  'tutor.intro': 'Ask about the page you are on. I explain the lab, then I ask you a question. I will not give away a test answer.',
+
   'home.hero1': 'Stop reading about the reaction.',
   'home.hero2': 'Watch it happen.',
   'home.enter': 'Enter the lab',

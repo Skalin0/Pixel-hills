@@ -70,19 +70,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TRUSTED */}
-      <div className="trusted">
-        <div className="wrap">
-          <span className="trusted-label">{h.trusted}</span>
-          <div className="trusted-logos">
-            <span>NorthBridge University</span>
-            <span>Delta School District</span>
-            <span>Ministry of Education</span>
-            <span>Helix Labs</span>
-          </div>
-        </div>
-      </div>
-
       {/* FEATURES */}
       <section className="section" id="features">
         <div className="wrap">

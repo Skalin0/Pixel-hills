@@ -1,37 +1,40 @@
 import { useI18n } from '../../i18n/LanguageContext'
 
 function ClothedBody({ cx, female }: { cx: number; female: boolean }) {
-  const shirt = female ? '#7c6bb5' : '#3d7ea6'
-  const legs = '#243044'
+  const skin = '#e4b898'
+  const shirt = female ? '#6d5ca8' : '#2f6f93'
+  const legs = female ? '#3a3358' : '#243044'
+  const hair = '#2a1c14'
   return (
     <g>
-      <ellipse cx={cx} cy={690} rx={52} ry={8} fill="rgba(0,0,0,0.28)" />
-      <path d={`M${cx - 16} 640 H${cx - 4} L${cx - 2} 688 H${cx - 22} Z`} fill="#1c1917" />
-      <path d={`M${cx + 4} 640 H${cx + 16} L${cx + 22} 688 H${cx + 2} Z`} fill="#1c1917" />
+      <ellipse cx={cx} cy={700} rx={46} ry={8} fill="rgba(0,0,0,0.28)" />
+      <path d={`M${cx - 18} 430 C${cx - 28} 520 ${cx - 24} 600 ${cx - 20} 660 L${cx - 28} 692 L${cx - 4} 696 L${cx - 2} 650 L${cx} 470 Z`} fill={legs} />
+      <path d={`M${cx + 18} 430 C${cx + 28} 520 ${cx + 24} 600 ${cx + 20} 660 L${cx + 28} 692 L${cx + 4} 696 L${cx + 2} 650 L${cx} 470 Z`} fill={legs} />
+      <path d={`M${cx - 22} 655 H${cx - 6} L${cx - 4} 694 H${cx - 30} Z`} fill="#1c1917" />
+      <path d={`M${cx + 6} 655 H${cx + 22} L${cx + 30} 694 H${cx + 4} Z`} fill="#1c1917" />
+      <path
+        d={
+          female
+            ? `M${cx - 34} 168 C${cx - 48} 190 ${cx - 40} 250 ${cx - 46} 330 C${cx - 50} 390 ${cx - 58} 450 ${cx - 36} 470 L${cx + 36} 470 C${cx + 58} 450 ${cx + 50} 390 ${cx + 46} 330 C${cx + 40} 250 ${cx + 48} 190 ${cx + 34} 168 C${cx + 16} 150 ${cx - 16} 150 ${cx - 34} 168 Z`
+            : `M${cx - 46} 164 C${cx - 54} 190 ${cx - 42} 250 ${cx - 36} 330 C${cx - 32} 390 ${cx - 28} 440 ${cx - 22} 468 L${cx + 22} 468 C${cx + 28} 440 ${cx + 32} 390 ${cx + 36} 330 C${cx + 42} 250 ${cx + 54} 190 ${cx + 46} 164 C${cx + 20} 146 ${cx - 20} 146 ${cx - 46} 164 Z`
+        }
+        fill={shirt}
+      />
+      <path d={`M${cx - 20} 168 C${cx - 62} 188 ${cx - 70} 250 ${cx - 58} 330`} fill="none" stroke={shirt} strokeWidth={18} strokeLinecap="round" />
+      <path d={`M${cx + 20} 168 C${cx + 62} 188 ${cx + 70} 250 ${cx + 58} 330`} fill="none" stroke={shirt} strokeWidth={18} strokeLinecap="round" />
+      <ellipse cx={cx - 58} cy={338} rx={10} ry={12} fill={skin} />
+      <ellipse cx={cx + 58} cy={338} rx={10} ry={12} fill={skin} />
+      <path d={`M${cx - 11} 132 H${cx + 11} L${cx + 9} 164 H${cx - 9} Z`} fill={skin} />
+      <path d={`M${cx} 48 C${cx - 26} 50 ${cx - 30} 78 ${cx - 28} 100 C${cx - 26} 122 ${cx - 14} 132 ${cx} 134 C${cx + 14} 132 ${cx + 26} 122 ${cx + 28} 100 C${cx + 30} 78 ${cx + 26} 50 ${cx} 48 Z`} fill={skin} />
       {female ? (
-        <>
-          <path d={`M${cx - 14} 430 L${cx - 22} 640 L${cx - 6} 640 L${cx - 4} 450 Z`} fill="#e0b08c" />
-          <path d={`M${cx + 14} 430 L${cx + 22} 640 L${cx + 6} 640 L${cx + 4} 450 Z`} fill="#e0b08c" />
-          <path d={`M${cx - 46} 292 Q${cx} 276 ${cx + 46} 292 L${cx + 58} 448 Q${cx} 470 ${cx - 58} 448 Z`} fill="#c45c7a" />
-        </>
+        <path d={`M${cx - 24} 78 C${cx - 36} 20 ${cx + 36} 18 ${cx + 26} 80 C${cx + 40} 36 ${cx + 28} 140 ${cx + 16} 168 C${cx + 4} 120 ${cx - 4} 120 ${cx - 16} 168 C${cx - 30} 140 ${cx - 42} 36 ${cx - 24} 78 Z`} fill={hair} />
       ) : (
-        <path d={`M${cx - 40} 300 Q${cx} 286 ${cx + 40} 300 L${cx + 28} 640 H${cx + 8} L${cx + 4} 390 H${cx - 4} L${cx - 8} 640 H${cx - 28} Z`} fill={legs} />
+        <path d={`M${cx - 26} 62 C${cx - 18} 28 ${cx + 22} 26 ${cx + 28} 64 C${cx + 16} 42 ${cx - 14} 42 ${cx - 26} 62 Z`} fill={hair} />
       )}
-      <path d={`M${cx - 18} 150 C${cx - 70} 170 ${cx - 78} 250 ${cx - 62} 310`} fill="none" stroke={shirt} strokeWidth={22} strokeLinecap="round" />
-      <path d={`M${cx + 18} 150 C${cx + 70} 170 ${cx + 78} 250 ${cx + 62} 310`} fill="none" stroke={shirt} strokeWidth={22} strokeLinecap="round" />
-      <ellipse cx={cx - 62} cy={318} rx={11} ry={13} fill="#e0b08c" />
-      <ellipse cx={cx + 62} cy={318} rx={11} ry={13} fill="#e0b08c" />
-      <path d={`M${cx - 48} 128 Q${cx} 112 ${cx + 48} 128 L${cx + 42} 300 Q${cx} 318 ${cx - 42} 300 Z`} fill={shirt} />
-      <path d={`M${cx - 12} 118 H${cx + 12} L${cx + 10} 142 H${cx - 10} Z`} fill="#e0b08c" />
-      <ellipse cx={cx} cy={78} rx={30} ry={36} fill="#e8c3a4" />
-      {female ? (
-        <path d={`M${cx - 28} 70 C${cx - 40} 20 ${cx + 40} 18 ${cx + 32} 72 C${cx + 48} 40 ${cx + 36} 120 ${cx + 24} 168 C${cx + 8} 120 ${cx - 8} 120 ${cx - 22} 168 C${cx - 36} 120 ${cx - 48} 40 ${cx - 28} 70 Z`} fill="#3b271c" />
-      ) : (
-        <path d={`M${cx - 28} 58 C${cx - 20} 28 ${cx + 24} 26 ${cx + 30} 60 C${cx + 18} 40 ${cx - 16} 40 ${cx - 28} 58 Z`} fill="#3b271c" />
-      )}
-      <circle cx={cx - 10} cy={76} r={2.2} fill="#3b271c" />
-      <circle cx={cx + 10} cy={76} r={2.2} fill="#3b271c" />
-      <path d={`M${cx - 8} 96 Q${cx} 102 ${cx + 8} 96`} fill="none" stroke="#a86d52" strokeWidth={1.4} strokeLinecap="round" />
+      <ellipse cx={cx - 9} cy={92} rx={2.2} ry={2.4} fill="#3b271c" />
+      <ellipse cx={cx + 9} cy={92} rx={2.2} ry={2.4} fill="#3b271c" />
+      <path d={`M${cx} 100 C${cx - 2} 108 ${cx - 1} 112 ${cx + 1} 114`} fill="none" stroke="#b57d64" strokeWidth={1.3} />
+      <path d={`M${cx - 7} 122 Q${cx} 128 ${cx + 7} 122`} fill="none" stroke="#a86d52" strokeWidth={1.4} strokeLinecap="round" />
     </g>
   )
 }
@@ -47,4 +50,3 @@ export function ClothedFigures() {
     </svg>
   )
 }
-
