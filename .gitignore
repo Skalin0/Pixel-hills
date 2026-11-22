@@ -12,7 +12,7 @@ dist-ssr
 uploads
 *.tsbuildinfo
 .env
-data/
+/data/
 
 # Server-only test answers. Not published and not served to the browser.
 content/questions/answer-key.json
