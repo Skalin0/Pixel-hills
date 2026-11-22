@@ -188,7 +188,14 @@
 .biochem-biology .sys-cardiovascular .vessel-path {
   stroke: var(--accent-crimson);
   fill: none;
-  stroke-width: 3.4;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.biochem-biology .sys-cardiovascular .vein-path {
+  stroke: #60a5fa;
+  fill: none;
+  stroke-width: 2.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -372,9 +379,51 @@
   fill: #ea580c;
 }
 .biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .vessel-path,
+.biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .vein-path,
 .biochem-biology .anatomy-figure.co-highlight .sys-cardiovascular .airway-path,
 .biochem-biology .anatomy-figure.co-highlight .sys-respiratory .airway-path {
   stroke: #ea580c;
+}
+.biochem-biology .depth-shadow {
+  fill: rgba(0, 0, 0, 0.32);
+  stroke: none;
+  pointer-events: none;
+}
+.biochem-biology .vessel-shadow {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.38);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.biochem-biology .sys-digestive .bowel {
+  fill: none;
+  stroke: #c2410c;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.biochem-biology .sys-digestive .bowel-shine {
+  fill: none;
+  stroke: #fde68a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.biochem-biology .sys-digestive .coil {
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.biochem-biology .set-back {
+  filter: brightness(0.78);
+}
+.biochem-biology .anatomy-figure.co-highlight .heart-body,
+.biochem-biology .anatomy-figure.co-highlight .lung-body {
+  fill: #ea580c;
 }
 
 /* ---------- Info panel ---------- */
