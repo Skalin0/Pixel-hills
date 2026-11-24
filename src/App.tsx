@@ -32,7 +32,7 @@ const Geography = lazy(subjectPages[3])
 function usePrefetchSubjects() {
   useEffect(() => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-    if (connection?.saveData) return
+    if (import.meta.env.DEV || connection?.saveData) return
     const load = () => {
       for (const page of subjectPages) page().catch(() => undefined)
     }

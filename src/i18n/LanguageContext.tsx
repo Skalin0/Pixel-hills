@@ -22,14 +22,19 @@ export function fill(template: string, vars?: Record<string, string | number>): 
   })
 }
 
+function initialLang(): Lang {
+  try {
+    // A teacher can share a link such as /biology?lang=rw so the class opens it in Kinyarwanda.
+    const fromLink = new URLSearchParams(window.location.search).get('lang')
+    if (fromLink === 'rw' || fromLink === 'en') return fromLink
+    return window.localStorage.getItem(STORAGE_KEY) === 'rw' ? 'rw' : 'en'
+  } catch {
+    return 'en'
+  }
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => {
-    try {
-      return window.localStorage.getItem(STORAGE_KEY) === 'rw' ? 'rw' : 'en'
-    } catch {
-      return 'en'
-    }
-  })
+  const [lang, setLang] = useState<Lang>(initialLang)
 
   useEffect(() => {
     document.documentElement.lang = lang === 'rw' ? 'rw' : 'en'
