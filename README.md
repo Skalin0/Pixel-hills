@@ -10,6 +10,12 @@
 - **Element detail** — click any element to open an enlarged, animated Bohr-model atom with atomic number, mass, electron shells and a short description.
 - **Reaction Lab** — the periodic table stays above the lab. Under it, pick **two elements** or open a suggested reaction. Compound reactions, including sulfuric acid, are chosen from a substance list (for example `H2SO4 + 2NaOH → Na2SO4 + 2H2O`, `Zn + H2SO4 → ZnSO4 + H2`, `Zn + CuSO4 → ZnSO4 + Cu`). About 20 element reactions remain (for example `2Na + Cl2 → 2NaCl`).
 - **Lab tools** — a school bench. Tap a beaker, burette, Bunsen burner, balance, or goggles to read what that tool is for.
+- **Compare elements** — two to four elements side by side, or the whole table coloured by one property.
+- **Molecules** — turn water, carbon dioxide, methane, ammonia, oxygen, nitrogen, ethene, or a sodium chloride ion pair. Single, double and triple bonds are drawn with one, two or three lines. The salt line is dashed because it is an attraction, not a covalent bond.
+- **Balance equations** — change the coefficients until the atom counts match. Subscripts stay fixed.
+- **Predict reactions** — six school challenges, including the one where copper does not release hydrogen from dilute acid.
+- **pH scale** — a slider from 0 to 14, five indicators, and household liquids. One pH step is a factor of ten in hydrogen-ion concentration.
+- **Titration** — strong acid in the flask, strong base from the burette. Equal moles meet at pH 7. Phenolphthalein turns pink just after that.
 - **Language** — the header has an **EN / KIN** switch. Menus, the home page, physics controls, biology notes, geography eras, dashboards, and element descriptions switch language. Strings live in `src/i18n/locales/` and `src/i18n/surface.ts`. The Kinyarwanda is a machine draft. While KIN is on, a banner says it needs native-speaker review. The choice is saved in the browser. Pre-test and post-test questions, the consent paragraphs, and the survey item wording stay in English so both study groups still see the same instruments.
 
 ### Biology — Human Anatomy Explorer
@@ -22,6 +28,12 @@
 - **Simple circuits** — one battery, switch, and bulb. Current is voltage divided by resistance. Opening the switch stops the current and turns the bulb off.
 - **Waves** — an 8 metre grid with a transverse wave. Change amplitude, wavelength, and frequency. Wave speed is frequency times wavelength.
 - **Optics** — ray diagrams for a convex lens, a concave lens, and a concave mirror. Image distance comes from 1/f = 1/object distance + 1/image distance. Dashed lines show a virtual image.
+- **Gravity** — the same mass dropped on Earth (9.81 m/s²), the Moon (1.62) and Mars (3.71), with no air resistance.
+- **Simple machines** — an ideal lever, ramp and pulley. They trade force for distance. Friction is left out.
+- **Energy** — a falling ball swaps potential and kinetic energy, and a kettle shows when the heat needed is still larger than the electrical energy supplied.
+- **Electricity bill** — household wattages over 30 days, priced with the RURA residential bands from 1 October 2025 (89, 310 and 369 Frw/kWh, before VAT). The 406 MW figure is the national grid for the year ending June 2024, not a home.
+- **Magnetism** — a bar magnet, then an electromagnet whose strength grows with turns and current. An iron core is drawn as 20 times stronger. That number is relative, not tesla. Reversing the current swaps the poles.
+- **Sound** — 343 m/s in air near 20 °C, a flash-to-thunder delay, wavelength from speed and frequency, and no sound in a vacuum.
 
 ### Geography — Discover Rwanda
 - **Interactive map** — Rwanda’s real outline, stored in the app from [geoBoundaries](https://www.geoboundaries.org) (CC BY 4.0). Provinces are ADM1, districts are ADM2, and sectors are ADM3. Choosing a province zooms to its districts. Choosing a district opens its sectors and highlights the one you pick. The map does not depend on a network request.
@@ -217,15 +229,15 @@ src/
     store.ts         # dashboard cache over the API
   pages/
     Home.tsx
-    Chemistry/       # periodic table, element detail, reaction lab
+    Chemistry/       # periodic table, comparison, molecules, balance, pH, titration, reaction lab
     Biology/         # anatomy viewer + organ panel
-    Physics/         # projectile simulation + roadmap
+    Physics/         # motion, gravity, machines, energy, circuits, bills, magnets, waves, sound, optics
 server/              # Express API, migrations, seed, tests
 shared/domain.ts     # types used by both sides
 ```
 
 ## Roadmap
-- Chemistry: more reactions, reaction categories, search.
+- Chemistry: the table, comparison, molecule models, balancing, reaction challenges, pH and titration are in the lab.
 - Biology: full organ set and additional body layers, zoomable regions.
-- Physics: circuits, waves and optics simulations.
+- Physics: motion, circuits, waves, optics, gravity, machines, energy, household bills, magnets and sound are in the lab.
 - Study: the eight planned phases are in place, including the research-path tests, the CI workflow, and the architecture, ethics, and deployment notes.
