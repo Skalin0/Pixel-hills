@@ -22,6 +22,13 @@
 - **Body-system explorer** — before a system is chosen, the page shows a clothed male figure and a clothed female figure, with no organs visible. Six systems can be selected: Cardiovascular, Respiratory, Digestive, Nervous, Skeletal, and Reproductive. Each system opens a male figure and a female figure. The organs on both figures can be clicked, and the shared systems use the same notes. Reproductive organs are drawn inside each pelvis: ovaries, fallopian tubes, uterus, and vagina on the female figure, and testes, vas deferens, prostate, and penis on the male figure. Cardiovascular plays a heartbeat with blood leaving the heart and returning through the veins. Nervous shows electrical pulses traveling from the brain down the spinal cord. Digestive shows swallowed food moving down the esophagus into the stomach. The motion pauses when the browser asks for reduced motion.
 - **Organ drill-down** — with a system active, click an organ (heart, lungs, brain, spine, stomach, etc.) to read its fundamental purpose, a 3-step physiological cycle, and inter-system dependencies.
 - **System Bridge demo** — a "Demo: CO Warning" button triggers a carbon-monoxide alert banner; "Simulate Impact" shows how CO affects the cardiovascular and respiratory systems, tinting the affected organs.
+- **Cells** — an animal cell, a plant cell and a bacterium. Tap a part, or play “Find it”.
+- **Microscope** — 40×, 100× and 400×, with focus. Onion cells show up easily. Red blood cells need 400×. Bacteria are specks at 400× and invisible at 40×.
+- **DNA** — A pairs with T (two hydrogen bonds) and G pairs with C (three). The paired strand is built as the student types.
+- **Genetics** — one-gene Punnett squares for pea colour and height. Two heterozygous parents give three dominant phenotypes and one recessive.
+- **Heart** — both sides beat together. The right side goes to the lungs and the left side to the body. Output uses a 70 mL stroke volume. Reduced motion replaces the animation with a slider.
+- **Digestion** — starch starts in the mouth and finishes in the small intestine, protein starts in the stomach, fat is mainly broken down in the small intestine, and the large intestine takes back water.
+- **Staying well** — handwashing, safe water, malaria nets and same-day fever tests, what a vaccine does, HIV facts without everyday-contact myths, and covering a cough. The page says it is not a diagnosis.
 
 ### Physics
 - **Projectile motion** — adjust angle, speed, and gravity. A metre grid shows distance across the ground and height. The view rescales so the whole flight fits, and the axis numbers stay true distances. Range, max height, and flight time update with the sliders.
@@ -230,7 +237,7 @@ src/
   pages/
     Home.tsx
     Chemistry/       # periodic table, comparison, molecules, balance, pH, titration, reaction lab
-    Biology/         # anatomy viewer + organ panel
+    Biology/         # body systems, cells, microscope, DNA, genetics, heart, digestion, health
     Physics/         # motion, gravity, machines, energy, circuits, bills, magnets, waves, sound, optics
 server/              # Express API, migrations, seed, tests
 shared/domain.ts     # types used by both sides

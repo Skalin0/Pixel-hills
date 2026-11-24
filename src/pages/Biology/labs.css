@@ -1,0 +1,135 @@
+.biology-page .bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.biology-page .bench-card,
+.biology-page .bench-side {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.biology-page .bench h2,
+.biology-page .bench h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.biology-page .quiet {
+  color: var(--text-dim);
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.biology-page .seg,
+.biology-page .choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.biology-page .seg button,
+.biology-page .choice-list button,
+.biology-page .bench select,
+.biology-page .bench input[type='text'] {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.biology-page .seg button,
+.biology-page .choice-list button {
+  padding: 8px 12px;
+}
+
+.biology-page .seg button[aria-pressed='true'] {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.biology-page .choice-list {
+  flex-direction: column;
+}
+
+.biology-page .choice-list button {
+  text-align: left;
+}
+
+.biology-page .choice-list button.right {
+  border-color: #3ecf8e;
+}
+
+.biology-page .choice-list button.wrong {
+  border-color: #ff6b6b;
+}
+
+.biology-page .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0;
+  font-size: 0.95rem;
+}
+
+.biology-page .field input[type='range'] {
+  width: 100%;
+}
+
+.biology-page .stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.biology-page .stats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.biology-page .stats strong {
+  color: var(--text);
+}
+
+.biology-page .chart {
+  width: min(100%, 560px);
+  height: auto;
+  display: block;
+}
+
+.biology-page .punnett {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.biology-page .punnett th,
+.biology-page .punnett td {
+  border: 1px solid var(--panel-border);
+  text-align: center;
+  padding: 10px;
+  font-weight: 700;
+}
+
+.biology-page .strand {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  font-size: 1.15rem;
+}
+
+@media (max-width: 820px) {
+  .biology-page .bench {
+    grid-template-columns: 1fr;
+  }
+}
