@@ -18,7 +18,7 @@ const en = {
     howSub: 'Every lesson pairs a hands-on model with a tutor. Ask it anything about the subject you have open. It explains, then asks you why.',
     subjectsSub: 'Each subject opens into its own interactive world, not a page of notes.',
     features: [
-      { title: '3D models you control', body: 'Rotate a human heart, spin a benzene ring, or drop a ball under changing gravity. Built with real-time interaction, not screenshots.' },
+      { title: '3D models you control', body: 'Spin the caffeine molecule from Rwandan coffee, turn the hills of Rwanda in 3D, or drop a ball on the Moon and on Mars. Built with real-time interaction, not screenshots.' },
       { title: 'An AI tutor on every page', body: 'Stuck on why sodium is reactive? Ask. It explains at your level, gives hints instead of answers, and never judges a wrong guess.' },
       { title: 'Quizzes that show their work', body: 'Multiple choice, drag-and-drop, image questions. Every result comes with the reasoning, not just a check or a cross.' },
       { title: 'A lab you cannot break', body: 'Mix acid and metal, overheat a reaction, short a circuit. Nothing catches fire except the pixels.' },
@@ -217,7 +217,7 @@ const rw = {
     howSub: 'Buri somo rifite icyitegererezo ukora n’umwigisha. Mubaze ikibazo cyose kijyanye n’isomo mwafunguye. Asobanura, hanyuma akubaza impamvu.',
     subjectsSub: 'Buri somo rifungura isi yaryo y’imyitozo, si urupapuro rw’inyandiko.',
     features: [
-      { title: 'Ibyitegererezo ugenzura', body: 'Zunguruka umutima, uzunguruke benzene, cyangwa ute ikibumbano mu butaka buhinduka. Bikozwe nk’imyitozo, si amafoto.' },
+      { title: 'Ibyitegererezo ugenzura', body: 'Zunguruka molekile ya kafeyine iboneka mu ikawa y’u Rwanda, uhindukize imisozi y’u Rwanda muri 3D, cyangwa ujugunye umupira ku kwezi no kuri Mars. Bikozwe nk’imyitozo, si amafoto.' },
       { title: 'Umwigisha wa AI kuri buri paji', body: 'Utumva impamvu sodiyumu ikora cyane? Baza. Isobanura ku rwego rwawe, itanga ibisobanuro aho gutanga igisubizo, kandi ntiyica uhimuye.' },
       { title: 'Ibizamini bigaragaza uko byagenze', body: 'Amahitamo, guhura, n’ibibazo by’amashusho. Buri gisubizo gifite impamvu, si ikimenyetso gusa.' },
       { title: 'Laboratwari utashobora kwonona', body: 'Vanga aside n’icyuma, ushyushye imvange, ufunge umuriro w’amashanyarazi. Nta kintu cyaka uretse pixel.' },
