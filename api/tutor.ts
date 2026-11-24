@@ -23,10 +23,36 @@ function json(body: unknown, status = 200): Response {
   })
 }
 
+interface RuntimeRequest extends Request {
+  /** Set by the host from the connection. A visitor cannot put this on the request. */
+  ip?: unknown
+  cf?: { connectingIP?: unknown }
+}
+
+function validAddress(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const address = value.trim()
+  if (address.length < 3 || address.length > 45 || /[\s,]/.test(address)) return null
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(address)) {
+    const parts = address.split('.')
+    const ok = parts.every((part) => {
+      if (part.length > 1 && part.startsWith('0')) return false
+      return Number(part) <= 255
+    })
+    return ok ? address : null
+  }
+  if (!address.includes(':') || !/^[0-9a-fA-F:]+$/.test(address)) return null
+  return address
+}
+
+/**
+ * The address used only to count this visitor.
+ * Forwarding headers are whatever the visitor sent, so they are ignored.
+ * Without an address the host attached, every visitor shares one counter.
+ */
 function clientAddress(request: Request): string {
-  const real = request.headers.get('x-real-ip')?.trim()
-  if (real) return real
-  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const runtime = request as RuntimeRequest
+  return validAddress(runtime.ip) ?? validAddress(runtime.cf?.connectingIP) ?? 'shared'
 }
 
 /** Hosted tutor. The pages are static there, so this is the only server code the live app runs. */

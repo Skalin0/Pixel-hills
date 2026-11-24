@@ -45,11 +45,13 @@ afterAll(() => {
 })
 
 function ask(body: unknown, ip = '203.0.113.7'): Request {
-  return new Request('https://lab.test/api/tutor', {
+  const request = new Request('https://lab.test/api/tutor', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-real-ip': ip },
+    headers: { 'content-type': 'application/json', 'x-real-ip': `9.9.9.${ip.length}`, 'x-forwarded-for': '198.51.100.9, 203.0.113.9' },
     body: JSON.stringify(body),
   })
+  Object.defineProperty(request, 'ip', { value: ip })
+  return request
 }
 
 describe('hosted tutor function', () => {
@@ -85,6 +87,26 @@ describe('hosted tutor function', () => {
     let last = 0
     for (let index = 0; index < 21; index += 1) {
       last = (await handler(ask({ message: 'Why is the heart on the left?', page: 'biology', lang: 'en' }, '198.51.100.4'))).status
+    }
+    expect(last).toBe(429)
+    const other = (await handler(ask({ message: 'Why is the heart on the left?', page: 'biology', lang: 'en' }, '198.51.100.5'))).status
+    expect(other).not.toBe(429)
+  })
+
+  it('does not give a new allowance to a forged forwarding header', async () => {
+    const question = { message: 'Why does ice float?', page: 'chemistry', lang: 'en' }
+    let last = 0
+    for (let index = 0; index < 21; index += 1) {
+      const request = new Request('https://lab.test/api/tutor', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-real-ip': `203.0.113.${index}`,
+          'x-forwarded-for': `198.51.100.${index}, 10.0.0.1`,
+        },
+        body: JSON.stringify(question),
+      })
+      last = (await handler(request)).status
     }
     expect(last).toBe(429)
   })
