@@ -7,6 +7,10 @@ import { reactionList } from '../data/reactions'
 import { lessons, provinces } from '../data/rwanda'
 import { SYSTEMS, type SystemKey } from '../data/bodySystems'
 import { terrainEras } from '../data/terrainEras'
+import { biologyLabNotes } from './notes/biology'
+import { chemistryLabNotes } from './notes/chemistry'
+import { geographyLabNotes } from './notes/geography'
+import { physicsLabNotes } from './notes/physics'
 import { askSentence, plain } from './text'
 
 export type Subject = 'chemistry' | 'biology' | 'physics' | 'geography'
@@ -413,5 +417,14 @@ const EXTRA: Passage[] = [
 ]
 
 export function labPassages(): Passage[] {
-  return [...biologyPassages(), ...chemistryPassages(), ...geographyPassages(), ...EXTRA]
+  return [
+    ...biologyPassages(),
+    ...chemistryPassages(),
+    ...geographyPassages(),
+    ...EXTRA,
+    ...chemistryLabNotes,
+    ...biologyLabNotes,
+    ...physicsLabNotes,
+    ...geographyLabNotes,
+  ]
 }

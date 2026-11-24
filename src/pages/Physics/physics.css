@@ -15,58 +15,6 @@
   margin: 0 0 10px;
 }
 
-.preview-tag.physics {
-  display: inline-block;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--noble-gas);
-  color: var(--noble-gas);
-  margin-bottom: 24px;
-}
-
-.physics-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 22px;
-}
-
-.physics-nav a {
-  border: 1px solid var(--panel-border);
-  border-radius: 999px;
-  padding: 8px 12px;
-  color: var(--text);
-  background: var(--panel);
-  font-size: 0.92rem;
-}
-
-.physics-nav a:hover {
-  border-color: var(--noble-gas);
-  color: var(--noble-gas);
-}
-
-.sim-card {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: 16px;
-  padding: 22px;
-  margin-bottom: 32px;
-  scroll-margin-top: 84px;
-}
-
-.sim-card-head h2 {
-  margin: 0 0 6px;
-}
-
-.sim-card-head p {
-  color: var(--text-dim);
-  margin: 0 0 18px;
-  line-height: 1.5;
-}
-
 /* ---- Simulation ---- */
 .sim-stage {
   background: radial-gradient(circle at 20% 20%, rgba(117, 159, 255, 0.1), transparent 60%);
@@ -352,58 +300,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Roadmap ---- */
-.physics-roadmap h2 {
-  margin: 0 0 14px;
-}
-
-.roadmap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
-}
-
-.roadmap-item {
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.roadmap-item.live {
-  border-color: var(--noble-gas);
-}
-
-.roadmap-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.roadmap-top h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.roadmap-status {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-dim);
-}
-
-.roadmap-item.live .roadmap-status {
-  color: var(--noble-gas);
-}
-
-.roadmap-item p {
-  color: var(--text-dim);
-  font-size: 0.88rem;
-  margin: 0;
-  line-height: 1.4;
-}
-
 @media (max-width: 640px) {
   .physics-page {
     padding: 20px 16px 48px;
@@ -411,10 +307,6 @@
   .physics-intro h1 {
     font-size: 1.6rem;
   }
-  .sim-card {
-    padding: 14px;
-  }
-  .physics-nav a,
   .sim-launch,
   .sim-reset {
     min-height: 44px;

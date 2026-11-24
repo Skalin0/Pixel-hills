@@ -455,16 +455,6 @@
   color: var(--text-dim);
 }
 
-.era-panel {
-  margin: 8px 0 32px;
-}
-
-.era-copy h2 {
-  margin: 0 0 8px;
-  font-size: 1.6rem;
-}
-
-.era-copy p,
 .era-detail p {
   color: var(--text-dim);
   line-height: 1.6;

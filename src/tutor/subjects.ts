@@ -1,8 +1,12 @@
+import { biologyAnchors } from './notes/biology'
+import { chemistryAnchors } from './notes/chemistry'
+import { geographyAnchors } from './notes/geography'
+import { physicsAnchors } from './notes/physics'
 import type { Subject } from './passages'
 import { contentTokens } from './text'
 
 /** Distinctive words. A hit on another subject, with none for this page, means the question belongs elsewhere. */
-const QUESTION_ANCHORS: Record<Subject, string[]> = {
+const BASE_ANCHORS: Record<Subject, string[]> = {
   biology: [
     'heart', 'lung', 'lungs', 'stomach', 'brain', 'bone', 'bones', 'blood', 'cell', 'cells', 'dna', 'gene', 'mitosis',
     'meiosis', 'photosynthesis', 'organ', 'organs', 'kidney', 'liver', 'muscle', 'nerve', 'neuron', 'hormone',
@@ -28,6 +32,13 @@ const QUESTION_ANCHORS: Record<Subject, string[]> = {
     'volcanoes', 'province', 'district', 'rift', 'nyanza', 'burera', 'ruhondo', 'gisenyi', 'rubavu', 'huye',
     'nyagatare', 'kibaran', 'equator', 'ibirunga', 'intara', 'umusozi', 'imisozi', 'nilu', 'jeografi',
   ],
+}
+
+const QUESTION_ANCHORS: Record<Subject, string[]> = {
+  biology: [...BASE_ANCHORS.biology, ...biologyAnchors],
+  chemistry: [...BASE_ANCHORS.chemistry, ...chemistryAnchors],
+  physics: [...BASE_ANCHORS.physics, ...physicsAnchors],
+  geography: [...BASE_ANCHORS.geography, ...geographyAnchors],
 }
 
 /** Words that show a reference article is actually about this subject. */

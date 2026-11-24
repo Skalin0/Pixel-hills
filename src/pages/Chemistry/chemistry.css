@@ -19,29 +19,6 @@
   max-width: 640px;
 }
 
-.mode-switch {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-}
-
-.mode-btn {
-  padding: 8px 18px;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--text-dim);
-  font-weight: 600;
-}
-
-.mode-btn.active {
-  background: var(--post-transition-metal);
-  color: var(--bg-color);
-}
-
 .chemistry-layout {
   display: flex;
   flex-direction: column;
@@ -126,15 +103,6 @@
   }
   .chemistry-intro h1 {
     font-size: 1.6rem;
-  }
-  .mode-switch {
-    display: flex;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-  .mode-btn {
-    flex: 1 1 30%;
-    min-height: 44px;
   }
   .tool-detail {
     grid-template-columns: 1fr;

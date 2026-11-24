@@ -114,3 +114,35 @@ h3 {
 .unknown {
   color: var(--unknown);
 }
+
+.gated-lab {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--panel-border);
+  border-radius: 12px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.gated-lab a {
+  color: var(--post-transition-metal);
+  text-decoration: underline;
+}
+
+.page-status {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 0 24px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.page-status button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--post-transition-metal);
+  background: none;
+  color: var(--post-transition-metal);
+  font-weight: 600;
+}

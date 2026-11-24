@@ -37,7 +37,8 @@ self.addEventListener('fetch', (event) => {
       .catch(async () => {
         const cached = await caches.match(request)
         if (cached) return cached
-        const shell = await caches.match('/index.html')
+        // Only pages fall back to the shell. A script answered with HTML would fail in a confusing way.
+        const shell = request.mode === 'navigate' ? await caches.match('/index.html') : undefined
         if (shell) return shell
         return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
       }),

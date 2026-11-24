@@ -1,0 +1,49 @@
+.viewer3d {
+  position: relative;
+}
+
+.viewer3d-canvas {
+  display: block;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: radial-gradient(circle at 50% 40%, #1d2533 0%, #0c0f14 75%);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.viewer3d-canvas:active {
+  cursor: grabbing;
+}
+
+.viewer3d-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.viewer3d-tools button {
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 12px;
+  font-weight: 600;
+}
+
+.viewer3d-tools button:hover {
+  border-color: var(--text-dim);
+}
+
+.viewer3d-tools button[aria-pressed='true'] {
+  border-color: var(--metalloid);
+  color: var(--metalloid);
+}
+
+.viewer3d-hint {
+  margin: 8px 0 0;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}

@@ -16,17 +16,7 @@ export default function TerrainEras() {
   }
 
   return (
-    <section className="era-panel" aria-labelledby="era-title">
-      <div className="era-copy">
-        <h2 id="era-title">{text('How the land changed', 'Uko ubutaka bwahindutse')}</h2>
-        <p>
-          {text(
-            'The hills were not always this steep. Step through five eras of the same west-to-east slice. Ages are approximate. Left is west, toward Lake Kivu. Right is east.',
-            'Imisozi ntizahoraga ziremereye. Nyura mu bihe bitanu by’igice kimwe, kuva iburengerazuba ujya iburasirazuba. Imyaka ni iyegeranye. Ibumoso ni iburengerazuba, aho Kivu iri. Iburyo ni iburasirazuba.',
-          )}
-        </p>
-      </div>
-
+    <div className="era-panel">
       <div className="era-tabs" role="tablist" aria-label={text('Landscape eras', 'Ibihe by’ubutaka')}>
         {terrainEras.map((item) => (
           <button
@@ -63,7 +53,7 @@ export default function TerrainEras() {
           {showAnswer ? <p className="lesson-answer">{text(era.answer, era.answerRw)}</p> : null}
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 

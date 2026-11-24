@@ -1,5 +1,36 @@
 /* BioChem Lab — Biology Module Styles (scoped to .biochem-biology) */
 
+.biology-page {
+  padding: 28px 24px 56px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.biology-intro {
+  margin-bottom: 20px;
+}
+
+.biology-intro h1 {
+  margin: 0 0 6px;
+  font-size: 2rem;
+}
+
+.biology-intro p {
+  color: var(--text-dim);
+  margin: 0;
+  max-width: 640px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .biology-page {
+    padding: 20px 16px 48px;
+  }
+  .biology-intro h1 {
+    font-size: 1.6rem;
+  }
+}
+
 .biochem-biology {
   --bg-primary: #1e293b;
   --bg-secondary: #0f172a;
@@ -15,38 +46,16 @@
   --accent-violet: #8b5cf6;
   --accent-bone: #ddd0b8;
 
-  background: var(--bg-primary);
   color: var(--text-primary);
-  min-height: calc(100vh - 130px);
-}
-
-.biochem-biology .module-view {
-  padding: 18px;
-  max-width: 1400px;
-  margin: 0 auto;
 }
 
 .biochem-biology .bio-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.biochem-biology h2.module-heading {
-  font-size: 18px;
-  margin: 4px 0 16px 0;
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.biochem-biology h2.module-heading .dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
+  margin-bottom: 14px;
 }
 
 .biochem-biology .panel {
@@ -557,9 +566,6 @@
 }
 
 @media (max-width: 1024px) {
-  .biochem-biology .module-view {
-    padding: 14px;
-  }
   .biochem-biology .bio-layout {
     gap: 16px;
   }
@@ -595,9 +601,6 @@
   }
 }
 @media (max-width: 600px) {
-  .biochem-biology .module-view {
-    padding: 12px;
-  }
   .biochem-biology .system-toolbar {
     gap: 6px;
   }
