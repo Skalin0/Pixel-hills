@@ -2,6 +2,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import 'dotenv/config'
 import express from 'express'
+import { geminiModelName } from '../../src/tutor/gemini.ts'
 import { createApp } from './app.ts'
 import { migrate, openDatabase } from './db.ts'
 import { readServerEnv } from './env.ts'
@@ -19,6 +20,10 @@ const app = createApp({
   clientOrigins: env.clientOrigins,
   authRateLimit: 20,
   trustProxy: env.trustProxy,
+  tutor: {
+    apiKey: process.env.GEMINI_API_KEY?.trim() ?? '',
+    model: geminiModelName(process.env.GEMINI_MODEL),
+  },
 })
 
 // A public host such as Render must set HOST=0.0.0.0. Local development stays on loopback.

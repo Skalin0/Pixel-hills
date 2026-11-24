@@ -1,13 +1,48 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { ApiError, apiRequest } from '../../api/client'
 import { useI18n } from '../../i18n/LanguageContext'
-import { tutorAnswer, tutorPage } from '../../tutor/answer'
+import { tutorAnswer, tutorPage, type TutorPage } from '../../tutor/answer'
 import './tutor.css'
 
 interface Note {
   id: number
   from: 'tutor' | 'student'
   text: string
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function previousExchange(notes: Note[]): { student: string; tutor: string } | undefined {
+  let student = ''
+  let tutor = ''
+  for (let index = notes.length - 1; index >= 0; index -= 1) {
+    const note = notes[index]
+    if (!tutor && note.from === 'tutor' && note.id !== 0) tutor = note.text
+    else if (tutor && !student && note.from === 'student') student = note.text
+    if (student && tutor) return { student: student.slice(0, 500), tutor: tutor.slice(0, 500) }
+  }
+  return undefined
+}
+
+async function requestTutor(
+  message: string,
+  page: TutorPage,
+  lang: 'en' | 'rw',
+  previous: { student: string; tutor: string } | undefined,
+): Promise<string> {
+  try {
+    const data = await apiRequest('/api/tutor', {
+      method: 'POST',
+      body: JSON.stringify({ message, page, lang, previous }),
+    })
+    if (isRecord(data) && typeof data.reply === 'string' && data.reply.trim()) return data.reply
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 400 || err.status === 429)) return err.message
+  }
+  return tutorAnswer(message, page, lang)
 }
 
 export default function Tutor() {
@@ -34,8 +69,9 @@ export default function Tutor() {
     if (!message || busy) return
     setDraft('')
     setBusy(true)
+    const previous = previousExchange(notes)
     setNotes((current) => [...current, { id: current.length + 1, from: 'student', text: message }])
-    void tutorAnswer(message, page, lang).then((reply) => {
+    void requestTutor(message, page, lang, previous).then((reply) => {
       setNotes((current) => [...current, { id: current.length + 1, from: 'tutor', text: reply }])
       setBusy(false)
     })

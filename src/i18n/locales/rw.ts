@@ -24,7 +24,7 @@ const rw: Record<MessageKey, string> = {
   'tutor.close': 'Funga umwigisha',
   'tutor.send': 'Ohereza',
   'tutor.placeholder': 'Baza kuri iri somo',
-  'tutor.intro': 'Baza ikibazo cyose kijyanye n’isomo riri kuri iyi paji. Nsobanura ukurikije inyandiko za laboratwari, kandi niba zitabigira mpora nshakisha mu nkoranyamakuru rusange. Hanyuma nkubaza. Sinza gutanga igisubizo cy’ikizamini.',
+  'tutor.intro': 'Baza ikibazo cyose kijyanye n’isomo riri kuri iyi paji. Nsaba iryo somo gusa, kandi sinza gutanga igisubizo cy’ikizamini. Iyo laboratwari ifite urufunguzo rwa Gemini, ikibazo cyoherezwa Google kugira ngo yandike igisubizo.',
   'tutor.thinking': 'Ndamushakisha…',
 
   'home.hero1': 'Reka gusoma imihurire gusa.',

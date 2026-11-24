@@ -13,6 +13,7 @@ import { researcherRouter } from './routes/researcher.ts'
 import { studyRouter } from './routes/study.ts'
 import { surveyRouter } from './routes/survey.ts'
 import { testsRouter } from './routes/tests.ts'
+import { tutorRouter, type TutorRouteOptions } from './routes/tutor.ts'
 
 export interface AppOptions {
   db: Sqlite
@@ -24,6 +25,7 @@ export interface AppOptions {
   trustProxy: boolean
   contentDir?: string
   eventRateLimit?: number
+  tutor?: TutorRouteOptions
 }
 
 export function createApp(options: AppOptions): Express {
@@ -71,6 +73,10 @@ export function createApp(options: AppOptions): Express {
   app.use('/api/tests', testsRouter(options.db, options.jwtSecret, contentDir))
   app.use('/api/events', eventsRouter(options.db, options.jwtSecret, options.eventRateLimit ?? 60))
   app.use('/api/survey', surveyRouter(options.db, options.jwtSecret, contentDir))
+  app.use(
+    '/api/tutor',
+    tutorRouter(options.db, options.jwtSecret, options.tutor ?? { apiKey: '', model: 'gemini-3.5-flash-lite' }),
+  )
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'unknown error'

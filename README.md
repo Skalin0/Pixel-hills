@@ -29,6 +29,11 @@
 - **Lesson cards** — primary and secondary checks on place, water, administration, livelihoods, and ecosystems. Each card hides the answer until the student asks for it.
 - **Past landscapes** — five eras of the same west-to-east slice: the old Kibaran rocks, a worn plateau, the opening of the Albertine Rift, the growth of the Virunga volcanoes, and the land on today’s map. Ages are approximate. Each era has a check question.
 
+### Lab tutor
+The tutor sits on every lab page except the textbook-only study group. It answers the subject that is open: chemistry, biology, physics, or the geography of Rwanda. On the home page it asks which lab to open. It will not give a pre-test, post-test, or multiple-choice answer.
+
+With `GEMINI_API_KEY` set, the server sends the question, the open subject, one earlier turn, and the closest lab notes to Google's Gemini API (`gemini-3.5-flash-lite` unless `GEMINI_MODEL` says otherwise). The key stays on the server. The browser never sees it. A reply that leaves the subject, or that names a correct option, is discarded. Each address can ask 20 times a minute, and the server makes at most 240 Gemini calls an hour; after that it uses the lab notes again. If the key is missing, the quota is used up, or the reply is unusable, the tutor falls back to the lab notes and, when those miss, a public encyclopedia. The tutor says so when a question will be sent to Google. The free Gemini tier can use that question text to improve Google's products, so leave the key blank for a study cohort unless that use is acceptable. The textbook group does not see the tutor.
+
 ### Dashboard (accounts, courses, enrollment)
 - **Accounts** — sign up or log in as a **student** or **teacher**. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie.
 - **Students** — browse the course catalog, enroll/leave courses, and see "My Courses".
@@ -168,7 +173,7 @@ shared/domain.ts          user, course, and enrollment types
 server/migrations/        numbered SQL files, applied once
 server/src/index.ts       starts the API
 server/src/seed.ts        development accounts and starter courses
-server/src/routes/        auth, courses, enrollments, study, researcher, tests, events, survey
+server/src/routes/        auth, courses, enrollments, study, researcher, tests, events, survey, tutor
 scripts/                  Python comparison of the exported test scores
 content/                  consent text, textbook materials, question banks, and the survey
 src/api/client.ts         typed fetch wrapper (cookie is sent, token is not read)

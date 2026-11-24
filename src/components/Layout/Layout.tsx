@@ -126,7 +126,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <Tutor />
+      {study.participant?.group === 'control' || (user?.role === 'student' && study.consentRequired) ? null : <Tutor />}
 
       <footer className="app-footer">
         Pixel Hills &middot; {t('nav.chemistry')} &middot; {t('nav.biology')} &middot; {t('nav.physics')} &middot; {t('nav.geography')}

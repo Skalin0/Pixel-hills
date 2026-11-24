@@ -8,6 +8,8 @@ The browser is a React application built with Vite. In development it runs on po
 
 The learning modules (periodic table, reaction lab, body explorer, physics simulations, and the Rwanda map) run in the browser. The study rules do not. Consent, group assignment, tests, the activity log, the survey, and the export are enforced by the API.
 
+The lab tutor is a `POST /api/tutor` call. The server refuses a test answer and a question that belongs to another subject before any model is called. When `GEMINI_API_KEY` is set, Gemini writes the explanation from the question, one earlier turn, and the closest lab notes. The key is not sent to the browser. A reply that leaves the subject or names a correct option is replaced. With no key, or when Gemini fails, the server uses the same lab notes and encyclopedia lookup the page used before. A student in the textbook group receives a short refusal and the model is not called. The tutor button is hidden for that group and on the consent page.
+
 A logged-out visitor can open the simulations. A logged-in control student cannot open the reaction lab, the body explorer, or physics: the API returns 403 `control_group` and the page shows the textbook materials instead. Teachers and researchers are not in a study group and can open the modules. Geography is not one of the gated modules.
 
 A production build can register a service worker (`public/sw.js`). It caches the app shell and same-origin files. It does not cache `/api`. Quiz answers wait in the browser until Submit reaches the server. One copy is kept per attempt. A second submit of a test the server already stored is rejected with 409 `already_submitted`, and the browser treats that as success.
@@ -130,6 +132,7 @@ All bodies are checked with zod. Unless noted, a missing or invalid session retu
 | POST | `/api/events` | student | Accept a batch. Repeated ids are ignored. |
 | GET | `/api/survey` | student | Locked, ready, or already submitted. |
 | POST | `/api/survey` | student | Store one response. |
+| POST | `/api/tutor` | anyone, except the textbook group | Explain the open subject. Rate-limited. A textbook-group student receives a refusal and the model is not called. |
 | GET | `/api/researcher/participants` | researcher | Anonymous ids, groups, consent. No names. |
 | GET | `/api/researcher/time-on-task` | researcher | Active milliseconds by module. |
 | GET | `/api/researcher/surveys` | researcher | Scores only. Comments stay out of this list. |
@@ -139,4 +142,4 @@ All bodies are checked with zod. Unless noted, a missing or invalid session retu
 | PUT | `/api/researcher/assignment` | researcher | Set random, or manual for one group. |
 | PATCH | `/api/researcher/participants/:participantId` | researcher | Move one participant. |
 
-Login and registration are rate-limited, and so are event batches.
+Login and registration are rate-limited, and so are event batches and tutor questions.

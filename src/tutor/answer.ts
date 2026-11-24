@@ -1,3 +1,4 @@
+import { asksForTestAnswer } from './guard'
 import type { FetchLike } from './lookup'
 import { lookupSubject, speakReference } from './lookup'
 import { labPassages, type Passage, type Subject } from './passages'
@@ -94,8 +95,24 @@ export function pageSubject(page: TutorPage): Subject | null {
   return null
 }
 
-function wantsTestAnswer(message: string): boolean {
-  return /answer key|correct (choice|answer|option)|which (choice|option) is (right|correct)|igisubizo|amahitamo nyayo/.test(message)
+export type TutorBoundary =
+  | { kind: 'hint' }
+  | { kind: 'test' }
+  | { kind: 'home' }
+  | { kind: 'off'; subject: Subject; other: Subject }
+  | { kind: 'open'; subject: Subject }
+
+/** Decides whether a question may be answered on this page. */
+export function tutorBoundary(message: string, page: TutorPage): TutorBoundary {
+  const text = message.trim().toLowerCase()
+  const subject = pageSubject(page)
+  if (!text) return { kind: 'hint' }
+  if (asksForTestAnswer(text)) return { kind: 'test' }
+  if (!subject) return { kind: 'home' }
+  const elsewhere = otherSubject(text, subject)
+  if (elsewhere && anchorHits(text, subject) === 0) return { kind: 'off', subject, other: elsewhere }
+  if (contentTokens(text).length === 0) return { kind: 'hint' }
+  return { kind: 'open', subject }
 }
 
 function speak(passage: Passage, lang: 'en' | 'rw'): string {
@@ -162,24 +179,43 @@ function line(copy: { en: string; rw: string }, lang: 'en' | 'rw'): string {
   return lang === 'rw' ? copy.rw : copy.en
 }
 
+export function pageHint(page: TutorPage, lang: 'en' | 'rw'): string {
+  return line(PAGE_HINT[page], lang)
+}
+
 type LocalReply = { kind: 'final'; text: string } | { kind: 'lookup'; subject: Subject }
 
-export function localReply(message: string, page: TutorPage, lang: 'en' | 'rw'): LocalReply {
-  const text = message.trim().toLowerCase()
-  if (!text) return { kind: 'final', text: line(PAGE_HINT[page], lang) }
-  if (wantsTestAnswer(text)) {
-    return {
-      kind: 'final',
-      text:
-        lang === 'rw'
-          ? 'Sinza gutanga igisubizo cy’ikizamini. Mbwira icyo ushaka gusobanukirwa, nzagufashe utekereza. Ni ikihe gitekerezo gihari?'
-          : 'I will not give a test answer. Tell me the idea you want to understand, and I will help you think it through. Which idea is it?',
-    }
-  }
+export function testRefusal(lang: 'en' | 'rw'): string {
+  return lang === 'rw'
+    ? 'Sinza gutanga igisubizo cy’ikizamini. Mbwira icyo ushaka gusobanukirwa, nzagufashe utekereza. Ni ikihe gitekerezo gihari?'
+    : 'I will not give a test answer. Tell me the idea you want to understand, and I will help you think it through. Which idea is it?'
+}
 
+/** Short lab notes the model may quote. Empty when the question shares no words with the notes. */
+export function groundingNotes(message: string, subject: Subject, lang: 'en' | 'rw', limit = 4): string[] {
+  const query = contentTokens(message)
+  if (query.length === 0) return []
+  return PASSAGES.filter((passage) => passage.subject === subject)
+    .map((passage) => ({ passage, score: scorePassage(query, passage) }))
+    .filter((item) => item.score.hits > 0)
+    .sort((a, b) => b.score.value - a.score.value)
+    .slice(0, limit)
+    .map(({ passage }) => {
+      const title = lang === 'rw' ? passage.titleRw : passage.title
+      const body = lang === 'rw' ? passage.bodyRw : passage.body
+      return `${title}. ${body}`.slice(0, 700)
+    })
+}
+
+export function localReply(message: string, page: TutorPage, lang: 'en' | 'rw'): LocalReply {
+  const boundary = tutorBoundary(message, page)
+  if (boundary.kind === 'hint') return { kind: 'final', text: line(PAGE_HINT[page], lang) }
+  if (boundary.kind === 'test') return { kind: 'final', text: testRefusal(lang) }
+  if (boundary.kind === 'off') return { kind: 'final', text: redirect(boundary.subject, boundary.other, lang) }
+
+  const text = message.trim().toLowerCase()
   const query = contentTokens(text)
-  const subject = pageSubject(page)
-  if (!subject) {
+  if (boundary.kind === 'home') {
     const guessed = guessedSubject(text)
     const passage = bestPassage(query, guessed)
     if (passage) return { kind: 'final', text: speak(passage, lang) }
@@ -187,15 +223,9 @@ export function localReply(message: string, page: TutorPage, lang: 'en' | 'rw'):
     return { kind: 'final', text: line(PAGE_HINT.home, lang) }
   }
 
-  const passage = bestPassage(query, subject)
+  const passage = bestPassage(query, boundary.subject)
   if (passage) return { kind: 'final', text: speak(passage, lang) }
-
-  const elsewhere = otherSubject(text, subject)
-  if (elsewhere && anchorHits(text, subject) === 0) {
-    return { kind: 'final', text: redirect(subject, elsewhere, lang) }
-  }
-  if (query.length === 0) return { kind: 'final', text: line(PAGE_HINT[page], lang) }
-  return { kind: 'lookup', subject }
+  return { kind: 'lookup', subject: boundary.subject }
 }
 
 export function tutorReply(message: string, page: TutorPage, lang: 'en' | 'rw'): string {

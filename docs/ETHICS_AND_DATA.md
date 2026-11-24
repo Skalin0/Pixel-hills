@@ -18,6 +18,8 @@ This note says what Pixel Hills stores for the study, how the analysis stays ano
 
 **Courses.** Course titles and enrollments belong to the classroom tools, not to the pre/post comparison. An enrollment is stored under the user id.
 
+**Tutor.** The question text is not stored in SQLite. When `GEMINI_API_KEY` is unset, the reply is built on this server from the lab notes and, if needed, Wikipedia. When the key is set, the server sends Google the question, the subject, the language, one earlier turn, and the closest lab notes. It does not send the name, the email, or the participant id. Google's free tier may use that text to improve Google's products. Leave the key unset for a study cohort unless that use is acceptable. The textbook group cannot open the tutor, and the server does not call the model for that group.
+
 The browser also keeps, on that device only, the language choice, a queue of unsent events, unsaved quiz answers, and at most one unsent test submission. Those values are not on the server until the request succeeds.
 
 ## How anonymity is maintained

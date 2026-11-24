@@ -23,7 +23,7 @@ const en = {
   'tutor.close': 'Close tutor',
   'tutor.send': 'Send',
   'tutor.placeholder': 'Ask about this subject',
-  'tutor.intro': 'Ask any question about the subject on this page. I answer from the lab notes, and if they do not cover it I check a public encyclopedia. Then I ask you something back. I will not give away a test answer.',
+  'tutor.intro': 'Ask any question about the subject on this page. I stay on that subject and I will not give a test answer. When this lab has a Gemini key, the question is sent to Google to write the reply.',
   'tutor.thinking': 'Looking that up…',
 
   'home.hero1': 'Stop reading about the reaction.',
