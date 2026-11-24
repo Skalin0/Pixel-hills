@@ -15,7 +15,9 @@ The API listens on `127.0.0.1` unless `HOST` is set. A public platform cannot re
 
 `NODE_ENV=production` marks the login cookie secure. The site then has to be served over HTTPS.
 
-`TRUST_PROXY=1` when a proxy (Caddy, nginx, Render, Railway) sits in front. Set it to `0` only if browsers connect to Node directly.
+`TRUST_PROXY=1` when a proxy (Caddy, nginx, Render, Railway) sits in front. Leave it unset when browsers connect to Node directly. Unset means off, because a trusted `X-Forwarded-For` header would let a visitor choose the address the rate limits count.
+
+`STUDY_JOIN_CODE` is the code students type on the consent page. In production the study stays closed until it is set. `TUTOR_CLASS_CODE` lets visitors who are not signed in use Gemini in the tutor; signed-in lab students and teachers do not need it.
 
 `CLIENT_ORIGIN` is the list of page origins allowed to call the API with cookies, separated by commas. If Node also serves the pages (`SERVE_STATIC=1`), set this to the public origin, for example `https://study.example.com`.
 

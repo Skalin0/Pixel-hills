@@ -25,6 +25,8 @@ export interface AppOptions {
   trustProxy: boolean
   contentDir?: string
   eventRateLimit?: number
+  eventCapPerParticipant?: number
+  studyJoinCode?: string | null
   tutor?: TutorRouteOptions
 }
 
@@ -68,10 +70,13 @@ export function createApp(options: AppOptions): Express {
     options.contentDir ?? join(dirname(fileURLToPath(import.meta.url)), '../../content')
   app.use('/api/courses', coursesRouter(options.db, options.jwtSecret))
   app.use('/api/enrollments', enrollmentsRouter(options.db, options.jwtSecret))
-  app.use('/api/study', studyRouter(options.db, options.jwtSecret, contentDir))
+  app.use('/api/study', studyRouter(options.db, options.jwtSecret, contentDir, options.studyJoinCode))
   app.use('/api/researcher', researcherRouter(options.db, options.jwtSecret))
   app.use('/api/tests', testsRouter(options.db, options.jwtSecret, contentDir))
-  app.use('/api/events', eventsRouter(options.db, options.jwtSecret, options.eventRateLimit ?? 60))
+  app.use(
+    '/api/events',
+    eventsRouter(options.db, options.jwtSecret, options.eventRateLimit ?? 30, options.eventCapPerParticipant ?? 20_000),
+  )
   app.use('/api/survey', surveyRouter(options.db, options.jwtSecret, contentDir))
   app.use(
     '/api/tutor',

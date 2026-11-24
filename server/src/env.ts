@@ -8,6 +8,8 @@ export interface ServerEnv {
   trustProxy: boolean
   clientOrigins: string[]
   secureCookies: boolean
+  /** A code students type to join the study. Null closes enrollment; undefined leaves it open for development. */
+  studyJoinCode: string | null | undefined
 }
 
 export interface DemoAccount {
@@ -52,14 +54,22 @@ export function readServerEnv(): ServerEnv {
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0)
 
+  const production = process.env.NODE_ENV === 'production'
+  const joinCode = process.env.STUDY_JOIN_CODE?.trim() ?? ''
+  if (joinCode && joinCode.length < 6) {
+    throw new Error('STUDY_JOIN_CODE must be at least 6 characters.')
+  }
+
   return {
     jwtSecret,
     databasePath: process.env.DATABASE_PATH?.trim() || './data/pixel-hills.sqlite',
     port: parsePort(process.env.PORT),
     bcryptRounds: parseRounds(process.env.BCRYPT_ROUNDS),
-    trustProxy: (process.env.TRUST_PROXY ?? '1') === '1',
+    // Only a proxy in front of Node may set the client address. Off unless asked for.
+    trustProxy: process.env.TRUST_PROXY?.trim() === '1',
     clientOrigins: origins,
-    secureCookies: process.env.NODE_ENV === 'production',
+    secureCookies: production,
+    studyJoinCode: joinCode || (production ? null : undefined),
   }
 }
 

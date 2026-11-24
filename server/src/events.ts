@@ -65,11 +65,21 @@ function eventTime(timestamp: number, now: number): number {
   return timestamp
 }
 
+export function countParticipantEvents(db: Sqlite, participantId: string): number {
+  const row = asRecord(db.prepare('SELECT COUNT(*) AS count FROM events WHERE participant_id = ?').get(participantId))
+  return typeof row.count === 'number' ? row.count : 0
+}
+
+/**
+ * `room` is how many more rows this participant may store. Events past it are
+ * reported as rejected, so the browser drops them instead of retrying forever.
+ */
 export function ingestEvents(
   db: Sqlite,
   participantId: string,
   body: unknown,
   now = Date.now(),
+  room = Number.POSITIVE_INFINITY,
 ): IngestResult {
   const batch = z.object({ events: z.array(incomingSchema).min(1).max(40) }).parse(body)
   const insert = db.prepare(
@@ -79,14 +89,16 @@ export function ingestEvents(
   const acceptedIds: string[] = []
   const rejectedIds: string[] = []
 
+  let left = room
   const run = db.transaction(() => {
     for (const event of batch.events) {
       const payloadSchema = payloadByType[event.type]
       const payload = payloadSchema.safeParse(event.payload)
-      if (!payload.success) {
+      if (!payload.success || left <= 0) {
         rejectedIds.push(event.id)
         continue
       }
+      left -= 1
       insert.run(
         event.id,
         participantId,

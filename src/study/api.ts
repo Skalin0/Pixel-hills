@@ -13,6 +13,7 @@ export interface ConsentForm {
   version: string
   title: string
   paragraphs: string[]
+  joinCode: 'none' | 'required' | 'closed'
 }
 
 export interface StudyMaterials {
@@ -102,13 +103,14 @@ export async function fetchConsentForm(): Promise<ConsentForm> {
   ) {
     throw new ApiError(500, 'The consent form could not be read.')
   }
-  return { version: data.version, title: data.title, paragraphs: data.paragraphs }
+  const joinCode = data.joinCode === 'required' || data.joinCode === 'closed' ? data.joinCode : 'none'
+  return { version: data.version, title: data.title, paragraphs: data.paragraphs, joinCode }
 }
 
-export async function acceptConsent(version: string): Promise<ParticipantSelf> {
+export async function acceptConsent(version: string, joinCode?: string): Promise<ParticipantSelf> {
   const data = await apiRequest('/api/study/consent', {
     method: 'POST',
-    body: JSON.stringify({ version }),
+    body: JSON.stringify(joinCode ? { version, joinCode } : { version }),
   })
   if (!isRecord(data)) throw new ApiError(500, 'The server sent an unexpected participant.')
   return parseParticipant(data.participant)

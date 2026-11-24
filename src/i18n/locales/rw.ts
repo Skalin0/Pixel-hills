@@ -24,8 +24,17 @@ const rw: Record<MessageKey, string> = {
   'tutor.close': 'Funga umwigisha',
   'tutor.send': 'Ohereza',
   'tutor.placeholder': 'Baza kuri iri somo',
-  'tutor.intro': 'Baza ikibazo cyose kijyanye n’isomo riri kuri iyi paji. Nsaba iryo somo gusa, kandi sinza gutanga igisubizo cy’ikizamini. Iyo laboratwari ifite urufunguzo rwa Gemini, ikibazo cyoherezwa Google kugira ngo yandike igisubizo.',
+  'tutor.intro': 'Baza ikibazo cyose kijyanye n’isomo riri kuri iyi paji. Nsaba iryo somo gusa, kandi sinza gutanga igisubizo cy’ikizamini. Niwandika kode y’ishuri uhawe n’umwarimu, ikibazo cyawe cyoherezwa Gemini ya Google kugira ngo yandike igisubizo.',
   'tutor.thinking': 'Ndamushakisha…',
+  'tutor.code': 'Kode y’ishuri',
+  'tutor.codeHint': 'Uyihabwa n’umwarimu',
+  'tutor.codeSave': 'Bika',
+  'tutor.codeClear': 'Siba',
+  'tutor.codeNeeded': 'Andika kode y’ishuri uhawe n’umwarimu kugira ngo Gemini igusubize birambuye. Utayifite, nsubiza nkoresheje inyandiko za laboratwari.',
+  'tutor.codeWrong': 'Iyo kode y’ishuri ntiyemewe, ni yo mpamvu nasubije nkoresheje inyandiko za laboratwari.',
+  'tutor.codeSaved': 'Kode y’ishuri yabitswe. Ikibazo gikurikira kizayikoresha.',
+  'tutor.fromGemini': 'Gemini',
+  'tutor.fromNotes': 'Inyandiko za laboratwari',
 
   'home.hero1': 'Reka gusoma imihurire gusa.',
   'home.hero2': 'Yirebe ikora.',
@@ -231,6 +240,9 @@ const rw: Record<MessageKey, string> = {
   'consent.agree': 'Ndemera',
   'consent.decline': 'Wange',
   'consent.note': 'Ntushobora gukomeza ubushakashatsi utabyanze. Kwanga bigusohora.',
+  'consent.code': 'Kode y’ubushakashatsi',
+  'consent.codeHint': 'Uyihabwa n’umwarimu',
+  'consent.closed': 'Ubushakashatsi ntibufunguye kuri uru rubuga. Baza umwarimu aho wabwinjiramo.',
 }
 
 export default rw

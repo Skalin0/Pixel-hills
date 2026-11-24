@@ -20,9 +20,11 @@ const app = createApp({
   clientOrigins: env.clientOrigins,
   authRateLimit: 20,
   trustProxy: env.trustProxy,
+  studyJoinCode: env.studyJoinCode,
   tutor: {
     apiKey: process.env.GEMINI_API_KEY?.trim() ?? '',
     model: geminiModelName(process.env.GEMINI_MODEL),
+    classCode: process.env.TUTOR_CLASS_CODE?.trim() ?? '',
   },
 })
 

@@ -23,8 +23,17 @@ const en = {
   'tutor.close': 'Close tutor',
   'tutor.send': 'Send',
   'tutor.placeholder': 'Ask about this subject',
-  'tutor.intro': 'Ask any question about the subject on this page. I stay on that subject and I will not give a test answer. When this lab has a Gemini key, the question is sent to Google to write the reply.',
+  'tutor.intro': 'Ask any question about the subject on this page. I stay on that subject and I will not give a test answer. If you enter a class code from your teacher, your question is sent to Google’s Gemini to write the reply.',
   'tutor.thinking': 'Looking that up…',
+  'tutor.code': 'Class code',
+  'tutor.codeHint': 'From your teacher',
+  'tutor.codeSave': 'Save',
+  'tutor.codeClear': 'Remove',
+  'tutor.codeNeeded': 'Enter the class code from your teacher for fuller answers from Gemini. Without it I answer from the lab notes.',
+  'tutor.codeWrong': 'That class code was not accepted, so I answered from the lab notes.',
+  'tutor.codeSaved': 'Class code saved. Your next question will use it.',
+  'tutor.fromGemini': 'Gemini',
+  'tutor.fromNotes': 'Lab notes',
 
   'home.hero1': 'Stop reading about the reaction.',
   'home.hero2': 'Watch it happen.',
@@ -230,6 +239,9 @@ const en = {
   'consent.agree': 'I agree',
   'consent.decline': 'Decline',
   'consent.note': 'You cannot continue in the study without agreeing. Decline logs you out.',
+  'consent.code': 'Study code',
+  'consent.codeHint': 'From your teacher',
+  'consent.closed': 'The study is not open on this site. Ask your teacher where to join it.',
 } as const
 
 export type MessageKey = keyof typeof en

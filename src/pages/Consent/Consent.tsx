@@ -11,6 +11,7 @@ export default function Consent() {
   const navigate = useNavigate()
   const [form, setForm] = useState<ConsentForm | null>(null)
   const [agreed, setAgreed] = useState(false)
+  const [joinCode, setJoinCode] = useState('')
   const [error, setError] = useState<string | null>(study.error)
   const [busy, setBusy] = useState(false)
 
@@ -28,14 +29,18 @@ export default function Consent() {
     }
   }, [])
 
+  const closed = form?.joinCode === 'closed'
+  const needsCode = form?.joinCode === 'required'
+  const ready = Boolean(form) && agreed && !closed && (!needsCode || joinCode.trim().length > 0)
+
   const accept = (event: FormEvent) => {
     event.preventDefault()
-    if (!form || !agreed || busy) return
+    if (!form || !ready || busy) return
     setBusy(true)
     setError(null)
     void (async () => {
       try {
-        await acceptConsent(form.version)
+        await acceptConsent(form.version, needsCode ? joinCode.trim() : undefined)
         await reloadStudy()
         navigate('/dashboard')
       } catch (err) {
@@ -66,9 +71,22 @@ export default function Consent() {
           />
           <span>{t('consent.agreeCheck')}</span>
         </label>
+        {needsCode && (
+          <label className="consent-code">
+            <span>{t('consent.code')}</span>
+            <input
+              value={joinCode}
+              onChange={(event) => setJoinCode(event.target.value)}
+              autoComplete="off"
+              maxLength={64}
+              placeholder={t('consent.codeHint')}
+            />
+          </label>
+        )}
+        {closed && <p className="form-error">{t('consent.closed')}</p>}
         {error && <p className="form-error">{error}</p>}
         <div className="consent-actions">
-          <button type="submit" className="auth-submit" disabled={!form || !agreed || busy}>
+          <button type="submit" className="auth-submit" disabled={!ready || busy}>
             {t('consent.agree')}
           </button>
           <button type="button" className="consent-decline" onClick={decline} disabled={busy}>

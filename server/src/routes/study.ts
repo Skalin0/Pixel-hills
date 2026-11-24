@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import rateLimit from 'express-rate-limit'
+import { codesMatch } from '../../../shared/codes.ts'
 import type { Sqlite } from '../db.ts'
 import { readConsentForm, readStudyMaterials, isStudyModule, ContentError } from '../content.ts'
 import { asyncHandler, currentUser, requireAuth, requireRole, routeParam } from '../http.ts'
@@ -16,7 +18,15 @@ import { z } from 'zod'
 
 const acceptSchema = z.object({
   version: z.string().trim().min(1).max(40),
+  joinCode: z.string().trim().max(64).optional(),
 })
+
+type JoinRule = 'none' | 'required' | 'closed'
+
+function joinRule(joinCode: string | null | undefined): JoinRule {
+  if (joinCode === undefined) return 'none'
+  return joinCode === null ? 'closed' : 'required'
+}
 
 function contentFailure(res: { status: (code: number) => { json: (body: unknown) => void } }, err: unknown): boolean {
   if (err instanceof ContentError) {
@@ -26,15 +36,28 @@ function contentFailure(res: { status: (code: number) => { json: (body: unknown)
   return false
 }
 
-export function studyRouter(db: Sqlite, jwtSecret: string, contentDir: string): Router {
+export function studyRouter(
+  db: Sqlite,
+  jwtSecret: string,
+  contentDir: string,
+  joinCode?: string | null,
+): Router {
   const router = Router()
+  const consentLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => `user:${currentUser(req).id}`,
+    message: { error: 'Too many tries. Wait a few minutes and try again.' },
+  })
 
   router.get(
     '/consent-form',
     requireAuth(db, jwtSecret),
     (_req, res) => {
       try {
-        res.json(readConsentForm(contentDir))
+        res.json({ ...readConsentForm(contentDir), joinCode: joinRule(joinCode) })
       } catch (err) {
         if (!contentFailure(res, err)) throw err
       }
@@ -79,8 +102,20 @@ export function studyRouter(db: Sqlite, jwtSecret: string, contentDir: string): 
     '/consent',
     requireAuth(db, jwtSecret),
     requireRole('student'),
+    consentLimit,
     asyncHandler(async (req, res) => {
       const body = acceptSchema.parse(req.body)
+      // A student already in the study is re-accepting a new form version and keeps their place.
+      if (!findParticipantByUser(db, currentUser(req).id)) {
+        if (joinCode === null) {
+          res.status(403).json({ error: 'The study is not open on this site.', code: 'study_closed' })
+          return
+        }
+        if (joinCode !== undefined && !codesMatch(body.joinCode ?? '', joinCode)) {
+          res.status(403).json({ error: 'That study code is not right. Ask your teacher for it.', code: 'join_code' })
+          return
+        }
+      }
       let version: string
       try {
         version = readConsentForm(contentDir).version
