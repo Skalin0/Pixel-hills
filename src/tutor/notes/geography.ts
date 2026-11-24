@@ -1,7 +1,92 @@
-import type { Passage } from '../passages'
+import { note } from './note'
 
-/** Tutor notes for the geography labs. */
-export const geographyLabNotes: Passage[] = []
+/** Tutor notes for the geography labs. Plain strings only: the server and the hosted tutor both import this file. */
+export const geographyLabNotes = [
+  note(
+    'geography',
+    '3D terrain of Rwanda',
+    'Imisozi y’u Rwanda mu 3D',
+    'Rwanda is a highland country. Lake Kivu’s surface is about 1,460 m, Kigali is near 1,500 m, and Karisimbi reaches 4,507 m. The hills look flat on a true-scale model because the country is more than 200 km across. Stretching the heights makes the shape easier to see and does not change the metres. West of the Congo–Nile ridge, rain runs to Lake Kivu and the Congo. East of it, rain runs toward the Nile.',
+    'U Rwanda ni igihugu cy’imisozi. Kivu iri hafi m 1,460, Kigali hafi m 1,500, Karisimbi igera m 4,507. Imisozi igasa y’isanzure ku gipimo nyacyo kuko igihugu kirenze km 200. Gukura uburebure bituma imiterere iboneka, ntibihindura metero. Iburengerazuba bw’umusozi wa Kongo na Nilu, imvura ijya i Kivu no muri Kongo. Iburasirazuba, imvura ijya mu Nilu.',
+    'Why do the hills look flat until you stretch the 3D map?',
+    'Kuki imisozi igasa y’isanzure kugeza usunika ikarita ya 3D?',
+    ['terrain', 'relief', 'karisimbi', 'divide', 'basin', 'ubutumburuke', 'umusozi'],
+  ),
+  note(
+    'geography',
+    'Population census',
+    'Ibarura ry’abaturage',
+    'The census of 15 August 2022 counted 13,246,394 people. About 3.7 million lived in towns and about 5.0 million were under 15. Gasabo is the most populous district. Density is people divided by area. Percent growth from 2012 to 2022 is not the same as the number of new people: a smaller district can lead the percent while Kigali adds more people. Areas used on the map include lake water inside a district.',
+    'Ibarura ryo ku wa 15 Kanama 2022 ribaruye abantu 13,246,394. Hafi miliyoni 3.7 baba mu mijyi, na hafi miliyoni 5.0 bari munsi y’imyaka 15. Gasabo ni akarere k’abaturage benshi. Ubwuzurane ni abaturage bagabanyijemo ubuso. Kwiyongera ku ijana kuva 2012 kugeza 2022 si uko nyine n’umubare w’abantu bashya.',
+    'How many people did the 2022 census count in Rwanda?',
+    'Ibarura rya 2022 ribaruye abantu bangahe mu Rwanda?',
+    ['census', 'population', 'density', 'gasabo', 'abaturage', 'ibarura', 'ubwuzurane'],
+  ),
+  note(
+    'geography',
+    'Rain and the four seasons',
+    'Imvura n’ibihe bine',
+    'Rwanda has four seasons. Urugaryi is the short dry season, roughly January and February. Itumba is the long rains, March to May. Icyi is the long dry season, June to August, which is why July is so dry in Kigali. Umuhindo is the short rains, September to December. The edges shift a little from year to year. Nyagatare is drier than the stations by Lake Kivu. Kamembe has rainfall normals but no published temperature normal.',
+    'U Rwanda rufite ibihe bine. Urugaryi ni izuba rigufi, hafi Mutarama na Gashyantare. Itumba ni imvura y’igihe kirekire, Werurwe kugeza Gicurasi. Icyi ni izuba ry’igihe kirekire, Kamena kugeza Kanama, ni yo mpamvu Nyakanga ikiruhije i Kigali. Umuhindo ni imvura y’igihe kigufi, Nzeli kugeza Ukuboza. Nyagatare ikiruhira ibirombe bya Kivu.',
+    'Why is July dry in Kigali?',
+    'Kuki Nyakanga ikiruhije i Kigali?',
+    ['rainfall', 'temperature', 'itumba', 'icyi', 'urugaryi', 'umuhindo', 'imvura', 'season'],
+  ),
+  note(
+    'geography',
+    'Farming in Season A',
+    'Uburimi mu gihembwe A',
+    'Season A runs from September to February. In Season A 2026 the national totals included about 1.33 million tonnes of banana, 676 thousand tonnes of sweet potato, 492 thousand tonnes of Irish potato and 489 thousand tonnes of maize. Irish potato is concentrated on the cool volcanic soils of Nyabihu, Rubavu and Musanze. Maize and banana are strong in the east, including Nyagatare and Gatsibo. Tea is an export crop and is shown by factory, not by tonnes in that survey.',
+    'Igihembwe A gitangira muri Nzeli kigera muri Gashyantare. Mu gihembwe A 2026 u Rwanda rwari hafi toni miliyoni 1.33 z’ibitoki, toni 676,000 z’ibijumba, toni 492,000 z’ibirayi na toni 489,000 z’ibigori. Ibirayi biri ku butaka bukonje bw’ibirunga, i Nyabihu, Rubavu na Musanze. Ibigori n’ibitoki bikunda iburasirazuba, harimo Nyagatare na Gatsibo. Icyayi ni igihingwa cyo kohereza mu mahanga.',
+    'Where is Irish potato grown in Rwanda?',
+    'Ibirayi bihingwa he mu Rwanda?',
+    ['maize', 'banana', 'potato', 'cassava', 'tea', 'farming', 'ibirayi', 'ibigori', 'ibitoki', 'icyayi', 'uburimi'],
+  ),
+  note(
+    'geography',
+    'Minerals and electricity',
+    'Amabuye y’agaciro n’amashanyarazi',
+    'In 2024 Rwanda produced 6,485 tonnes of cassiterite concentrate, about 4,100 tonnes of tin metal, 2,741 tonnes of wolframite concentrate, and about 1,300 tonnes of coltan concentrate. Rutongo and Musha mine cassiterite. Nyakabingo mines wolframite. Concentrate is not pure metal: cassiterite is about 63% tin. At the end of June 2024 installed electricity capacity was 406 MW. Large plants include Nyabarongo I (28 MW, hydro), Shema Power Lake Kivu (56 MW, methane), KivuWatt (26 MW, methane), Hakan (70 MW, peat) and Gishoma (15 MW, peat). Rusumo Falls contributes about 26.7 MW as Rwanda’s share.',
+    'Muri 2024 u Rwanda rwakuye toni 6,485 za kasiterite, hafi toni 4,100 za tin, toni 2,741 za wolframite, na hafi toni 1,300 za coltan. Rutongo na Musha bacukura kasiterite. Nyakabingo icukura wolframite. Concentrate si icyuma cyonyine: kasiterite ni hafi 63% tin. Ku iherezo rya Kamena 2024 ubushobozi bw’amashanyarazi bwari MW 406. Nyabarongo I ni MW 28 z’amazi, Shema Power Lake Kivu ni MW 56 za metani, KivuWatt ni MW 26, Hakan ni MW 70 za peat, Gishoma ni MW 15.',
+    'What is the difference between cassiterite and tin metal?',
+    'Kasiterite itandukanye n’icyuma cya tin ite?',
+    ['cassiterite', 'wolframite', 'coltan', 'tin', 'methane', 'peat', 'hydro', 'electricity', 'megawatt', 'rutongo', 'nyakabingo'],
+  ),
+  note(
+    'geography',
+    'Virunga volcanoes and the 2008 earthquake',
+    'Ibirunga bya Virunga n’inyoteri ya 2008',
+    'Karisimbi is the highest summit at 4,507 m. Muhabura, Bisoke, Sabyinyo and Gahinga are the other volcanoes on the Rwandan side. Bisoke last erupted in 1957. Nyiragongo and Nyamuragira are active in the DRC. Nyiragongo sent lava into Goma in January 2002 and on 22 May 2021. On 3 February 2008 at 09:34 a magnitude 5.9 earthquake struck under the south of Lake Kivu, about 20 km north of Rusizi. Shaking is stronger near the epicentre. A classroom sketch is not a warning: depth, rock and buildings also matter.',
+    'Karisimbi ni umusozi muremure, m 4,507. Muhabura, Bisoke, Sabyinyo na Gahinga ni ibindi birunga ku ruhande rw’u Rwanda. Bisoke yaravumbuye bwa nyuma muri 1957. Nyiragongo na Nyamuragira birakora muri DRC. Nyiragongo yohereje lava i Goma muri Mutarama 2002 no ku wa 22 Gicurasi 2021. Ku wa 3 Gashyantare 2008 saa 09:34 inyoteri ya 5.9 yagoye munsi y’amajyepfo ya Kivu, hafi km 20 mu majyaruguru ya Rusizi. Kunyeganyega birakomera hafi y’icibwa.',
+    'Which Virunga volcano is active, and where was the 2008 earthquake?',
+    'Ni ikihe kirunga cya Virunga gikora, kandi inyoteri ya 2008 yabereye he?',
+    ['volcano', 'earthquake', 'nyiragongo', 'nyamuragira', 'bisoke', 'karisimbi', 'lava', 'epicentre', 'ikirunga', 'inyoteri', 'ibirunga'],
+  ),
+]
 
 /** Lower-case words that mark a question as geography, added to the tutor's subject check. */
-export const geographyAnchors: string[] = []
+export const geographyAnchors: string[] = [
+  'census',
+  'population',
+  'density',
+  'rainfall',
+  'itumba',
+  'icyi',
+  'urugaryi',
+  'umuhindo',
+  'cassiterite',
+  'wolframite',
+  'coltan',
+  'methane',
+  'peat',
+  'earthquake',
+  'nyiragongo',
+  'karisimbi',
+  'farming',
+  'maize',
+  'ibirayi',
+  'ibigori',
+  'inyoteri',
+  'abaturage',
+  'imvura',
+]

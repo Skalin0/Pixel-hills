@@ -28,6 +28,12 @@
 - **Province, district, and sector explorer** — browse the five provinces, then a district, then a sector. The notes are for class: neighbours, relief, climate, the Nile and Congo basins, and what people grow or do.
 - **Lesson cards** — primary and secondary checks on place, water, administration, livelihoods, and ecosystems. Each card hides the answer until the student asks for it.
 - **Past landscapes** — five eras of the same west-to-east slice: the old Kibaran rocks, a worn plateau, the opening of the Albertine Rift, the growth of the Virunga volcanoes, and the land on today’s map. Ages are approximate. Each era has a check question.
+- **3D terrain** — a relief model you can turn. If the browser has no WebGL, the same view falls back to a flat shaded-relief map. A west–east and a north–south profile read height, water, and the Congo–Nile divide off the elevation grid.
+- **Population** — the 30 districts coloured by the 2002, 2012, or 2022 census: people, people per km², or percent growth.
+- **Rain and temperature** — monthly normals for six stations, with Rwanda’s four seasons.
+- **Farming** — Season A 2026 production by district, plus tea factories.
+- **Resources** — 2024 cassiterite, wolframite, and coltan; example power plants; Lake Kivu, Nyungwe, the Volcanoes park, and Akagera.
+- **Volcanoes and earthquakes** — the Virunga summits, including Nyiragongo across the border, and a classroom sketch of the 3 February 2008 magnitude 5.9 Lake Kivu earthquake. The rings are not a warning.
 
 ### Lab tutor
 The tutor sits on every lab page except the textbook-only study group. It answers the subject that is open: chemistry, biology, physics, or the geography of Rwanda. On the home page it asks which lab to open. It will not give a pre-test, post-test, or multiple-choice answer.
