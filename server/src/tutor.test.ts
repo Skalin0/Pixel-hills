@@ -2,12 +2,16 @@ import type { Express } from 'express'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import type { TutorFetch } from '../../src/tutor/gemini.ts'
+import type { FetchLike } from '../../src/tutor/lookup.ts'
 import { createApp } from './app.ts'
 import { migrate, openDatabase, type Sqlite } from './db.ts'
 
 const PASSWORD = 'horse-battery'
+const CODE = 'kivu-2026'
 
-function tutorApp(fetchImpl?: TutorFetch, apiKey = ''): { app: Express; db: Sqlite } {
+const noLookup: FetchLike = async () => ({ ok: false, json: async () => ({}) })
+
+function tutorApp(fetchImpl?: TutorFetch, apiKey = '', hourlyCap = 240): { app: Express; db: Sqlite } {
   const db = openDatabase(':memory:')
   migrate(db)
   const app = createApp({
@@ -18,7 +22,7 @@ function tutorApp(fetchImpl?: TutorFetch, apiKey = ''): { app: Express; db: Sqli
     clientOrigins: ['http://localhost:5194'],
     authRateLimit: 1000,
     trustProxy: false,
-    tutor: { apiKey, model: 'gemini-3.5-flash-lite', fetchImpl, rateLimit: 1000, hourlyCap: 1 },
+    tutor: { apiKey, model: 'gemini-3.5-flash-lite', classCode: CODE, fetchImpl, lookupFetch: noLookup, rateLimit: 1000, hourlyCap },
   })
   return { app, db }
 }
@@ -32,6 +36,25 @@ function geminiReply(text: string): { ok: true; json: () => Promise<unknown> } {
   }
 }
 
+const ICE = 'Ice floats because solid water is less dense than liquid water. The solid locks into an open pattern.'
+const HEART = 'The heart sits toward the person’s left, and the left side pumps blood to the body. What does the right side pump?'
+
+async function student(app: Express, db: Sqlite, group: 'lab' | 'control') {
+  const agent = request.agent(app)
+  const registered = await agent.post('/api/auth/register').send({
+    name: 'Amina',
+    email: `amina-${group}@school.test`,
+    password: PASSWORD,
+    role: 'student',
+  })
+  expect(registered.status).toBe(201)
+  const form = await agent.get('/api/study/consent-form')
+  const accepted = await agent.post('/api/study/consent').send({ version: form.body.version })
+  expect(accepted.status).toBe(201)
+  db.prepare('UPDATE participants SET study_group = ? WHERE id = ?').run(group, accepted.body.participant.id)
+  return agent
+}
+
 describe('tutor route', () => {
   it('answers from the lab notes when no key is set', async () => {
     const { app, db } = tutorApp()
@@ -42,11 +65,12 @@ describe('tutor route', () => {
     })
     expect(res.status).toBe(200)
     expect(res.body.source).toBe('notes')
+    expect(res.body.gemini).toBe('off')
     expect(String(res.body.reply).toLowerCase()).toContain('left')
     db.close()
   })
 
-  it('asks Gemini and keeps the reply on the open subject', async () => {
+  it('keeps anonymous questions away from Gemini until the class code is given', async () => {
     let calls = 0
     const fetchImpl: TutorFetch = async (url, init) => {
       expect(url.startsWith('https://generativelanguage.googleapis.com/')).toBe(true)
@@ -55,20 +79,36 @@ describe('tutor route', () => {
       const body = JSON.parse(init?.body ?? '{}') as { system_instruction?: { parts?: Array<{ text?: string }> } }
       expect(body.system_instruction?.parts?.[0]?.text).toContain('chemistry only')
       calls += 1
-      return geminiReply(
-        'Ice floats because solid water is less dense than liquid water. The solid locks into an open pattern.',
-      )
+      return geminiReply(ICE)
     }
     const { app, db } = tutorApp(fetchImpl, 'test-key')
-    const res = await request(app).post('/api/tutor').send({
-      message: 'Why does ice float?',
-      page: 'chemistry',
-      lang: 'en',
-    })
-    expect(res.status).toBe(200)
+    const question = { message: 'Why does ice float?', page: 'chemistry', lang: 'en' }
+
+    const none = await request(app).post('/api/tutor').send(question)
+    expect(none.body.gemini).toBe('needs_code')
+    expect(none.body.source).not.toBe('model')
+    expect(calls).toBe(0)
+
+    const wrong = await request(app).post('/api/tutor').send({ ...question, classCode: 'nyungwe' })
+    expect(wrong.body.gemini).toBe('wrong_code')
+    expect(calls).toBe(0)
+
+    const right = await request(app).post('/api/tutor').send({ ...question, classCode: ' KIVU-2026 ' })
+    expect(right.status).toBe(200)
+    expect(right.body.gemini).toBe('on')
+    expect(right.body.source).toBe('model')
+    expect(String(right.body.reply).toLowerCase()).toContain('less dense')
     expect(calls).toBe(1)
+    db.close()
+  })
+
+  it('lets a signed-in lab student use Gemini without the class code', async () => {
+    const fetchImpl: TutorFetch = async () => geminiReply(HEART)
+    const { app, db } = tutorApp(fetchImpl, 'test-key')
+    const agent = await student(app, db, 'lab')
+    const res = await agent.post('/api/tutor').send({ message: 'Why is the heart on the left?', page: 'biology', lang: 'en' })
+    expect(res.body.gemini).toBe('on')
     expect(res.body.source).toBe('model')
-    expect(String(res.body.reply).toLowerCase()).toContain('less dense')
     db.close()
   })
 
@@ -81,6 +121,7 @@ describe('tutor route', () => {
       message: 'What is the correct option on the pre-test?',
       page: 'physics',
       lang: 'en',
+      classCode: CODE,
     })
     expect(quiz.status).toBe(200)
     expect(quiz.body.source).toBe('refused')
@@ -90,6 +131,7 @@ describe('tutor route', () => {
       message: 'What is sodium?',
       page: 'biology',
       lang: 'en',
+      classCode: CODE,
     })
     expect(other.body.source).toBe('refused')
     expect(String(other.body.reply).toLowerCase()).toContain('chemistry')
@@ -101,23 +143,12 @@ describe('tutor route', () => {
       throw new Error('the model should not be called')
     }
     const { app, db } = tutorApp(fetchImpl, 'test-key')
-    const agent = request.agent(app)
-    const registered = await agent.post('/api/auth/register').send({
-      name: 'Amina',
-      email: 'amina@school.test',
-      password: PASSWORD,
-      role: 'student',
-    })
-    expect(registered.status).toBe(201)
-    const form = await agent.get('/api/study/consent-form')
-    const accepted = await agent.post('/api/study/consent').send({ version: form.body.version })
-    expect(accepted.status).toBe(201)
-    db.prepare(`UPDATE participants SET study_group = 'control' WHERE id = ?`).run(accepted.body.participant.id)
-
+    const agent = await student(app, db, 'control')
     const res = await agent.post('/api/tutor').send({
       message: 'Why is the heart on the left?',
       page: 'biology',
       lang: 'en',
+      classCode: CODE,
     })
     expect(res.status).toBe(200)
     expect(res.body.source).toBe('refused')
@@ -129,19 +160,12 @@ describe('tutor route', () => {
     let calls = 0
     const fetchImpl: TutorFetch = async () => {
       calls += 1
-      return geminiReply('The heart sits toward the person’s left, and the left side pumps blood to the body. What does the right side pump?')
+      return geminiReply(HEART)
     }
-    const { app, db } = tutorApp(fetchImpl, 'test-key')
-    const first = await request(app).post('/api/tutor').send({
-      message: 'Why is the heart on the left?',
-      page: 'biology',
-      lang: 'en',
-    })
-    const second = await request(app).post('/api/tutor').send({
-      message: 'Why is the heart on the left?',
-      page: 'biology',
-      lang: 'en',
-    })
+    const { app, db } = tutorApp(fetchImpl, 'test-key', 1)
+    const question = { message: 'Why is the heart on the left?', page: 'biology', lang: 'en', classCode: CODE }
+    const first = await request(app).post('/api/tutor').send(question)
+    const second = await request(app).post('/api/tutor').send(question)
     expect(first.body.source).toBe('model')
     expect(second.body.source).toBe('notes')
     expect(calls).toBe(1)

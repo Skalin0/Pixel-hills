@@ -7,6 +7,7 @@ export interface TutorFetchInit {
 
 export type TutorFetch = (input: string, init?: TutorFetchInit) => Promise<{
   ok: boolean
+  status?: number
   json: () => Promise<unknown>
 }>
 
@@ -63,7 +64,7 @@ export async function geminiText(
         system_instruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: {
-          maxOutputTokens: 512,
+          maxOutputTokens: 1024,
           responseMimeType: 'application/json',
           responseSchema: {
             type: 'OBJECT',
@@ -73,7 +74,7 @@ export async function geminiText(
             },
             required: ['decision', 'text'],
           },
-          thinkingConfig: { thinkingLevel: 'LOW' },
+          thinkingConfig: { thinkingLevel: 'MINIMAL' },
         },
         safetySettings: [
           { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
@@ -84,10 +85,15 @@ export async function geminiText(
       }),
       signal: controller.signal,
     })
-    if (!response.ok) return null
+    if (!response.ok) {
+      console.warn(`gemini request failed with status ${response.status ?? 'unknown'}`)
+      return null
+    }
     const text = textFrom(await response.json())
+    if (text.length === 0) console.warn('gemini returned no text')
     return text.length > 0 ? text : null
-  } catch {
+  } catch (err) {
+    console.warn(`gemini request failed: ${err instanceof Error ? err.name : 'unknown error'}`)
     return null
   } finally {
     clearTimeout(timer)

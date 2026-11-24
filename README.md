@@ -32,7 +32,12 @@
 ### Lab tutor
 The tutor sits on every lab page except the textbook-only study group. It answers the subject that is open: chemistry, biology, physics, or the geography of Rwanda. On the home page it asks which lab to open. It will not give a pre-test, post-test, or multiple-choice answer.
 
-With `GEMINI_API_KEY` set, the server sends the question, the open subject, one earlier turn, and the closest lab notes to Google's Gemini API (`gemini-3.5-flash-lite` unless `GEMINI_MODEL` says otherwise). The key stays on the server. The browser never sees it. A reply that leaves the subject, or that names a correct option, is discarded. Each address can ask 20 times a minute, and the server makes at most 240 Gemini calls an hour; after that it uses the lab notes again. If the key is missing, the quota is used up, or the reply is unusable, the tutor falls back to the lab notes and, when those miss, a public encyclopedia. The tutor says so when a question will be sent to Google. The free Gemini tier can use that question text to improve Google's products, so leave the key blank for a study cohort unless that use is acceptable. The textbook group does not see the tutor.
+Gemini writes the reply only when `GEMINI_API_KEY` is set and the student either is signed in to the lab group (or is a teacher) or has typed the class code from `TUTOR_CLASS_CODE` into the tutor's **Class code** box. Everyone else gets the lab-note reply, so an anonymous visitor's question never goes to Google. The server sends Gemini the question, the open subject, one earlier turn, and the closest lab notes (`gemini-3.5-flash-lite` unless `GEMINI_MODEL` says otherwise). The key stays on the server. A reply that leaves the subject, or that names a correct option, is discarded. Each address or account can ask 20 times a minute and use Gemini 40 times an hour, the whole server makes at most 240 Gemini calls an hour, and ten wrong class codes in an hour lock that address out of Gemini. Past any of those limits, or when Gemini fails, the tutor uses the lab notes and, when those miss, a public encyclopedia. Each reply is labeled **Gemini** or **Lab notes**. The free Gemini tier can use question text to improve Google's products, so hand out the class code only where that use is acceptable. The textbook group does not see the tutor.
+
+The chat panel scales up from the launch button, messages slide in from their own side, and three dots pulse while a reply is on its way. All of the motion stops when the browser asks for reduced motion.
+
+### Published copy
+The published site serves the built pages and one function, `api/tutor.ts`, which runs the same tutor rules on the host's edge runtime. `vercel.json` sends direct links such as `/biology` back to the app. Accounts, the study, tests, and the survey need the Express server and its SQLite file, so they work only where that server runs (see `docs/DEPLOYMENT.md`). On the published site the tutor reads `GEMINI_API_KEY` and `TUTOR_CLASS_CODE` from the host.
 
 ### Dashboard (accounts, courses, enrollment)
 - **Accounts** — sign up or log in as a **student** or **teacher**. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie.
@@ -91,6 +96,8 @@ The preview server also proxies `/api`, so the API process still has to be runni
 ## Study flow (phase 2)
 
 A student who logs in and has not accepted the current consent form is taken to `/consent` and cannot open the rest of the app. Decline logs them out and does not create a participant. Agree stores the consent version and the time, creates an anonymous ID such as `P-0001`, and assigns a group.
+
+Joining takes the study code in `STUDY_JOIN_CODE`, which the student types on the consent page. In development, with the code unset, anyone may join. With `NODE_ENV=production` and no code, enrollment is closed, so a public server does not enroll strangers. A student who already joined does not need the code again when the form version changes. Each participant can store at most 20,000 activity events; later ones are dropped. Replace the draft wording in `content/consent.json` with your approved form before you give anyone the code.
 
 New students follow the researcher’s assignment setting:
 
