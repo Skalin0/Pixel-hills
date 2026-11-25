@@ -1,9 +1,6 @@
 import { handleLogout } from '../../src/hosted/routes'
 
+// Named method only. A default function is invoked as Node (req, res), and the JSON body is never sent.
 export function POST(request: Request): Promise<Response> {
-  return handleLogout(request)
-}
-
-export default function handler(request: Request): Promise<Response> {
   return handleLogout(request)
 }
