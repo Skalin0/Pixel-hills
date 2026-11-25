@@ -413,16 +413,42 @@
 
 @media (max-width: 640px) {
   .tutor-dock {
-    left: 12px;
-    right: 12px;
-    align-items: stretch;
+    left: auto;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    align-items: flex-end;
   }
   .tutor-panel {
-    width: 100%;
-    transform-origin: bottom center;
+    width: min(100vw - 32px, 380px);
+    transform-origin: bottom right;
   }
   .tutor-launch {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    padding: 0;
+    border-radius: 50%;
     justify-content: center;
+    gap: 0;
+  }
+  .tutor-launch-icon {
+    width: auto;
+    height: auto;
+    background: none;
+    font-size: 1.45rem;
+  }
+  .tutor-launch-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 

@@ -279,7 +279,7 @@ export default function Tutor() {
         <span className="tutor-launch-icon" aria-hidden>
           {open ? '×' : '?'}
         </span>
-        {phase === 'open' ? t('tutor.close') : t('tutor.open')}
+        <span className="tutor-launch-label">{phase === 'open' ? t('tutor.close') : t('tutor.open')}</span>
       </button>
     </div>
   )
