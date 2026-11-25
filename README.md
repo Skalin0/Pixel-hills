@@ -62,7 +62,7 @@ Gemini writes the reply only when `GEMINI_API_KEY` is set and the student either
 The chat panel scales up from the launch button, messages slide in from their own side, and three dots pulse while a reply is on its way. All of the motion stops when the browser asks for reduced motion.
 
 ### Published copy
-The published site serves the built pages and one function, `api/tutor.ts`, which runs the same tutor rules on the host's edge runtime. `vercel.json` sends direct links such as `/biology` back to the app. Accounts, the study, tests, and the survey need the Express server and its SQLite file, so they work only where that server runs (see `docs/DEPLOYMENT.md`). On the published site the tutor reads `GEMINI_API_KEY` and `TUTOR_CLASS_CODE` from the host.
+The published site serves the built pages, the tutor function `api/tutor.ts`, and classroom accounts. Sign-up, login, courses, and enrollment are stored in the host database and always answer with JSON. A student who signs up there is not placed in the research study, so the labs stay open. Consent, tests, the survey, and exports still need the Express server and its SQLite file (see `docs/DEPLOYMENT.md`). On the published site the tutor reads `GEMINI_API_KEY` and `TUTOR_CLASS_CODE` from the host.
 
 ### Dashboard (accounts, courses, enrollment)
 - **Accounts** — sign up or log in as a **student** or **teacher**. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie.
