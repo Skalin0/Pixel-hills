@@ -86,7 +86,7 @@ export default function MachinesLab() {
                 {c.effortArm}: {formatSmart(effortArm)} m
                 <input type="range" min={0.2} max={3} step={0.1} value={effortArm} onChange={(event) => setEffortArm(Number(event.target.value))} />
               </label>
-              <LeverPicture loadArm={loadArm} effortArm={effortArm} />
+              <LeverPicture loadArm={loadArm} effortArm={effortArm} load={c.load} effort={c.effort} />
             </>
           )}
           {kind === 'ramp' && (
@@ -110,7 +110,7 @@ export default function MachinesLab() {
                 {c.rise}: {formatSmart(safeRise)} m
                 <input type="range" min={0.2} max={length} step={0.1} value={safeRise} onChange={(event) => setRise(Number(event.target.value))} />
               </label>
-              <RampPicture length={length} rise={safeRise} />
+              <RampPicture length={length} rise={safeRise} load={c.load} lengthLabel={c.length} riseLabel={c.rise} />
             </>
           )}
           {kind === 'pulley' && (
@@ -122,7 +122,7 @@ export default function MachinesLab() {
                   </button>
                 ))}
               </div>
-              <PulleyPicture ropes={ropes} />
+              <PulleyPicture ropes={ropes} load={c.load} effort={c.effort} />
             </>
           )}
         </section>
@@ -160,39 +160,115 @@ export default function MachinesLab() {
   )
 }
 
-function LeverPicture({ loadArm, effortArm }: { loadArm: number; effortArm: number }) {
+function LeverPicture({ loadArm, effortArm, load, effort }: { loadArm: number; effortArm: number; load: string; effort: string }) {
   const total = loadArm + effortArm
-  const fulcrum = 40 + (loadArm / total) * 280
+  const left = 48
+  const right = 352
+  const fulcrum = left + (loadArm / total) * (right - left)
+  const beam = 78
   return (
-    <svg className="chart" viewBox="0 0 360 140" aria-hidden="true">
-      <polygon points={`${fulcrum},108 ${fulcrum - 16},132 ${fulcrum + 16},132`} fill="#d5deea" />
-      <line x1="40" y1="78" x2="320" y2="78" stroke="#4cddf3" strokeWidth="6" />
-      <rect x="28" y="52" width="28" height="22" fill="#fd8572" />
-      <text x="320" y="70" fill="#d5deea" fontSize="13">
-        F
+    <svg className="chart machine-fig" viewBox="0 0 400 200" role="img" aria-label={`${load}, ${effort}`}>
+      <line x1="24" y1="148" x2="376" y2="148" stroke="#3a4454" strokeWidth="4" />
+      <polygon points={`${fulcrum},${beam + 8} ${fulcrum - 22},148 ${fulcrum + 22},148`} fill="#d5deea" />
+      <line x1={left} y1={beam} x2={right} y2={beam} stroke="#d7dee8" strokeWidth="8" strokeLinecap="round" />
+      <rect x={left - 22} y={beam - 36} width="40" height="32" rx="4" fill="#fd8572" />
+      <text x={left - 2} y={beam - 44} textAnchor="middle" fill="#fd8572" fontSize="14">
+        {load}
+      </text>
+      <line x1={right} y1={beam - 56} x2={right} y2={beam - 10} stroke="#ecbe59" strokeWidth="4" />
+      <polygon points={`${right},${beam - 2} ${right - 8},${beam - 16} ${right + 8},${beam - 16}`} fill="#ecbe59" />
+      <text x={right} y={beam - 64} textAnchor="middle" fill="#ecbe59" fontSize="14">
+        {effort}
+      </text>
+      <line x1={left} y1="172" x2={fulcrum} y2="172" stroke="#8eb6f2" strokeWidth="3" />
+      <line x1={fulcrum} y1="172" x2={right} y2="172" stroke="#ecbe59" strokeWidth="3" />
+      <text x={(left + fulcrum) / 2} y="190" textAnchor="middle" fill="#8eb6f2" fontSize="13">
+        {formatSmart(loadArm)} m
+      </text>
+      <text x={(fulcrum + right) / 2} y="190" textAnchor="middle" fill="#ecbe59" fontSize="13">
+        {formatSmart(effortArm)} m
       </text>
     </svg>
   )
 }
 
-function RampPicture({ length, rise }: { length: number; rise: number }) {
-  const height = 20 + (rise / length) * 80
+function RampPicture({ length, rise, load, lengthLabel, riseLabel }: { length: number; rise: number; load: string; lengthLabel: string; riseLabel: string }) {
+  const base = 280
+  const height = Math.max(36, (rise / Math.max(length, 0.2)) * 120)
+  const x0 = 48
+  const y0 = 156
+  const x1 = x0 + base
+  const y1 = y0 - height
+  const place = 0.62
+  const bx = x0 + (x1 - x0) * place
+  const by = y0 + (y1 - y0) * place
+  const angle = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI
   return (
-    <svg className="chart" viewBox="0 0 360 140" aria-hidden="true">
-      <polygon points={`40,120 320,120 320,${120 - height}`} fill="rgba(76,221,243,0.25)" stroke="#4cddf3" />
-      <rect x="250" y={120 - height - 22} width="28" height="22" fill="#fd8572" />
+    <svg className="chart machine-fig" viewBox="0 0 400 230" role="img" aria-label={`${load}, ${lengthLabel}, ${riseLabel}`}>
+      <polygon points={`${x0},${y0} ${x1},${y0} ${x1},${y1}`} fill="rgba(76,221,243,0.2)" stroke="#4cddf3" strokeWidth="3" />
+      <line x1={x1 - 14} y1={y0} x2={x1 - 14} y2={y1} stroke="#8eb6f2" strokeWidth="3" />
+      <text x={x1 - 22} y={(y0 + y1) / 2} textAnchor="end" fill="#8eb6f2" fontSize="14">
+        {formatSmart(rise)} m
+      </text>
+      <text x={(x0 + x1) / 2} y={y0 + 22} textAnchor="middle" fill="#d5deea" fontSize="14">
+        {formatSmart(length)} m
+      </text>
+      <g transform={`translate(${bx} ${by}) rotate(${angle})`}>
+        <rect x="-18" y="-30" width="36" height="30" rx="3" fill="#fd8572" />
+        <text x="0" y="-36" textAnchor="middle" fill="#fd8572" fontSize="14">
+          {load}
+        </text>
+      </g>
     </svg>
   )
 }
 
-function PulleyPicture({ ropes }: { ropes: number }) {
+function PulleyPicture({ ropes, load, effort }: { ropes: number; load: string; effort: string }) {
+  if (ropes === 1) {
+    return (
+      <svg className="chart machine-fig" viewBox="0 0 400 230" role="img" aria-label={`${load}, ${effort}`}>
+        <Ceiling />
+        <line x1="150" y1="30" x2="150" y2="52" stroke="#9aa6b8" strokeWidth="4" />
+        <circle cx="150" cy="74" r="22" fill="#1b222c" stroke="#d5deea" strokeWidth="5" />
+        <path d="M128 74 V168" stroke="#d7dee8" strokeWidth="4" />
+        <rect x="104" y="168" width="48" height="32" rx="4" fill="#fd8572" />
+        <text x="128" y="216" textAnchor="middle" fill="#fd8572" fontSize="14">
+          {load}
+        </text>
+        <path d="M172 74 V156" stroke="#ecbe59" strokeWidth="4" />
+        <polygon points="172,172 164,154 180,154" fill="#ecbe59" />
+        <text x="188" y="160" fill="#ecbe59" fontSize="14">
+          {effort}
+        </text>
+      </svg>
+    )
+  }
+
+  const strands = ropes === 2 ? [132, 168] : [116, 140, 164, 188]
+  const left = strands[0]
+  const right = strands[strands.length - 1]
   return (
-    <svg className="chart" viewBox="0 0 360 140" aria-hidden="true">
-      <circle cx="180" cy="36" r="18" fill="none" stroke="#d5deea" strokeWidth="4" />
-      {Array.from({ length: ropes }, (_, index) => (
-        <line key={index} x1={166 + index * 10} y1="54" x2={166 + index * 10} y2="100" stroke="#4cddf3" />
+    <svg className="chart machine-fig" viewBox="0 0 400 250" role="img" aria-label={`${load}, ${effort}`}>
+      <Ceiling />
+      <circle cx="200" cy="70" r="20" fill="#1b222c" stroke="#d5deea" strokeWidth="5" />
+      <line x1="200" y1="30" x2="200" y2="50" stroke="#9aa6b8" strokeWidth="4" />
+      {strands.map((x) => (
+        <line key={x} x1={x} y1="92" x2={x} y2="156" stroke="#4cddf3" strokeWidth="4" />
       ))}
-      <rect x="150" y="100" width={Math.max(28, ropes * 10)} height="18" fill="#fd8572" />
+      <rect x={left - 14} y="148" width={right - left + 28} height="22" rx="11" fill="#1b222c" stroke="#d5deea" strokeWidth="4" />
+      <rect x={(left + right) / 2 - 24} y="176" width="48" height="30" rx="4" fill="#fd8572" />
+      <text x={(left + right) / 2} y="226" textAnchor="middle" fill="#fd8572" fontSize="14">
+        {load}
+      </text>
+      <path d={`M220 70 H 292 V 150`} fill="none" stroke="#ecbe59" strokeWidth="4" />
+      <polygon points="292,166 284,148 300,148" fill="#ecbe59" />
+      <text x="308" y="154" fill="#ecbe59" fontSize="14">
+        {effort}
+      </text>
     </svg>
   )
+}
+
+function Ceiling() {
+  return <rect x="70" y="18" width="260" height="12" rx="3" fill="#9aa6b8" />
 }

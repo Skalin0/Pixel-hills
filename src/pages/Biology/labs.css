@@ -108,6 +108,40 @@
   display: block;
 }
 
+.biology-page .heart-fig,
+.biology-page .tract-fig {
+  width: min(100%, 640px);
+}
+
+.biology-page .heart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0 0;
+  color: var(--text-dim);
+}
+
+.biology-page .heart-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.biology-page .swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.biology-page .swatch.low {
+  background: #3d7ec8;
+}
+
+.biology-page .swatch.high {
+  background: #e24b5a;
+}
+
 .biology-page .punnett {
   width: 100%;
   border-collapse: collapse;

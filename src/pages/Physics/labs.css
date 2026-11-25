@@ -173,6 +173,28 @@
   display: block;
 }
 
+.chart.machine-fig {
+  max-height: none;
+}
+
+.sound-play {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 8px;
+}
+
+.sound-play svg {
+  width: 42px;
+  height: 42px;
+  color: var(--text-dim);
+}
+
+.sound-play.on svg {
+  color: #ecbe59;
+}
+
 @media (max-width: 820px) {
   .bench,
   .worlds {

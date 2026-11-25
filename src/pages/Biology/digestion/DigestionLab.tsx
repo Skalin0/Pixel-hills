@@ -128,10 +128,7 @@ export default function DigestionLab() {
               </button>
             </div>
           )}
-          <svg className="chart" viewBox="0 0 360 120" aria-hidden="true">
-            <path d="M20 70 C80 70, 100 30, 150 40 C200 50, 220 90, 280 70 C320 56, 340 40, 350 30" fill="none" stroke="#c5cedb" strokeWidth="10" strokeLinecap="round" />
-            <circle cx={20 + along * 320} cy={70 - along * 28} r="9" fill="#ecbe59" />
-          </svg>
+          <Tract along={along} organ={organ} labels={{ mouth: c.mouth, oesophagus: c.oesophagus, stomach: c.stomach, small: c.small, large: c.large }} />
           <p>
             <strong>{c[organ]}.</strong> {c[CHANGE_KEY[change]]}
           </p>
@@ -165,6 +162,89 @@ export default function DigestionLab() {
       />
     </div>
   )
+}
+
+function Tract({
+  along,
+  organ,
+  labels,
+}: {
+  along: number
+  organ: OrganId
+  labels: Record<OrganId, string>
+}) {
+  const bite = pointAt(along)
+  const hot = (id: OrganId, quiet: string, active: string) => (organ === id ? active : quiet)
+  return (
+    <svg className="chart tract-fig" viewBox="0 0 520 640" role="img" aria-label={labels[organ]}>
+      <path
+        d="M108 470 V 318 H 392 V 520 C 392 572, 300 592, 246 558 V 612"
+        fill="none"
+        stroke={hot('large', '#b57b6a', '#ffc7b4')}
+        strokeWidth={organ === 'large' ? 30 : 24}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M236 292 C 160 300, 132 360, 196 382 C 268 406, 286 332, 214 318 C 146 304, 128 420, 200 452 C 286 490, 300 400, 214 384 C 140 368, 150 520, 236 528"
+        fill="none"
+        stroke={hot('small', '#d39284', '#ffe0d4')}
+        strokeWidth={organ === 'small' ? 18 : 14}
+        strokeLinecap="round"
+      />
+      <path
+        d="M214 132 C 228 112, 330 104, 362 156 C 396 212, 372 268, 308 284 C 252 298, 214 262, 214 214 C 214 172, 206 148, 214 136 Z"
+        fill={organ === 'stomach' ? '#f3c0b0' : '#e0a090'}
+        stroke={hot('stomach', '#f6d7ce', '#fff1ea')}
+        strokeWidth={organ === 'stomach' ? 4 : 2}
+      />
+      <path d="M262 168 C 286 198, 274 236, 250 254" fill="none" stroke="#a85c56" strokeWidth="2.5" />
+      <path d="M300 164 C 326 198, 312 240, 284 258" fill="none" stroke="#a85c56" strokeWidth="2.5" />
+      <path d="M236 278 C 220 292, 210 300, 200 308" fill="none" stroke={hot('small', '#d39284', '#ffe0d4')} strokeWidth="12" strokeLinecap="round" />
+      <path d="M220 78 V 140" stroke={hot('oesophagus', '#e7c3b4', '#ffe4da')} strokeWidth={organ === 'oesophagus' ? 16 : 12} strokeLinecap="round" />
+      <ellipse cx="220" cy="46" rx="40" ry="24" fill={organ === 'mouth' ? '#f6d0c2' : '#e8b8a8'} stroke={hot('mouth', '#f8e4dc', '#fff6f2')} strokeWidth="3" />
+      <ellipse cx="220" cy="50" rx="20" ry="9" fill="#6d3038" />
+      <circle cx={bite.x} cy={bite.y} r="10" fill="#ecbe59" stroke="#1b140c" strokeWidth="2" />
+      <OrganLabel x={274} y={40} text={labels.mouth} on={organ === 'mouth'} />
+      <OrganLabel x={236} y={108} text={labels.oesophagus} on={organ === 'oesophagus'} />
+      <OrganLabel x={378} y={190} text={labels.stomach} on={organ === 'stomach'} />
+      <OrganLabel x={250} y={500} text={labels.small} on={organ === 'small'} />
+      <OrganLabel x={8} y={400} text={labels.large} on={organ === 'large'} />
+    </svg>
+  )
+}
+
+function OrganLabel({ x, y, text, on }: { x: number; y: number; text: string; on: boolean }) {
+  return (
+    <text x={x} y={y} fill={on ? '#ecbe59' : '#e8ecf3'} fontSize="18" fontWeight={on ? 700 : 500}>
+      {text}
+    </text>
+  )
+}
+
+const TRACT: { t: number; x: number; y: number }[] = [
+  { t: 0, x: 220, y: 46 },
+  { t: 0.06, x: 220, y: 70 },
+  { t: 0.22, x: 220, y: 125 },
+  { t: 0.32, x: 280, y: 170 },
+  { t: 0.42, x: 340, y: 210 },
+  { t: 0.52, x: 250, y: 280 },
+  { t: 0.68, x: 210, y: 420 },
+  { t: 0.78, x: 120, y: 460 },
+  { t: 0.86, x: 120, y: 340 },
+  { t: 0.9, x: 250, y: 318 },
+  { t: 0.96, x: 380, y: 450 },
+  { t: 1, x: 246, y: 590 },
+]
+
+function pointAt(t: number): { x: number; y: number } {
+  const clamped = Math.min(1, Math.max(0, t))
+  let index = 0
+  while (index < TRACT.length - 2 && TRACT[index + 1].t < clamped) index += 1
+  const start = TRACT[index]
+  const end = TRACT[index + 1]
+  const mix = (clamped - start.t) / (end.t - start.t)
+  return { x: start.x + (end.x - start.x) * mix, y: start.y + (end.y - start.y) * mix }
 }
 
 function nearestOrgan(along: number): OrganId {
