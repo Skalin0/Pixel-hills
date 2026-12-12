@@ -247,8 +247,8 @@ def body_xml() -> str:
         paragraph(
             "Rwanda’s competence-based curriculum asks learners to use knowledge, not only to memorise it. "
             "The framework for pre-primary to upper secondary education treats science and technology as part "
-            "of that aim (Rwanda Education Board, 2015b). Chapter 2 names the chemistry units and the physics and "
-            "biology competences for the three tested topics. A physical laboratory is still "
+            "of that aim (Rwanda Education Board, 2015b). Chapter 2 sets out the chemistry units, and the physics "
+            "and biology competences, for the three topics under test. A physical laboratory is still "
             "the right place to learn how to handle apparatus. Many classrooms, though, do not have a stocked "
             "bench every time the syllabus reaches an experiment. The lesson then falls back on a textbook."
         ),
@@ -316,9 +316,9 @@ def body_xml() -> str:
         paragraph(
             "A second gap is the help a student can ask for while studying. An unrestricted chat will name the "
             "correct option on a test if the student asks. Once that happens, the pre-test and the post-test no "
-            "longer measure what the student learned. Pixel Hills is proposed as a platform that keeps the "
-            "laboratory and the test apart: the same items are given before and after study, the score is not "
-            "shown, and the tutor refuses a test answer."
+            "longer measure what the student learned. Pixel Hills keeps the laboratory and the test apart: "
+            "the same items are given before and after study, the score is not shown, and the tutor refuses "
+            "a test answer."
         ),
         paragraph(
             "A third gap is local content. A general science animation does not show Rwanda’s districts, "
@@ -396,147 +396,153 @@ def body_xml() -> str:
             "H3: Laboratory-group students will complete the System Usability Scale. The study will report the 0–100 score and will keep the three extra opinion items outside that score. There is no single pass mark in this proposal."
         ),
         paragraph(
-            "The trial is what will test these statements. Learning gain, active time, and the usability score are defined in section 3.15, and the tests themselves are set out in section 3.11. The scores may support the statements, weaken them, or simply be too few to tell. A program that runs is not, on its own, support for H1."
+            "The school trial is where these statements get tested. Learning gain, active time, and the usability score are defined in section 3.15, and section 3.11 says which test is used. The scores may support the statements, weaken them, or be too few to tell. Software that runs is not, by itself, evidence for H1."
         ),
         paragraph("1.6 Choice of the study", kind="heading", size=28),
         paragraph(
-            "I chose this for my final-year software engineering project at INES-Ruhengeri. It needs an "
-            "interface, a database, classroom accounts, and a design I can check against the records. I can "
-            "build it on a laptop, with a browser and open-source tools. I do not need a stocked bench to "
-            "write the software."
+            "A final-year software engineering project at INES-Ruhengeri has to show an interface, a database, "
+            "and a design that can be checked. Pixel Hills needs those, and classroom accounts as well. A "
+            "laptop, a browser, and open-source tools are enough to build it. The software does not need a "
+            "stocked bench of its own."
         ),
         paragraph(
-            "The curriculum already asks learners to investigate, not only to memorise "
-            "(Rwanda Education Board, 2015b). The studies I am using find that a simulation can help when the "
-            "lesson around it is sound, and that the help is not guaranteed "
-            "(de Jong et al., 2013; Rutten et al., 2012). I want to try that question with one secondary "
-            "class, on chemical reactions, projectile motion, and human body systems, with tests that do not "
-            "show the answers."
+            "The curriculum already asks learners to investigate (Rwanda Education Board, 2015b). Studies of "
+            "simulations find that they can carry the ideas in a lesson when the lesson around them is sound, "
+            "and that the improvement is not guaranteed (de Jong et al., 2013; Rutten et al., 2012). This "
+            "study puts that question to one secondary class, on chemical reactions, projectile motion, and "
+            "human body systems, with tests that do not show the answers."
         ),
         paragraph("1.7 Significance of the study", kind="heading", size=28),
         paragraph(
             "For a student, the platform is a way to change a coefficient, a launch angle, or a body system "
-            "and see what follows, including in a week when the school has no stocked bench. For a teacher, "
-            "there is one set of notes for a laboratory class and another for a textbook class, and a tutor "
-            "that will not finish the test. For a later student at INES-Ruhengeri, the accounts, the tests, "
-            "and the export are already separate, so a new laboratory can be added without rebuilding the study."
+            "and see what follows, even in a week when the school bench is empty. A teacher gets one set of "
+            "notes for a laboratory class and another for a textbook class, and a tutor that will not finish "
+            "the test. Someone taking the project up later at INES-Ruhengeri can add a laboratory without "
+            "rebuilding the accounts, the tests, or the export."
         ),
         paragraph(
-            "The geography laboratories also give a class a checked set of national figures: the 2022 census, "
-            "Season A 2026 crop production, the October 2025 household tariff, the June 2024 installed "
-            "capacity, and the 2024 mineral totals cited above. I will teach with those pages. The "
-            "quasi-experiment is scored on the tests."
+            "The geography pages also carry a checked set of national figures: the 2022 census, Season A 2026 "
+            "crop production, the October 2025 household tariff, the June 2024 installed capacity, and the "
+            "2024 mineral totals cited above. Those pages are for teaching. The quasi-experiment is scored "
+            "on the tests."
         ),
         paragraph("1.8 Delimitation of the study", kind="heading", size=28),
         paragraph(
             "The tested topics are chemical reactions, projectile motion, and human body systems. Each test has "
-            "ten items, thirty in all. Geography is a learning module, not a tested arm. The trial is one "
-            "secondary class that agrees to take part, reached from INES-Ruhengeri in Musanze. I will not "
-            "write it up as a national sample."
+            "ten items, thirty in all. Geography is there to be learned from, and it is not part of the "
+            "comparison. The trial is one secondary class that agrees to take part, within reach of "
+            "INES-Ruhengeri in Musanze. The write-up will describe that class, and only that class."
         ),
         paragraph(
             "A logged-in textbook student cannot open biology, physics, or the chemistry experiments "
             "(balancing, prediction, pH, titration, and the reaction bench). The periodic table, element "
-            "comparison, molecules, the lab-tool notes, and the geography pages stay available. A visitor who "
-            "is not logged in can still open the simulations, because those pages run in the browser. "
-            "Section 3.10 says why that matters, and why the tutor, which only the laboratory group can see, "
-            "also gets in the way of a clean comparison."
+            "comparison, molecules, the lab-tool notes, and the geography pages stay open. Someone who is not "
+            "logged in can still open the simulations, because the pages run in the browser. Section 3.10 "
+            "comes back to the tutor, which only the laboratory arm sees, and to that logged-out use, because "
+            "either one can muddy the comparison."
         ),
         paragraph(
-            "The virtual laboratory does not teach a student how to light a Bunsen burner or read a real "
-            "burette. The Kinyarwanda interface is not yet a reviewed translation. The tutor explains the "
-            "open subject. It does not mark the test, and it is not a doctor. The staying-well page says it "
-            "is not a diagnosis."
+            "Lighting a Bunsen burner, or reading a real burette, is outside what this laboratory can teach. "
+            "The Kinyarwanda interface is still a machine draft, waiting for a native speaker. The tutor "
+            "explains the open subject. It does not mark the test, and it is not a doctor. The staying-well "
+            "page says it is not a diagnosis."
         ),
         paragraph("1.9 Organization of the study", kind="heading", size=28),
         paragraph(
-            "The proposal is in three chapters. This chapter gives the background, the problem, the objectives, "
-            "the questions, the hypotheses, and the limits. Chapter 2 is the reading the design depends on, "
-            "including the syllabus pages for the tested topics. Chapter 3 is how I will run the study: who "
-            "goes in which group, how the test will be checked, how I will analyse the scores, and what I "
-            "will do about consent. The timetable, the budget, and the references come after Chapter 3."
+            "Three chapters follow. This one sets out the background, the problem, the objectives, the "
+            "questions, the hypotheses, and the limits. Chapter 2 is the reading behind the design, including "
+            "the syllabus pages for the tested topics. Chapter 3 is the plan for running the study: who sits "
+            "in which group, how the test is checked, how the scores are analysed, and how consent is handled. "
+            "The timetable, the budget, and the references come after Chapter 3."
         ),
         paragraph(
-            "The dissertation will keep this shape, with a longer Chapter 2, then Chapter 4 for what the "
-            "scores showed, and Chapter 5 for the conclusion and what I would change. The consent text, the "
-            "guardian and assent forms, and the test items will sit in the appendices."
+            "The dissertation will keep that shape, with a fuller Chapter 2, a Chapter 4 on what the scores "
+            "showed, and a Chapter 5 for the conclusion and the recommendations. The consent text, the "
+            "guardian and assent forms, and the test items go in the appendices."
         ),
         paragraph("CHAPTER 2: LITERATURE REVIEW", kind="chapter", size=32),
         paragraph("2.1 Virtual laboratories and physical laboratories", kind="heading", size=28),
         paragraph(
-            "Section 1.1 is why I am trying a virtual laboratory beside a real bench, rather than in its place "
-            "(de Jong et al., 2013). Rutten, van Joolingen, and van der Veen saw the same pattern in "
-            "quasi-experiments: simulations can improve laboratory learning, and how much they help depends "
-            "on the lesson wrapped around the screen (Rutten et al., 2012). Pixel Hills is one class’s test "
-            "of that idea. A screen that looks busy will not count as learning."
+            "A student still learns to handle real apparatus on a physical bench. What a virtual laboratory "
+            "can add is the conceptual part: slowing a change down, setting aside a detail that gets in the "
+            "way, tying an equation to something visible, and giving a class time for more than one trial. "
+            "de Jong, Linn, and Zacharia place the strongest use beside a physical laboratory, not in its "
+            "place (de Jong et al., 2013). Reviewing quasi-experiments, Rutten, van Joolingen, and van der "
+            "Veen found that simulations can improve laboratory learning, and that the size of the improvement "
+            "hangs on the lesson around the screen (Rutten et al., 2012). Pixel Hills asks whether that "
+            "finding holds in one Rwandan class. A busy screen is not the evidence."
         ),
         paragraph("2.2 Curriculum documents for the tested topics", kind="heading", size=28),
         paragraph(
-            "The summary of the competence-based curriculum is the document that sets the approach from "
-            "pre-primary through upper secondary. Science and technology is one of the basic competences, and "
-            "learners are asked to do more than memorise (Rwanda Education Board, 2015b). That summary does "
-            "not reprint the senior subject maps. The thirty items still in the build are placeholders. I "
-            "will line them up with the documents that do name the topics, before anyone in the trial sits "
-            "the test."
+            "The summary of the competence-based curriculum is the wide frame, from pre-primary to upper "
+            "secondary. Science and technology is one of the basic competences, and the aim is to do more "
+            "than memorise (Rwanda Education Board, 2015b). The senior subject maps are not printed in that "
+            "summary. The thirty items in the build today are still placeholders. They will be rewritten "
+            "against the documents that name the topics, and that rewriting comes before the trial. The "
+            "wording in the files now should not be read as a finished match to a syllabus unit."
         ),
         paragraph(
-            "For chemistry I will use the advanced level chemistry syllabus (Rwanda Education Board, 2015a). "
-            "In Senior 4, Unit 16 is acids and bases, under the Arrhenius, Bronsted–Lowry, and Lewis theories. "
-            "Unit 17 is reduction and oxidation, including how to balance a redox equation. Unit 18 is energy "
-            "changes, with profile diagrams for exothermic and endothermic reactions. In Senior 5, Unit 11 is "
-            "standard solutions and titration. In Senior 6, Unit 9 is the pH of acidic and alkaline solutions, "
-            "Unit 10 is indicators and titration curves, and Units 13 and 14 are what changes the rate of a "
-            "reaction and how that rate is measured. The placeholders talk about reactants, products, atoms, "
-            "and an exothermic change. Rewriting them so they belong to these units is the work. I am not "
-            "treating the present wording as if it were already Unit 17."
+            "The chemistry items will be checked against the advanced level chemistry syllabus "
+            "(Rwanda Education Board, 2015a). Senior 4 Unit 16 is acids and bases, through the Arrhenius, "
+            "Bronsted–Lowry, and Lewis theories. Unit 17 is reduction and oxidation, including balancing "
+            "redox equations. Unit 18 is energy changes, with profile diagrams for exothermic and endothermic "
+            "reactions. Senior 5 Unit 11 is preparing a standard solution and finding a concentration by "
+            "titration. Senior 6 Unit 9 is measuring and calculating the pH of acidic and alkaline solutions. "
+            "Unit 10 is indicators and titration curves. Units 13 and 14 are the factors that change the rate "
+            "of a reaction, and how that rate is measured. The placeholders talk about reactants, products, "
+            "atoms, and an exothermic change. Matching them to these units means rewriting them. The sentences "
+            "in the files now are not Unit 17."
         ),
         paragraph(
-            "Projectile motion and the human body are named in the subject overviews of the full curriculum "
-            "framework (Ministry of Education, 2015). For Senior 4 physics, under motion in fields, the "
-            "competence is a quantitative analysis of circular and projectile motion. Gravitational field "
-            "potential is listed on its own. In Pixel Hills, Earth, the Moon, and Mars sit in one laboratory, "
-            "at 9.81, 1.62, and 3.71 m/s². For biology, from Senior 4 to Senior 6, transport in animals asks "
-            "students to relate the structures of the circulatory system and the lymphatic system to their "
-            "functions. Gaseous exchange is a separate competence. I will check the body-systems items against "
-            "those two, and I will leave the ordinary-level maps out of this test."
+            "Projectile motion and human body systems appear in the subject overviews of the full curriculum "
+            "framework (Ministry of Education, 2015). Under motion in fields, the Senior 4 physics competence "
+            "is to make a quantitative analysis of circular and projectile motion. Gravitational field "
+            "potential is listed separately. In Pixel Hills, Earth, the Moon, and Mars share one laboratory, "
+            "at 9.81, 1.62, and 3.71 m/s². That is one screen, not three, and it does not cover the whole "
+            "gravitational-field competence. In the biology overview for Senior 4 to Senior 6, transport in "
+            "animals asks learners to relate the structures of the circulatory system and the lymphatic "
+            "system to their functions. Gaseous exchange is its own competence. The body-systems items will "
+            "be checked against those two. The ordinary-level maps in the same framework belong to another "
+            "course, and they are not the target here."
         ),
         paragraph("2.3 Published series used in the laboratories", kind="heading", size=28),
         paragraph(
-            "The map, climate, farming, and electricity pages use the figures already cited in section 1.1. "
+            "The geography and electricity laboratories use the series already cited in section 1.1. "
             "Population comes from the census main indicators (National Institute of Statistics of Rwanda, 2023). "
-            "For crops, the Season A 2026 survey states the national totals in its narrative, and Table 15 "
-            "gives production by district, in metric tonnes (National Institute of Statistics of Rwanda, 2026). "
-            "The tariff, the installed capacity, the minerals, the boundaries, the elements, and the climate "
-            "normals are the other series in that section. Those pages are for teaching. The score I compare "
-            "comes from the tests."
+            "For Season A 2026, the national production totals sit in the survey narrative, and Table 15 is "
+            "production by district, in metric tonnes (National Institute of Statistics of Rwanda, 2026). The "
+            "household tariff, installed capacity, mineral totals, boundaries, the element table, and the "
+            "climate normals are the other series in that section. The pages teach. They are not the score "
+            "the comparison uses."
         ),
         paragraph("2.4 Usability and the planned comparison", kind="heading", size=28),
         paragraph(
-            "Students in the laboratory group will answer the ten System Usability Scale items in the wording "
-            "Brooke published. If I change a sentence, it is no longer that scale (Brooke, 1996). I will read "
-            "the 0–100 score as a description of the laboratory arm, not as the test of learning. The textbook "
-            "group will not fill it in. The comparison I will run is written in section 3.11, and I am writing "
-            "it before I have any scores. Cohen’s d, Welch’s t-test, the Mann–Whitney U test, and the "
-            "Shapiro–Wilk test are named there so I do not go looking afterwards for a test that happens to "
-            "come out significant (Cohen, 1988; Mann & Whitney, 1947; Shapiro & Wilk, 1965; Welch, 1947)."
+            "The laboratory group answers the ten System Usability Scale items in Brooke’s own wording. Change "
+            "a sentence and it is no longer that scale (Brooke, 1996). The 0–100 result describes that arm. "
+            "It is not the learning test, and the textbook group does not take it. The comparison that will "
+            "be run is the one written in section 3.11, before any class scores exist. Cohen’s d, Welch’s "
+            "t-test, the Mann–Whitney U test, and the Shapiro–Wilk test are named there so the analysis is "
+            "not picked afterwards because it happens to look significant "
+            "(Cohen, 1988; Mann & Whitney, 1947; Shapiro & Wilk, 1965; Welch, 1947)."
         ),
         paragraph("CHAPTER 3: RESEARCH METHODOLOGY", kind="chapter", size=32),
         paragraph("3.1 Research design", kind="heading", size=28),
         paragraph(
-            "I will build the software first, then test the learning claim. The claim is a quasi-experiment: "
-            "the same pre-test, two different ways of studying, then the same post-test. I am not drawing a "
-            "sample of schools across Rwanda. With one class I will assign students one by one, as section 3.5 "
-            "describes. If the school offers two streams, I will assign each stream as a whole. The students "
-            "still share a school, a teacher, and a timetable, so the design stays quasi-experimental."
+            "The software is built first. The learning claim is then tried as a quasi-experiment: one "
+            "pre-test, two different ways of studying, then the same post-test. The students are the class "
+            "that agrees, not a draw from schools across Rwanda. Inside one class, assignment follows the "
+            "rule in section 3.5. If the school has two streams, each stream is placed as a whole. Classmates "
+            "still share a school, a teacher, and a timetable, so the design stays quasi-experimental even "
+            "when people are balanced one by one."
         ),
         paragraph("3.2 Conceptual framework", kind="heading", size=28),
         paragraph(
-            "I am thinking of the study in three columns. The inputs are the competence-based topics and the "
-            "public datasets. Pixel Hills turns those into laboratories, a tutor that stays on the open "
-            "subject, and a path that gives both groups the same tests. What I hope to read off at the end is "
-            "learning gain, active time, and, for the laboratory group, a usability score. Table 1 is that "
-            "path in one line. If the tutor gives away an answer, or if a textbook student uses a simulation "
-            "while logged out, I cannot treat the gain as the effect of the simulations alone."
+            "Three columns are enough to see the study. On the left are the competence-based topics and the "
+            "public datasets. In the middle, Pixel Hills turns those into laboratories, a tutor that stays on "
+            "the open subject, and one path of tests for both groups. On the right are learning gain, active "
+            "time, and, for the laboratory group, a usability score. Table 1 says the same thing in a line. "
+            "If the tutor gives away an answer, or a textbook student runs a simulation while logged out, the "
+            "gain cannot be read as the effect of the simulations alone."
         ),
         paragraph("Table 1. Conceptual framework of the study", kind="caption", size=24),
         table(
@@ -552,43 +558,44 @@ def body_xml() -> str:
         ),
         paragraph("3.3 Study area", kind="heading", size=28),
         paragraph(
-            "I am designing and writing the software at INES-Ruhengeri, in Musanze. The trial needs one "
-            "secondary class I can reach from here, whose school and class teacher will agree in writing to "
-            "host the session. I have not named a school, because I have not asked one yet. I will not start "
-            "onboarding until that permission is in place. Section 3.12 is the consent that has to come with it."
+            "The software is being written at INES-Ruhengeri, in Musanze. The trial needs one secondary class "
+            "that can be visited from there, and whose school and class teacher agree in writing to host the "
+            "session. No school is named here, because none has been asked. Onboarding and any collection of "
+            "scores wait for that permission. Section 3.12 is the consent that has to come with it."
         ),
         paragraph("3.4 Population and sample", kind="heading", size=28),
         paragraph(
-            "The students I have in mind are in senior secondary, studying these topics. The sample is the "
-            "class that agrees. I will take however many are in it. One class is enough to try the forms, the "
-            "tests, the two activities, and the survey. It is too small for a figure about the country, and I "
-            "will not dress it up as one. In the write-up I will say how many had guardian consent and student "
-            "assent, how many sat only the pre-test, how many have both scores, and how many finished the "
-            "survey. I will not fill the gaps with people who were not there."
+            "The students in view are in senior secondary and are studying the tested topics. The sample is "
+            "the class that agrees to take part, however many that is. One class is enough to try the consent "
+            "steps, the tests, the two activities, and the survey. It is too small for a figure about the "
+            "country. The write-up will say how many had guardian consent and student assent, how many handed "
+            "in a pre-test only, how many have both scores, and how many finished the survey. People who were "
+            "not there will not be added in."
         ),
         paragraph("3.5 Assignment and monitoring of spillover", kind="heading", size=28),
         paragraph(
-            "I expect one class. After guardian consent and student assent, the next student joins whichever "
-            "arm is smaller. If the two arms are the same size, I toss a coin. If I later move someone, I "
-            "write that move down as manual. In the room, the two arms sit apart. I stay for the session, and "
-            "each student stays logged in on the account for their arm."
+            "The plan is one class, and one way of assigning it. After guardian consent and student assent, "
+            "the next participant joins the smaller arm. If the arms are equal, the choice is a coin flip. "
+            "Moving someone later is written down as a manual change. The two arms sit apart. The session is "
+            "supervised, and each student stays logged in on the account for their own arm."
         ),
         paragraph(
-            "I will watch spillover in the room and in the log. The log shows what a logged-in account opened, "
-            "and I can see whether someone shares a screen or an answer while we are there. Classmates will "
-            "still talk after they leave. I cannot hear that, and the write-up will say so."
+            "Whether the arms leak into each other shows up in two places. The activity log shows what a "
+            "logged-in account opened, and the person in the room notes a shared screen or a shared answer. "
+            "Classmates can still talk once they leave. That talk is outside the log, and the write-up will "
+            "say so."
         ),
         paragraph(
-            "If the school gives me two streams instead, I will not use the coin-flip rule. One whole stream "
-            "goes to the laboratory arm and the other to the textbook arm, and I record that as manual. I "
-            "will not mix the two rules in the same sample."
+            "If the school offers two streams instead, the coin flip is set aside. One stream is the "
+            "laboratory arm and the other is the textbook arm, recorded as a manual assignment. The two rules "
+            "are not used together in one sample."
         ),
         paragraph("3.6 Sources of data", kind="heading", size=28),
         paragraph(
-            "The scores, the activity log, and the survey are the data I collect. The laboratories also carry "
-            "published series, the same ones named in section 1.1: the 2022 census main indicators "
-            "(National Institute of Statistics of Rwanda, 2023), the Season A 2026 agricultural survey "
-            "(National Institute of Statistics of Rwanda, 2026), the October 2025 end-user tariff "
+            "What the class itself produces is the pre-test, the post-test, the activity log, and the survey. "
+            "The laboratories also hold published series, the ones named in section 1.1: the 2022 census main "
+            "indicators (National Institute of Statistics of Rwanda, 2023), the Season A 2026 agricultural "
+            "survey (National Institute of Statistics of Rwanda, 2026), the October 2025 end-user tariff "
             "(Rwanda Utilities Regulatory Authority, 2025), the Rwanda Energy Group annual report for the year "
             "ending June 2024 (Rwanda Energy Group, 2024), the Rwanda chapter of the 2024 Minerals Yearbook "
             "(Fong-Sam, 2026), geoBoundaries (Runfola et al., 2020), the PubChem periodic table "
@@ -597,186 +604,188 @@ def body_xml() -> str:
         ),
         paragraph(
             "The four national crop totals in section 1.1 are the survey’s figures for the country as a whole. "
-            "Table 15 is the district table, in metric tonnes. When a district density is shown, the area is "
-            "measured from the geoBoundaries outline and includes lake water inside the district, so that "
-            "density is only a rough figure."
+            "Table 15 is the district table, in metric tonnes. Where a density is shown, the district area "
+            "comes from the geoBoundaries outline and includes lake water, so the density is only rough."
         ),
         paragraph("3.7 Techniques of data collection", kind="heading", size=28),
         paragraph(
-            "I will create an identifier such as P-0001 only after the permissions in section 3.12, which "
-            "means written consent from a parent or guardian and assent from the student. The consent screen "
-            "in the application is still a draft. It stores the student’s own click. I will not treat that "
-            "click as consent for a minor, and I will not open an identifier before the guardian’s form is "
-            "on file. If a student later accepts a new version of the text, I add a consent row and leave the "
-            "group as it was."
+            "An identifier such as P-0001 is created only after the permissions in section 3.12. That includes "
+            "written consent from a parent or guardian, and assent from the student. The consent screen in "
+            "the application is still a draft. It stores a click by the student alone. That click is not the "
+            "record for a minor, and it will not open an identifier before the guardian’s form is on file. "
+            "If a later version of the text is accepted, a consent row is added and the group stays as it was."
         ),
         paragraph(
             "The pre-test is taken once. Starting it stores the order of the questions and the order of the "
             "options. The browser receives the prompts and the shuffled choices. It does not receive the "
             "correct index or the explanation. The post-test uses the same question identifiers in a new "
-            "order. It opens only after the pre-test has been submitted, and it can be submitted once. The "
-            "student sees that the test went in. The score and the answers stay hidden."
+            "order. It stays locked until the pre-test has been submitted, and it can be submitted once. The "
+            "student sees that the test went in, not the score and not the answers."
         ),
         paragraph(
-            "Between the tests, the laboratory group uses the interactive modules and the textbook group uses "
-            "the written materials. Both can send activity events while logged in. Active time counts only "
-            "while the tab is visible and the page has been used in the last 60 seconds. The quiz clock is a "
-            "different thing: submit time minus start time, including time spent away from the page. After "
-            "the post-test, the survey opens. One response is stored. Sending it marks that participant done."
+            "Between the tests, the laboratory group works in the interactive modules and the textbook group "
+            "works from the written materials. Both can send activity events while logged in. Active time "
+            "counts only while the tab is visible and the page has been used in the last 60 seconds. The quiz "
+            "clock is a different measure: the time from start to submit, including time away from the page. "
+            "After the post-test, the survey opens. One response is kept. Sending it marks that participant "
+            "as finished."
         ),
         paragraph("3.8 Instruments and validation", kind="heading", size=28),
         paragraph(
-            "There are thirty multiple-choice items, ten on chemical reactions, ten on projectile motion, and "
-            "ten on human body systems. The same items come back after the activity, in a new order. The "
-            "files are still marked as placeholders. Before I collect any trial scores I will line the items "
-            "up with the units and competences in section 2.2, ask my supervisor and the host teacher to read "
-            "them, and try them with a few students who are not in the trial. I need to know whether an item "
-            "can be read, whether the keyed answer is the one the syllabus supports, and whether I still have "
-            "ten items on each topic. Anything that fails gets rewritten. Pilot scores stay out of the trial. "
-            "The practice tests are separate. They can be taken again, and they are left out of the export."
+            "Thirty multiple-choice items make up the test, ten on chemical reactions, ten on projectile "
+            "motion, and ten on human body systems. The same items come back after the activity, in a new "
+            "order. The files are still marked as placeholders. Before any trial scores are collected, the "
+            "items will be lined up with the units and competences in section 2.2, read by the supervisor and "
+            "the host teacher, and tried in a small pilot. The pilot asks whether an item can be read, "
+            "whether the keyed answer is the one the syllabus supports, and whether there are still ten items "
+            "on each topic. Items that fail are rewritten. Pilot scores stay out of the trial. Practice tests "
+            "are separate, may be taken again, and are left out of the export."
         ),
         paragraph(
             "The laboratory survey opens with the ten System Usability Scale items, in Brooke’s wording "
             "(Brooke, 1996). The server turns those ten into a score from 0 to 100. Three further Likert "
             "items, on engagement, confidence, and whether the laboratory seemed to help, are stored beside "
-            "that score and are not part of it. Comments are optional. The textbook survey has four Likert "
-            "items and one optional comment, and no usability score. Students do not see either score. Both "
-            "groups read the instruments in English, so the sentences are the same. The Kinyarwanda interface "
-            "is a machine draft, and it is not the language of the tests."
+            "that score and are not folded into it. Comments are optional. The textbook survey has four "
+            "Likert items and one optional comment, and no usability score. Students see neither score. Both "
+            "groups read the instruments in English, so the sentences match. The Kinyarwanda interface is a "
+            "machine draft, and the tests are not written in it."
         ),
         paragraph("3.9 System development tools and techniques", kind="heading", size=28),
         paragraph(
-            "The interface is a React application written in TypeScript and built with Vite. For the study, an "
-            "Express server keeps accounts, consent, assignment, tests, events, and the survey in one SQLite "
-            "file on the study computer. Passwords are hashed. A login sets an httpOnly cookie that carries a "
-            "signed token with the user identifier only. Each request reads the role from the database, so the "
-            "browser cannot grant itself a role. A hosted classroom copy can keep accounts in Postgres. The "
-            "export I analyse for this study comes from the study database."
+            "The interface is a React application, written in TypeScript and built with Vite. For the study, "
+            "an Express server keeps accounts, consent, assignment, tests, events, and the survey in one "
+            "SQLite file on the study computer. Passwords are hashed. Logging in sets an httpOnly cookie "
+            "that carries a signed token with the user identifier only. Each request then reads the role "
+            "from the database, so the browser cannot grant itself one. A hosted classroom copy can keep "
+            "accounts in Postgres. The export analysed for this study comes from the study database."
         ),
         paragraph(
-            "The tutor answers the subject that is open. A hosted model is called only when a key is set and "
-            "the caller is a signed-in laboratory student or teacher, or has entered the class code. Everyone "
-            "else gets a reply from the laboratory notes. A textbook student does not see the tutor, and the "
-            "model is not called for that group. A question that asks for a test answer, or that leaves the "
-            "open subject, is refused. A reply that names a correct option is thrown away. There are limits "
-            "per account and for the server as a whole."
+            "The tutor answers whatever subject is open. A hosted model is called only when a key is set and "
+            "the caller is a signed-in laboratory student or teacher, or has entered the class code. Anyone "
+            "else gets a reply drawn from the laboratory notes. A textbook student never sees the tutor, and "
+            "the model is not called for that group. A question that asks for a test answer, or that wanders "
+            "off the open subject, is refused. A reply that names the correct option is dropped. Limits apply "
+            "to each account and to the server as a whole."
         ),
         paragraph("3.10 The tutor confound and logged-out use", kind="heading", size=28),
         paragraph(
-            "Only the laboratory arm can see the tutor. The textbook arm works from the written materials. If "
-            "the laboratory group gains more, I cannot say the simulations did that on their own. The tutor "
-            "may have explained the open page while the other group had only the notes. I will put that next "
-            "to any difference I report. The tutor refuses a pre-test, a post-test, or a multiple-choice "
-            "answer, so what can cross over is extra explanation, not the answer key."
+            "The laboratory arm has the tutor. The textbook arm does not. If the laboratory group gains more, "
+            "that difference cannot be laid on the simulations alone. The tutor may have explained the open "
+            "page while the textbook group had only the written notes. The confound will be stated beside any "
+            "difference in gain. The tutor refuses a request for a pre-test answer, a post-test answer, or a "
+            "multiple-choice key, so what can cross over is extra explanation, not the answers."
         ),
         paragraph(
-            "There is a second gap. The simulations run in the browser, so a textbook student could open them "
-            "while logged out, or could keep a classmate’s notes. The activity log only sees logged-in use. "
-            "During the session I will keep each student on the account for their arm, and I will note another "
-            "screen if I see one. That still leaves a hole. I will describe the result as a difference between "
-            "the two activities I assigned, not as a pure effect of the simulations."
+            "There is a second leak. The simulations run in the browser, so someone who is logged out can "
+            "open them. A textbook student might do that, or might keep a classmate’s notes. The activity "
+            "log sees logged-in use only. During the session, each student is kept on the account for their "
+            "arm, and another screen is noted if it appears. Watching the room narrows the risk. It does not "
+            "remove it. The result will be described as a difference between the two activities that were "
+            "assigned, not as a pure effect of the simulations."
         ),
         paragraph("3.11 Data analysis plan", kind="heading", size=28),
         paragraph(
-            "I am writing this down before I see any class scores. The primary outcome is learning gain, as "
-            "section 3.15 defines it: the post-test score minus the pre-test score, and only when both scores "
-            "exist. H1 says I expect the laboratory mean to be the larger one. That is a statement about the "
-            "sign of the difference. The tests look both ways. Welch’s t-test and the Mann–Whitney U test are "
-            "both two-sided, at alpha 0.05. A two-sided p-value does not say which group was ahead, so I will "
-            "also report the sign of the laboratory mean gain minus the textbook mean gain."
+            "The comparison is fixed before any class scores are known. The primary outcome is learning gain, "
+            "as section 3.15 defines it: the post-test score minus the pre-test score, and only when both "
+            "scores exist. H1 expects the laboratory mean to be the larger one. That expectation is about "
+            "the sign of the difference. The tests themselves look both ways. Welch’s t-test and the "
+            "Mann–Whitney U test are both two-sided, at alpha 0.05. A two-sided p-value does not say which "
+            "group was ahead, so the write-up will also give the sign of the laboratory mean gain minus the "
+            "textbook mean gain."
         ),
         paragraph(
-            "A student with only a pre-test, or only a post-test, stays in the description of the sample and "
-            "stays out of the gain test. I will report how many consented, how many have a pre-test only, and "
-            "how many have both scores. Active time and the System Usability Scale are secondary. I may "
-            "compare active time with the same rule as gain. The usability score is for the laboratory arm "
-            "only, because the textbook survey has no System Usability Scale."
+            "A student with only a pre-test, or only a post-test, stays in the account of the sample and "
+            "stays out of the gain test. The write-up will say how many consented, how many have a pre-test "
+            "only, and how many have both scores. Active time and the System Usability Scale are secondary. "
+            "Active time may be compared with the same rule as gain. The usability score is given for the "
+            "laboratory arm only, because the textbook survey has no System Usability Scale."
         ),
         paragraph(
-            "I will check the gain scores in each arm with the Shapiro–Wilk test at alpha 0.05 "
-            "(Shapiro & Wilk, 1965), and only when that arm has at least three gain scores. If either arm has "
-            "fewer than three, or if either arm does not look normal at alpha 0.05, I will use the two-sided "
-            "Mann–Whitney U test (Mann & Whitney, 1947). Otherwise I will use Welch’s t-test, which does not "
-            "assume equal variances (Welch, 1947). If either arm has no complete pair, I will not run a "
-            "comparison."
+            "Gain scores in each arm are checked with the Shapiro–Wilk test at alpha 0.05 "
+            "(Shapiro & Wilk, 1965), and only when that arm has at least three scores. If either arm has "
+            "fewer than three, or if either arm does not look normal at alpha 0.05, the comparison is the "
+            "two-sided Mann–Whitney U test (Mann & Whitney, 1947). Otherwise it is Welch’s t-test, which "
+            "does not assume equal variances (Welch, 1947). If either arm has no complete pair, there is "
+            "nothing to compare."
         ),
         paragraph(
             "Cohen’s d is the laboratory mean gain minus the textbook mean gain, divided by the pooled "
-            "standard deviation (Cohen, 1988). The standard deviation in each arm uses n − 1. I will report "
-            "Cohen’s d when each arm has at least two gain scores. One class can tell me about that class. "
-            "It cannot tell me about the country. Survey comments will be grouped by theme, for example a "
-            "control that was hard to find, or a sentence that did not make sense."
+            "standard deviation (Cohen, 1988). The standard deviation in each arm uses n − 1. Cohen’s d is "
+            "reported when each arm has at least two gain scores. One class can describe that class. It "
+            "cannot stand in for the country. Comments on the survey will be grouped by what they are about, "
+            "for example a control that was hard to find, or a sentence that was unclear."
         ),
         paragraph("3.12 Ethical considerations", kind="heading", size=28),
         paragraph(
-            "I will not onboard anyone, and I will not collect a score, until the permissions are in hand. "
-            "Where the faculty asks for it, I will seek departmental approval at INES-Ruhengeri for a study "
-            "with school students. I will also get written permission from the host school and from the class "
-            "teacher. No participant identifier is created before those papers are on file. I have not copied "
-            "these conditions from an INES regulation. They are the conditions I am setting for this project."
+            "Nobody is onboarded, and no score is collected, until the permissions are in hand. Where the "
+            "faculty requires it, departmental approval will be sought at INES-Ruhengeri for a study with "
+            "school students. Written permission will also be asked of the host school and of the class "
+            "teacher. No participant identifier is created before those papers are on file. These are the "
+            "conditions for this project. They are not a quotation from an INES regulation."
         ),
         paragraph(
-            "The students are minors. A parent or guardian gives written consent, and the student gives "
-            "assent, before I activate an identifier. The consent screen in the application today is a draft "
-            "a student can click alone, so I will not use that click as the record for a minor. Taking part "
-            "is voluntary. Saying no will not change a mark at INES-Ruhengeri or at the host school. Students "
-            "will not see their scores, and I will not use the scores as a course mark."
+            "The participants are minors. A parent or guardian gives written consent, and the student gives "
+            "assent, before an identifier is switched on. The consent screen in the application can be "
+            "clicked by the student alone, so that click will not be the trial record. The record is the "
+            "guardian’s consent together with the student’s assent. Taking part is voluntary. Refusing does "
+            "not change a mark at INES-Ruhengeri or at the host school. Scores are not shown, and they are "
+            "not used as a course mark."
         ),
         paragraph(
-            "Names and email addresses stay on the login table. The file I analyse uses participant "
-            "identifiers only. My supervisor and I are the only people who open the study database and the "
-            "exports."
+            "Names and email addresses stay on the login table. The file used for analysis carries "
+            "participant identifiers only. The study database and the exports are opened by the researcher "
+            "and the supervisor, and by nobody else."
         ),
         paragraph(
-            "A student may leave during the study. There is no withdraw button on the server, so I will mark "
-            "the withdrawal in the database myself, before the gain test, and that student will be left out "
-            "of it. If the student or the guardian asks me to delete the records, I will delete that "
-            "participant’s rows from the database and from any export I have already made. I will do that in "
-            "the database at the time, not in a note I write afterwards."
+            "A student may leave while the study is running. The server has no withdraw button, so the "
+            "withdrawal is marked in the database before the gain test, and that student is left out of it. "
+            "If the student or the guardian asks for the records to be deleted, those rows are removed from "
+            "the database and from any export already made. That deletion is done in the database at the "
+            "time. It is not left as a note for later."
         ),
         paragraph(
-            "I will keep the records until the dissertation is submitted, and for 12 months after the defence, "
-            "and then delete the database and the exports. That period is my own rule for this project. I am "
-            "not collecting camera video. The geography and chemistry figures come from the public sources "
-            "already named. The Kinyarwanda draft is labelled as waiting for a native speaker. A logged-out "
-            "visitor’s question is not sent to the external model. The staying-well notes are for the "
-            "classroom. They are not medical advice."
+            "The records stay until the dissertation is submitted, and for 12 months after the defence. The "
+            "database and the exports are then deleted. Those 12 months are this project’s own rule, not a "
+            "line taken from an INES regulation. No camera video is collected. The geography and chemistry "
+            "figures come from the public sources already named. The Kinyarwanda draft is marked as needing "
+            "a native speaker. A question from someone who is logged out is not sent to the external model. "
+            "The staying-well notes are for the classroom. They are not medical advice."
         ),
         paragraph("3.13 Evaluation plan", kind="heading", size=28),
         paragraph(
-            "I will look at the work in three ways. First, whether the software does what this proposal says: "
+            "Three checks are planned. The first is whether the software does what is described here: "
             "registration, login, guardian consent kept apart from the draft click-through, assignment, the "
-            "lock on the post-test, a second submit that must fail, the textbook gate, the tutor refusing a "
-            "test answer, and the export. Second, the learning comparison in section 3.11. Third, the System "
-            "Usability Scale for the laboratory group, and the comments from both groups. Each of these has a "
-            "limit, and I will say what it is. The learning comparison cannot pull the simulations apart from "
-            "the tutor. Section 3.10 is why."
+            "lock on the post-test, a second submit of a test already stored, the textbook gate, the tutor "
+            "refusing a test answer, and the export. The second is the gain analysis in section 3.11. The "
+            "third is the System Usability Scale for the laboratory group, with the comments from both "
+            "groups. Each check has a limit, and the limit will be written down. The learning check cannot "
+            "pull the simulations apart from the tutor, for the reason given in section 3.10."
         ),
         paragraph("3.14 Expected outputs", kind="heading", size=28),
         paragraph(
-            "By the end I expect the Pixel Hills application, a thirty-item pre-test and post-test that have "
-            "been through the checks in section 3.8, the guardian consent and student assent text, the two "
-            "surveys, an export I can download, a short analysis of the class that takes part, and the "
-            "dissertation chapters that follow this proposal. I will also keep a list of Kinyarwanda sentences "
-            "that still need a native speaker."
+            "By the end there should be the Pixel Hills application, a thirty-item pre-test and post-test "
+            "that have been through the checks in section 3.8, the text for guardian consent and student "
+            "assent, the two surveys, an export that can be downloaded, a short account of the class that "
+            "took part, and the dissertation chapters that follow this proposal. There will also be a list "
+            "of Kinyarwanda sentences still waiting on a native speaker."
         ),
         paragraph("3.15 Operational definitions", kind="heading", size=28),
         paragraph(
-            "A laboratory student is someone with guardian consent and student assent who is placed in the "
-            "interactive arm. A textbook student has the same permissions and is placed with the written "
-            "materials. Learning gain is the post-test score minus the pre-test score, in items correct out "
-            "of thirty, and only when both tests were submitted. Active time is time while the browser tab is "
-            "visible and the page has been used in the last 60 seconds. The usability score is the 0–100 "
-            "System Usability Scale score from the ten standard items. The anonymous identifier is the "
-            "research key, such as P-0001, and it is not the email address. A withdrawn student is someone I "
-            "have marked in the database before the analysis, and that student is left out of the gain test."
+            "A laboratory student has guardian consent and student assent, and is placed in the interactive "
+            "arm. A textbook student has the same permissions and is placed with the written materials. "
+            "Learning gain is the post-test score minus the pre-test score, in items correct out of thirty, "
+            "and only when both tests were submitted. Active time is time while the browser tab is visible "
+            "and the page has been used in the last 60 seconds. The usability score is the 0–100 System "
+            "Usability Scale score from the ten standard items. The anonymous identifier is the research "
+            "key, such as P-0001. It is not the email address. A withdrawn student has been marked in the "
+            "database before the analysis, and is left out of the gain test."
         ),
         paragraph("Proposed schedule", kind="heading", size=28),
         paragraph(
-            "Table 2 is the year as I see it in December 2026. A working laboratory is already under way. "
-            "Checking the test, asking the school, running the trial, and writing the dissertation are still "
-            "ahead. The dates will move if a school cannot host the class in February, or if the approval "
-            "takes longer than I expect."
+            "Table 2 is the year from here. A working laboratory is already under way in December 2026. "
+            "Checking the test, asking the school, running the trial, analysing the scores, and writing the "
+            "dissertation are still ahead. The dates will slip if a school cannot host the class in "
+            "February, or if the approval takes longer."
         ),
         paragraph("Table 2. Proposed research schedule", kind="caption", size=24),
         table(
@@ -809,7 +818,7 @@ def body_xml() -> str:
                 ),
                 (
                     "6. Analysis and revision",
-                    "Export, the comparison set out above, and corrections",
+                    "Export, the comparison set out in section 3.11, and corrections",
                     "March–April 2027",
                 ),
                 (
@@ -822,10 +831,10 @@ def body_xml() -> str:
         ),
         paragraph("Estimated budget", kind="heading", size=28),
         paragraph(
-            "Table 3 is my estimate in Rwandan francs. The laptop is mine and the tools are open source, so "
-            "the software itself costs nothing. Hosting and the tutor calls are still written as lines, at "
-            "zero, so the zero is on the page. The other amounts may change once I know the school and how "
-            "many copies I have to print."
+            "Table 3 is an estimate in Rwandan francs. The laptop is a personal one and the tools are open "
+            "source, so the software itself has no cost. Hosting and the tutor calls are still listed, at "
+            "zero, so the zero is on the page. The other amounts may change once the school is known and it "
+            "is clear how many copies have to be printed."
         ),
         paragraph("Table 3. Estimated research budget", kind="caption", size=24),
         table(
@@ -871,10 +880,11 @@ def body_xml() -> str:
             (2800, 4838, 2000),
         ),
         paragraph(
-            "Hosting is zero because the study server runs on my laptop, and the hosted Postgres database for "
-            "classroom accounts comes with the published copy at no charge to the project. The tutor line is "
-            "zero because those calls stay inside the free allowance. If a call would cost money, I will stop "
-            "the model and answer from the laboratory notes. The total stays 250,000 Rwandan francs."
+            "Hosting is zero because the study server runs on a personal laptop, and the hosted Postgres "
+            "database for classroom accounts comes with the published copy at no charge to the project. The "
+            "tutor line is zero because those calls stay inside the free allowance. If a call would cost "
+            "money, the model is stopped and the answer comes from the laboratory notes. The total remains "
+            "250,000 Rwandan francs."
         ),
         paragraph("REFERENCES", kind="chapter", size=32),
     ]
