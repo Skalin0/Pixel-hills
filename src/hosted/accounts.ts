@@ -9,6 +9,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000
 const HOUR_MS = 60 * 60 * 1000
 const SIGNUPS_PER_HOUR = 40
+const SIGNUPS_PER_VISITOR_HOUR = 3
 const ATTEMPTS_PER_WINDOW = 8
 const FAILED_LOGINS_PER_ACCOUNT = 8
 const COURSES_PER_TEACHER = 20
@@ -82,12 +83,12 @@ function validToken(token: string | null): token is string {
   return typeof token === 'string' && /^[A-Za-z0-9_-]{20,200}$/.test(token)
 }
 
-async function attemptCount(bucket: string): Promise<number> {
+async function attemptCount(bucket: string, windowMs = ATTEMPT_WINDOW_MS): Promise<number> {
   const now = Date.now()
   await sql('delete from auth_attempts where attempted_at < $1', [now - HOUR_MS])
   const rows = await sql<{ count: unknown }>(
     'select count(*)::int as count from auth_attempts where bucket = $1 and attempted_at >= $2',
-    [bucket, now - ATTEMPT_WINDOW_MS],
+    [bucket, now - windowMs],
   )
   return asNumber(rows[0]?.count ?? 0)
 }
@@ -112,6 +113,12 @@ async function assertSignupRoom(): Promise<void> {
     Date.now() - HOUR_MS,
   ])
   if (asNumber(rows[0]?.count ?? 0) >= SIGNUPS_PER_HOUR) {
+    throw new AccountError(429, 'Too many new accounts. Try again later.')
+  }
+}
+
+async function assertVisitorSignupRoom(address: string): Promise<void> {
+  if ((await attemptCount(`signup:${address}`, HOUR_MS)) >= SIGNUPS_PER_VISITOR_HOUR) {
     throw new AccountError(429, 'Too many new accounts. Try again later.')
   }
 }
@@ -146,6 +153,8 @@ export async function registerAccount(input: {
     }
   }
   await assertSignupRoom()
+  // One visitor cannot fill the site-wide signup allowance.
+  if (input.address) await assertVisitorSignupRoom(input.address)
   const passwordHash = await hashPassword(input.password, BCRYPT_ROUNDS)
   const id = randomUUID()
   try {
@@ -157,6 +166,7 @@ export async function registerAccount(input: {
     if (isUnique(err)) throw new AccountError(400, SIGNUP_FAILED)
     throw err
   }
+  if (input.address) await recordAttempt(`signup:${input.address}`)
   const token = await startSession(id)
   return { user: { id, name: input.name, email: input.email, role: input.role }, token }
 }

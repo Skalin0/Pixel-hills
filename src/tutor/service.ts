@@ -43,6 +43,7 @@ export interface TutorServiceOptions {
   perVisitorHourly?: number
   hourlyCap?: number
   wrongCodesHourly?: number
+  wrongCodesSiteHourly?: number
   now?: () => number
 }
 
@@ -82,6 +83,7 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
   const hourlyCap = options.hourlyCap ?? 240
   const sitePerMinute = 300
   const wrongCodesHourly = options.wrongCodesHourly ?? 10
+  const wrongCodesSiteHourly = options.wrongCodesSiteHourly ?? 80
   const requests = new Counter(MINUTE)
   const visitorCalls = new Counter(HOUR)
   const allCalls = new Counter(HOUR)
@@ -94,9 +96,14 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
     // A short class code is treated as unset, so a guessable code cannot unlock Gemini.
     if (options.classCode.length < 6) return 'off'
     if (!request.classCode) return 'needs_code'
-    if (wrongCodes.count(visitor.key, time) >= wrongCodesHourly) return 'wrong_code'
+    const visitorWrong = wrongCodes.count(visitor.key, time)
+    const siteWrong = wrongCodes.count('site', time)
+    // A correct code still has to fit under the guess limits. Otherwise a new cookie
+    // would let the same caller keep guessing until the paid model unlocks.
+    if (visitorWrong >= wrongCodesHourly || siteWrong >= wrongCodesSiteHourly) return 'wrong_code'
     if (codesMatch(request.classCode, options.classCode)) return 'on'
     wrongCodes.add(visitor.key, time)
+    wrongCodes.add('site', time)
     return 'wrong_code'
   }
 

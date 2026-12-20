@@ -348,6 +348,38 @@ describe('hosted accounts', () => {
     expect(second.headers.getSetCookie().some((value) => value.startsWith('ph_visitor='))).toBe(true)
   })
 
+  it('stops one visitor from filling the hourly signup allowance', async () => {
+    const address = '203.0.113.19'
+    for (let i = 0; i < 3; i += 1) {
+      const created = await handleRegister(
+        request('/api/auth/register', {
+          method: 'POST',
+          ip: address,
+          body: JSON.stringify({ ...student, email: `seat-${i}@school.test` }),
+        }),
+      )
+      expect(created.status).toBe(201)
+    }
+    const blocked = await handleRegister(
+      request('/api/auth/register', {
+        method: 'POST',
+        ip: address,
+        body: JSON.stringify({ ...student, email: 'seat-3@school.test' }),
+      }),
+    )
+    expect(blocked.status).toBe(429)
+    expect((await bodyOf(blocked)).error).toBe('Too many new accounts. Try again later.')
+
+    const other = await handleRegister(
+      request('/api/auth/register', {
+        method: 'POST',
+        ip: '203.0.113.20',
+        body: JSON.stringify({ ...student, email: 'other-seat@school.test' }),
+      }),
+    )
+    expect(other.status).toBe(201)
+  })
+
   it('slows repeated signups from one address', async () => {
     const address = '203.0.113.8'
     const now = Date.now()
