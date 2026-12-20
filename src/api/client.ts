@@ -139,11 +139,12 @@ export async function registerRequest(
   email: string,
   password: string,
   role: Exclude<Role, 'researcher'>,
+  teacherCode = '',
 ): Promise<User> {
   return parseUserPayload(
     await apiRequest('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password, role }),
+      body: JSON.stringify({ name, email, password, role, teacherCode }),
     }),
   )
 }

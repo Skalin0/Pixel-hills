@@ -16,6 +16,7 @@ function makeApp(studyJoinCode: string | null | undefined, eventCapPerParticipan
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
     eventRateLimit: 1000,

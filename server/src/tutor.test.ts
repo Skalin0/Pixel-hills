@@ -20,6 +20,7 @@ function tutorApp(fetchImpl?: TutorFetch, apiKey = '', hourlyCap = 240): { app: 
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
     tutor: { apiKey, model: 'gemini-3.5-flash-lite', classCode: CODE, fetchImpl, lookupFetch: noLookup, rateLimit: 1000, hourlyCap },

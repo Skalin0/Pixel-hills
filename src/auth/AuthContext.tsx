@@ -24,7 +24,7 @@ interface AuthContextValue {
   isTeacher: boolean
   isStudent: boolean
   login: (email: string, password: string) => Promise<AuthResult>
-  signup: (name: string, email: string, password: string, role: Role) => Promise<AuthResult>
+  signup: (name: string, email: string, password: string, role: Role, teacherCode?: string) => Promise<AuthResult>
   logout: () => Promise<void>
 }
 
@@ -137,12 +137,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signup = useCallback(
-    async (name: string, email: string, password: string, role: Role): Promise<AuthResult> => {
+    async (name: string, email: string, password: string, role: Role, teacherCode = ''): Promise<AuthResult> => {
       if (role === 'researcher') {
         return { ok: false, error: 'Choose student or teacher.' }
       }
       try {
-        const next = await registerRequest(name, email, password, role)
+        const next = await registerRequest(name, email, password, role, teacherCode)
         setStudy(studyFor(next))
         setUser(next)
         return { ok: true }

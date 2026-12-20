@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { isRole, isSubject, type Course, type Enrollment, type Role, type User } from '../../shared/domain'
 import { hashPassword, verifyPassword } from '../../server/src/passwords'
 import { sql } from './db'
@@ -8,7 +8,12 @@ const BCRYPT_ROUNDS = 10
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000
 const HOUR_MS = 60 * 60 * 1000
-const SIGNUPS_PER_HOUR = 120
+const SIGNUPS_PER_HOUR = 40
+const ATTEMPTS_PER_WINDOW = 8
+const FAILED_LOGINS_PER_ACCOUNT = 8
+const COURSES_PER_TEACHER = 20
+const COURSES_PER_WINDOW = 8
+const SIGNUP_FAILED = 'Could not create that account. Check the details and try again.'
 
 let dummyHash: Promise<string> | null = null
 
@@ -17,8 +22,20 @@ function placeholderHash(): Promise<string> {
   return dummyHash
 }
 
-function limitFor(address: string): number {
-  return address === 'shared' ? 40 : 8
+function accountBucket(email: string): string {
+  const normalized = email.trim().toLowerCase()
+  return `login-account:${createHash('sha256').update(normalized).digest('hex')}`
+}
+
+function teacherCodeMatches(given: string, expected: string): boolean {
+  const left = Buffer.from(given)
+  const right = Buffer.from(expected)
+  if (left.length !== right.length) return false
+  return timingSafeEqual(left, right)
+}
+
+function readTeacherSignupCode(): string {
+  return process.env.TEACHER_SIGNUP_CODE?.trim() ?? ''
 }
 
 function text(row: Record<string, unknown>, key: string): string {
@@ -65,17 +82,31 @@ function validToken(token: string | null): token is string {
   return typeof token === 'string' && /^[A-Za-z0-9_-]{20,200}$/.test(token)
 }
 
-async function consumeAttempt(bucket: string, limit: number): Promise<void> {
+async function attemptCount(bucket: string): Promise<number> {
   const now = Date.now()
   await sql('delete from auth_attempts where attempted_at < $1', [now - HOUR_MS])
   const rows = await sql<{ count: unknown }>(
     'select count(*)::int as count from auth_attempts where bucket = $1 and attempted_at >= $2',
     [bucket, now - ATTEMPT_WINDOW_MS],
   )
-  if (asNumber(rows[0]?.count ?? 0) >= limit) {
+  return asNumber(rows[0]?.count ?? 0)
+}
+
+async function recordAttempt(bucket: string): Promise<void> {
+  await sql('insert into auth_attempts (bucket, attempted_at) values ($1, $2)', [bucket, Date.now()])
+}
+
+async function consumeAttempt(bucket: string, limit: number): Promise<void> {
+  if ((await attemptCount(bucket)) >= limit) {
     throw new AccountError(429, 'Too many attempts. Wait a few minutes and try again.')
   }
-  await sql('insert into auth_attempts (bucket, attempted_at) values ($1, $2)', [bucket, now])
+  await recordAttempt(bucket)
+}
+
+async function assertUnderLimit(bucket: string, limit: number): Promise<void> {
+  if ((await attemptCount(bucket)) >= limit) {
+    throw new AccountError(429, 'Too many attempts. Wait a few minutes and try again.')
+  }
 }
 
 async function assertSignupRoom(): Promise<void> {
@@ -104,9 +135,18 @@ export async function registerAccount(input: {
   email: string
   password: string
   role: Exclude<Role, 'researcher'>
+  teacherCode?: string
   address: string
 }): Promise<{ user: User; token: string }> {
-  await consumeAttempt(`register:${input.address}`, limitFor(input.address))
+  // A missing visitor address shares one bucket, and that bucket uses the same limit as a known address.
+  await consumeAttempt(`register:${input.address}`, ATTEMPTS_PER_WINDOW)
+  if (input.role === 'teacher') {
+    const expected = readTeacherSignupCode()
+    if (expected.length < 6) throw new AccountError(403, 'Teacher signup is closed.')
+    if (!teacherCodeMatches(input.teacherCode?.trim() ?? '', expected)) {
+      throw new AccountError(403, 'That teacher code is not right.')
+    }
+  }
   await assertSignupRoom()
   const passwordHash = await hashPassword(input.password, BCRYPT_ROUNDS)
   const id = randomUUID()
@@ -116,7 +156,7 @@ export async function registerAccount(input: {
       [id, input.name, input.email, passwordHash, input.role, Date.now()],
     )
   } catch (err) {
-    if (isUnique(err)) throw new AccountError(409, 'An account with that email already exists.')
+    if (isUnique(err)) throw new AccountError(400, SIGNUP_FAILED)
     throw err
   }
   const token = await startSession(id)
@@ -128,7 +168,9 @@ export async function loginAccount(input: {
   password: string
   address: string
 }): Promise<{ user: User; token: string }> {
-  await consumeAttempt(`login:${input.address}`, limitFor(input.address))
+  await consumeAttempt(`login:${input.address}`, ATTEMPTS_PER_WINDOW)
+  const account = accountBucket(input.email)
+  await assertUnderLimit(account, FAILED_LOGINS_PER_ACCOUNT)
   const rows = await sql<Record<string, unknown>>(
     'select id, name, email, role, password_hash from users where lower(email) = lower($1)',
     [input.email],
@@ -136,7 +178,10 @@ export async function loginAccount(input: {
   const row = rows[0]
   const stored = row && typeof row.password_hash === 'string' ? row.password_hash : await placeholderHash()
   const matches = await verifyPassword(input.password, stored)
-  if (!row || !matches) throw new AccountError(401, 'Incorrect email or password.')
+  if (!row || !matches) {
+    await recordAttempt(account)
+    throw new AccountError(401, 'Incorrect email or password.')
+  }
   const user = userFrom(row)
   const token = await startSession(user.id)
   return { user, token }
@@ -195,6 +240,11 @@ export async function createCourse(
 ): Promise<Course> {
   if (user.role !== 'teacher' && user.role !== 'researcher') {
     throw new AccountError(403, 'You do not have access to that.')
+  }
+  await consumeAttempt(`course:${user.id}`, COURSES_PER_WINDOW)
+  const owned = await sql<{ count: unknown }>('select count(*)::int as count from courses where teacher_id = $1', [user.id])
+  if (asNumber(owned[0]?.count ?? 0) >= COURSES_PER_TEACHER) {
+    throw new AccountError(429, 'This account already has the most courses it can publish.')
   }
   const id = randomUUID()
   await sql(

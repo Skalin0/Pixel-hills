@@ -19,6 +19,7 @@ const app = createApp({
   secureCookies: env.secureCookies,
   clientOrigins: env.clientOrigins,
   authRateLimit: 20,
+  teacherSignupCode: process.env.TEACHER_SIGNUP_CODE?.trim() ?? '',
   trustProxy: env.trustProxy,
   studyJoinCode: env.studyJoinCode,
   tutor: {

@@ -16,6 +16,7 @@ function makeTestApp(): { app: Express; db: Sqlite } {
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
   })
@@ -29,6 +30,7 @@ async function researcher(app: Express, db: Sqlite) {
     email: 'office@school.test',
     password: PASSWORD,
     role: 'teacher',
+    teacherCode: 'test-teacher-code',
   })
   db.prepare(`UPDATE users SET role = 'researcher' WHERE email = ?`).run('office@school.test')
   return office

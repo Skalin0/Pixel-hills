@@ -21,6 +21,7 @@ function makeTestApp(): { app: Express; db: Sqlite } {
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
     contentDir,
@@ -155,6 +156,7 @@ describe('pre-test and post-test rules', () => {
       email: 'ada@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     expect((await teacher.get('/api/tests/status')).status).toBe(403)
 

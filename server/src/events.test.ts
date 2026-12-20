@@ -16,6 +16,7 @@ function makeTestApp(): { app: Express; db: Sqlite } {
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
     eventRateLimit: 1000,
@@ -112,6 +113,7 @@ describe('interaction events', () => {
       email: 'office@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     db.prepare(`UPDATE users SET role = 'researcher' WHERE email = ?`).run('office@school.test')
     const report = await office.get('/api/researcher/time-on-task')
@@ -147,6 +149,7 @@ describe('interaction events', () => {
       email: 'ada@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     expect((await teacher.post('/api/events').send({ events: [] })).status).toBe(403)
     expect((await teacher.get('/api/researcher/time-on-task')).status).toBe(403)

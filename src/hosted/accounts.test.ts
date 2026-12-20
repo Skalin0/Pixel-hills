@@ -13,7 +13,10 @@ import {
   handleStudyModule,
 } from './routes'
 
+const TEACHER_CODE = 'classroom-teacher'
+
 beforeEach(async () => {
+  process.env.TEACHER_SIGNUP_CODE = TEACHER_CODE
   await clearHostedData()
 })
 
@@ -88,8 +91,8 @@ describe('hosted accounts', () => {
         body: JSON.stringify({ ...student, email: 'Amina@school.test', name: 'Other' }),
       }),
     )
-    expect(duplicate.status).toBe(409)
-    expect((await bodyOf(duplicate)).error).toBe('An account with that email already exists.')
+    expect(duplicate.status).toBe(400)
+    expect((await bodyOf(duplicate)).error).toBe('Could not create that account. Check the details and try again.')
 
     const researcher = await handleRegister(
       request('/api/auth/register', {
@@ -148,6 +151,7 @@ describe('hosted accounts', () => {
           email: 'jean@school.test',
           password: 'classroom-pass',
           role: 'teacher',
+          teacherCode: TEACHER_CODE,
         }),
       }),
     )
@@ -225,7 +229,13 @@ describe('hosted accounts', () => {
     const first = await handleRegister(
       request('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name: 'Jean', email: 'jean@school.test', password: 'classroom-pass', role: 'teacher' }),
+        body: JSON.stringify({
+          name: 'Jean',
+          email: 'jean@school.test',
+          password: 'classroom-pass',
+          role: 'teacher',
+          teacherCode: TEACHER_CODE,
+        }),
       }),
     )
     const created = await handleCourses(
@@ -244,7 +254,13 @@ describe('hosted accounts', () => {
     const second = await handleRegister(
       request('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name: 'Ada', email: 'ada@school.test', password: 'classroom-pass', role: 'teacher' }),
+        body: JSON.stringify({
+          name: 'Ada',
+          email: 'ada@school.test',
+          password: 'classroom-pass',
+          role: 'teacher',
+          teacherCode: TEACHER_CODE,
+        }),
       }),
     )
     const forbidden = await handleCourseItem(
@@ -267,6 +283,44 @@ describe('hosted accounts', () => {
     expect(visitor.status).toBe(401)
     const missing = await handleStudyModule(request('/api/study/modules/sports', { headers: { cookie } }))
     expect(missing.status).toBe(404)
+  })
+
+  it('refuses a teacher signup without the teacher code', async () => {
+    const closed = await handleRegister(
+      request('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: 'Jean',
+          email: 'jean@school.test',
+          password: 'classroom-pass',
+          role: 'teacher',
+        }),
+      }),
+    )
+    expect(closed.status).toBe(403)
+    expect((await bodyOf(closed)).error).toBe('That teacher code is not right.')
+  })
+
+  it('locks one account after repeated failures from different addresses', async () => {
+    await handleRegister(request('/api/auth/register', { method: 'POST', body: JSON.stringify(student) }))
+    for (let i = 0; i < 8; i += 1) {
+      const failed = await handleLogin(
+        request('/api/auth/login', {
+          method: 'POST',
+          ip: `203.0.113.${i + 1}`,
+          body: JSON.stringify({ email: student.email, password: 'not-the-password' }),
+        }),
+      )
+      expect(failed.status).toBe(401)
+    }
+    const locked = await handleLogin(
+      request('/api/auth/login', {
+        method: 'POST',
+        ip: '203.0.113.40',
+        body: JSON.stringify({ email: student.email, password: student.password }),
+      }),
+    )
+    expect(locked.status).toBe(429)
   })
 
   it('slows repeated signups from one address', async () => {

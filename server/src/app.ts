@@ -22,6 +22,7 @@ export interface AppOptions {
   secureCookies: boolean
   clientOrigins: string[]
   authRateLimit: number
+  teacherSignupCode?: string
   trustProxy: boolean
   contentDir?: string
   eventRateLimit?: number
@@ -64,6 +65,7 @@ export function createApp(options: AppOptions): Express {
       dummyHash,
       secureCookies: options.secureCookies,
       authRateLimit: options.authRateLimit,
+      teacherSignupCode: options.teacherSignupCode?.trim() ?? '',
     }),
   )
   const contentDir =

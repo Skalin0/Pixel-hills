@@ -15,6 +15,7 @@ function makeTestApp(authRateLimit = 1000): { app: Express; db: Sqlite } {
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit,
     trustProxy: false,
   })
@@ -81,8 +82,10 @@ describe('auth and role protection', () => {
       email: 'Amina@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
-    expect(duplicate.status).toBe(409)
+    expect(duplicate.status).toBe(400)
+    expect(duplicate.body.error).toBe('Could not create that account. Check the details and try again.')
 
     const researcher = await request(app).post('/api/auth/register').send({
       name: 'Office',
@@ -119,6 +122,7 @@ describe('auth and role protection', () => {
       email: 'ada@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     const agent = request.agent(app)
     const login = await agent.post('/api/auth/login').send({
@@ -156,6 +160,7 @@ describe('auth and role protection', () => {
       email: 'ada@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     const created = await teacher.post('/api/courses').send({
       title: 'Foundations of Chemistry',
@@ -172,6 +177,7 @@ describe('auth and role protection', () => {
       email: 'ben@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     const forbidden = await other.delete(`/api/courses/${courseId}`)
     expect(forbidden.status).toBe(403)
@@ -188,6 +194,7 @@ describe('auth and role protection', () => {
       email: 'ada@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     const created = await teacher.post('/api/courses').send({
       title: 'Motion',
@@ -230,6 +237,7 @@ describe('auth and role protection', () => {
       email: 'office@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     // Promote the account the way the seed script would: direct role update.
     db.prepare('UPDATE users SET role = ? WHERE email = ?').run('researcher', 'office@school.test')

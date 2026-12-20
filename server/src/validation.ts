@@ -11,6 +11,7 @@ export const registerSchema = z.object({
   role: z.enum(['student', 'teacher'], {
     errorMap: () => ({ message: 'Choose student or teacher.' }),
   }),
+  teacherCode: z.string().trim().max(64).optional(),
 })
 
 export const loginSchema = z.object({

@@ -15,6 +15,7 @@ function makeTestApp(): { app: Express; db: Sqlite } {
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
   })
@@ -23,7 +24,7 @@ function makeTestApp(): { app: Express; db: Sqlite } {
 
 async function register(app: Express, email: string, role: 'student' | 'teacher' | 'researcher', name: string) {
   const agent = request.agent(app)
-  const res = await agent.post('/api/auth/register').send({ name, email, password: PASSWORD, role })
+  const res = await agent.post('/api/auth/register').send({ name, email, password: PASSWORD, role, teacherCode: role === 'teacher' ? 'test-teacher-code' : undefined })
   expect(res.status).toBe(201)
   return agent
 }
@@ -105,6 +106,7 @@ describe('consent, groups, and module access', () => {
       email: 'office@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     db.prepare(`UPDATE users SET role = 'researcher' WHERE email = ?`).run('office@school.test')
 

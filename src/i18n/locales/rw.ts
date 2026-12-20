@@ -228,6 +228,7 @@ const rw: Record<MessageKey, string> = {
   'auth.role': 'Ndi...',
   'auth.student': 'Umunyeshuri',
   'auth.teacher': 'Umwarimu',
+  'auth.teacherCode': 'Kode y’umwarimu',
   'auth.create': 'Fungura konti',
 
   'survey.title': 'Ubushakashatsi',

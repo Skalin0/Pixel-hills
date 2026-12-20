@@ -227,6 +227,7 @@ const en = {
   'auth.role': 'I am a...',
   'auth.student': 'Student',
   'auth.teacher': 'Teacher',
+  'auth.teacherCode': 'Teacher code',
   'auth.create': 'Create account',
 
   'survey.title': 'Survey',

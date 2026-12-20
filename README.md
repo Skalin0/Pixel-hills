@@ -65,7 +65,7 @@ The chat panel scales up from the launch button, messages slide in from their ow
 The published site serves the built pages, the tutor function `api/tutor.ts`, and classroom accounts. Sign-up, login, courses, and enrollment are stored in the host database and always answer with JSON. A student who signs up there is not placed in the research study, so the labs stay open. Consent, tests, the survey, and exports still need the Express server and its SQLite file (see `docs/DEPLOYMENT.md`). On the published site the tutor reads `GEMINI_API_KEY` and `TUTOR_CLASS_CODE` from the host.
 
 ### Dashboard (accounts, courses, enrollment)
-- **Accounts** — sign up or log in as a **student** or **teacher**. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie.
+- **Accounts** — sign up or log in as a **student**. A **teacher** account also needs the teacher code. A **researcher** account is created by the seed script and can manage every course. Passwords are hashed with bcrypt in the database. The browser only keeps an httpOnly session cookie. A signup does not say whether an email is already registered.
 - **Students** — browse the course catalog, enroll/leave courses, and see "My Courses".
 - **Teachers** — publish courses (title, description, subject, and a list of lessons), see how many students enrolled, and delete their own courses.
 - **Starter data** — `npm run seed` creates development accounts and three courses the first time the course table is empty.

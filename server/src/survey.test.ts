@@ -16,6 +16,7 @@ function makeTestApp(): { app: Express; db: Sqlite } {
     bcryptRounds: 4,
     secureCookies: false,
     clientOrigins: ['http://localhost:5194'],
+    teacherSignupCode: 'test-teacher-code',
     authRateLimit: 1000,
     trustProxy: false,
   })
@@ -112,6 +113,7 @@ describe('post-study survey', () => {
       email: 'office@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     db.prepare(`UPDATE users SET role = 'researcher' WHERE email = ?`).run('office@school.test')
     const report = await office.get('/api/researcher/surveys')
@@ -161,6 +163,7 @@ describe('post-study survey', () => {
       email: 'ada@school.test',
       password: PASSWORD,
       role: 'teacher',
+      teacherCode: 'test-teacher-code',
     })
     expect((await teacher.get('/api/survey')).status).toBe(403)
     expect((await request(app).get('/api/survey')).status).toBe(401)

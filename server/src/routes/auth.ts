@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
 import type { Sqlite } from '../db.ts'
@@ -8,6 +9,9 @@ import { hashPassword, verifyPassword } from '../passwords.ts'
 import { clearSessionCookie, setSessionCookie, signSession } from '../session.ts'
 import { loginSchema, registerSchema } from '../validation.ts'
 
+const FAILED_LOGINS_PER_ACCOUNT = 8
+const LOGIN_WINDOW_MS = 15 * 60 * 1000
+
 interface AuthDeps {
   db: Sqlite
   jwtSecret: string
@@ -15,10 +19,23 @@ interface AuthDeps {
   dummyHash: string
   secureCookies: boolean
   authRateLimit: number
+  teacherSignupCode: string
+}
+
+function teacherCodeMatches(given: string, expected: string): boolean {
+  const left = Buffer.from(given)
+  const right = Buffer.from(expected)
+  if (left.length !== right.length) return false
+  return timingSafeEqual(left, right)
+}
+
+function accountKey(email: string): string {
+  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
 }
 
 export function authRouter(deps: AuthDeps): Router {
   const router = Router()
+  const failedLogins = new Map<string, number[]>()
   const limit = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: deps.authRateLimit,
@@ -32,6 +49,16 @@ export function authRouter(deps: AuthDeps): Router {
     limit,
     asyncHandler(async (req, res) => {
       const body = registerSchema.parse(req.body)
+      if (body.role === 'teacher') {
+        if (deps.teacherSignupCode.length < 6) {
+          res.status(403).json({ error: 'Teacher signup is closed.' })
+          return
+        }
+        if (!teacherCodeMatches(body.teacherCode ?? '', deps.teacherSignupCode)) {
+          res.status(403).json({ error: 'That teacher code is not right.' })
+          return
+        }
+      }
       const passwordHash = await hashPassword(body.password, deps.bcryptRounds)
       const created = insertUser(deps.db, {
         name: body.name,
@@ -40,7 +67,7 @@ export function authRouter(deps: AuthDeps): Router {
         role: body.role,
       })
       if (created === 'exists') {
-        res.status(409).json({ error: 'An account with that email already exists.' })
+        res.status(400).json({ error: 'Could not create that account. Check the details and try again.' })
         return
       }
       setSessionCookie(res, signSession(created.id, deps.jwtSecret), deps.secureCookies)
@@ -53,14 +80,25 @@ export function authRouter(deps: AuthDeps): Router {
     limit,
     asyncHandler(async (req, res) => {
       const body = loginSchema.parse(req.body)
+      const key = accountKey(body.email)
+      const now = Date.now()
+      const recent = (failedLogins.get(key) ?? []).filter((at) => at >= now - LOGIN_WINDOW_MS)
+      if (recent.length >= FAILED_LOGINS_PER_ACCOUNT) {
+        failedLogins.set(key, recent)
+        res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' })
+        return
+      }
       const found = findUserWithPassword(deps.db, body.email)
       // Always run a compare so an unknown email is not obviously faster.
       const passwordHash = found?.passwordHash ?? deps.dummyHash
       const matches = await verifyPassword(body.password, passwordHash)
       if (!found || !matches) {
+        recent.push(now)
+        failedLogins.set(key, recent)
         res.status(401).json({ error: 'Incorrect email or password.' })
         return
       }
+      failedLogins.delete(key)
       setSessionCookie(res, signSession(found.user.id, deps.jwtSecret), deps.secureCookies)
       res.json({ user: found.user })
     }),

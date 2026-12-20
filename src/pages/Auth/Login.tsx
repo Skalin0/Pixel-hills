@@ -18,6 +18,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<Role>('student')
+  const [teacherCode, setTeacherCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -29,7 +30,7 @@ export default function Login() {
     void (async () => {
       try {
         const result =
-          tab === 'login' ? await login(email, password) : await signup(name, email, password, role)
+          tab === 'login' ? await login(email, password) : await signup(name, email, password, role, teacherCode)
         if (result.ok) {
           navigate('/dashboard')
         } else {
@@ -109,6 +110,18 @@ export default function Login() {
                 </button>
               </div>
             </div>
+          )}
+
+          {tab === 'signup' && role === 'teacher' && (
+            <label className="auth-field">
+              <span>{t('auth.teacherCode')}</span>
+              <input
+                value={teacherCode}
+                onChange={(e) => setTeacherCode(e.target.value)}
+                autoComplete="off"
+                maxLength={64}
+              />
+            </label>
           )}
 
           {error && <p className="auth-error">{error}</p>}

@@ -4,6 +4,8 @@ import { asyncHandler, currentUser, requireAuth, requireRole, routeParam } from 
 import { deleteCourse, findCourse, insertCourse, listCourses } from '../queries.ts'
 import { courseSchema } from '../validation.ts'
 
+const COURSES_PER_TEACHER = 20
+
 export function coursesRouter(db: Sqlite, jwtSecret: string): Router {
   const router = Router()
   router.use(requireAuth(db, jwtSecret))
@@ -18,6 +20,11 @@ export function coursesRouter(db: Sqlite, jwtSecret: string): Router {
     asyncHandler(async (req, res) => {
       const body = courseSchema.parse(req.body)
       const user = currentUser(req)
+      const owned = db.prepare('SELECT COUNT(*) AS count FROM courses WHERE teacher_id = ?').get(user.id) as { count: number }
+      if (owned.count >= COURSES_PER_TEACHER) {
+        res.status(429).json({ error: 'This account already has the most courses it can publish.' })
+        return
+      }
       const course = insertCourse(db, { ...body, teacherId: user.id })
       res.status(201).json({ course })
     }),
