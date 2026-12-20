@@ -49,10 +49,41 @@ function validAddress(value: unknown): string | null {
   return address
 }
 
-/** Address used only to count attempts. Forwarding headers are ignored. */
-export function clientAddress(request: Request): string {
+const VISITOR_COOKIE = 'ph_visitor'
+const VISITOR_MAX_AGE = 24 * 60 * 60
+
+/** Address used only to count attempts. Forwarding headers are ignored. Null when the host set none. */
+export function clientAddress(request: Request): string | null {
   const runtime = request as RuntimeRequest
-  return validAddress(runtime.ip) ?? validAddress(runtime.cf?.connectingIP) ?? 'shared'
+  return validAddress(runtime.ip) ?? validAddress(runtime.cf?.connectingIP)
+}
+
+function newVisitorId(): string {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * Key used to count one visitor.
+ * A host address is preferred. When the host set none, a cookie keeps that visitor
+ * off the shared counter, so one caller cannot use up everyone else's allowance.
+ */
+export function visitorLimit(request: Request): { key: string; freshId: string | null } {
+  const address = clientAddress(request)
+  if (address) return { key: address, freshId: null }
+  const existing = readCookie(request, VISITOR_COOKIE)
+  if (existing && /^[a-f0-9]{32}$/.test(existing)) return { key: `anon:${existing}`, freshId: null }
+  const freshId = newVisitorId()
+  return { key: `anon:${freshId}`, freshId }
+}
+
+export function withVisitorCookie(headers: Headers, freshId: string | null, request: Request): Headers {
+  if (!freshId) return headers
+  const parts = [`${VISITOR_COOKIE}=${freshId}`, 'HttpOnly', 'Path=/', 'SameSite=Lax', `Max-Age=${VISITOR_MAX_AGE}`]
+  if (secureCookie(request)) parts.push('Secure')
+  headers.append('set-cookie', parts.join('; '))
+  return headers
 }
 
 export function readCookie(request: Request, name: string): string | null {

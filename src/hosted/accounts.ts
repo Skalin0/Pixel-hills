@@ -96,17 +96,15 @@ async function recordAttempt(bucket: string): Promise<void> {
   await sql('insert into auth_attempts (bucket, attempted_at) values ($1, $2)', [bucket, Date.now()])
 }
 
+async function clearAttempts(bucket: string): Promise<void> {
+  await sql('delete from auth_attempts where bucket = $1', [bucket])
+}
+
 async function consumeAttempt(bucket: string, limit: number): Promise<void> {
   if ((await attemptCount(bucket)) >= limit) {
     throw new AccountError(429, 'Too many attempts. Wait a few minutes and try again.')
   }
   await recordAttempt(bucket)
-}
-
-async function assertUnderLimit(bucket: string, limit: number): Promise<void> {
-  if ((await attemptCount(bucket)) >= limit) {
-    throw new AccountError(429, 'Too many attempts. Wait a few minutes and try again.')
-  }
 }
 
 async function assertSignupRoom(): Promise<void> {
@@ -136,10 +134,10 @@ export async function registerAccount(input: {
   password: string
   role: Exclude<Role, 'researcher'>
   teacherCode?: string
-  address: string
+  address: string | null
 }): Promise<{ user: User; token: string }> {
-  // A missing visitor address shares one bucket, and that bucket uses the same limit as a known address.
-  await consumeAttempt(`register:${input.address}`, ATTEMPTS_PER_WINDOW)
+  // Count a known visitor. A missing host address is counted by the caller under that visitor's own key.
+  if (input.address) await consumeAttempt(`register:${input.address}`, ATTEMPTS_PER_WINDOW)
   if (input.role === 'teacher') {
     const expected = readTeacherSignupCode()
     if (expected.length < 6) throw new AccountError(403, 'Teacher signup is closed.')
@@ -166,11 +164,11 @@ export async function registerAccount(input: {
 export async function loginAccount(input: {
   email: string
   password: string
-  address: string
+  address: string | null
 }): Promise<{ user: User; token: string }> {
-  await consumeAttempt(`login:${input.address}`, ATTEMPTS_PER_WINDOW)
+  if (input.address) await consumeAttempt(`login:${input.address}`, ATTEMPTS_PER_WINDOW)
   const account = accountBucket(input.email)
-  await assertUnderLimit(account, FAILED_LOGINS_PER_ACCOUNT)
+  const failures = await attemptCount(account)
   const rows = await sql<Record<string, unknown>>(
     'select id, name, email, role, password_hash from users where lower(email) = lower($1)',
     [input.email],
@@ -178,10 +176,15 @@ export async function loginAccount(input: {
   const row = rows[0]
   const stored = row && typeof row.password_hash === 'string' ? row.password_hash : await placeholderHash()
   const matches = await verifyPassword(input.password, stored)
+  // A correct password still signs the owner in. Wrong guesses stop after the limit.
   if (!row || !matches) {
+    if (failures >= FAILED_LOGINS_PER_ACCOUNT) {
+      throw new AccountError(429, 'Too many attempts. Wait a few minutes and try again.')
+    }
     await recordAttempt(account)
     throw new AccountError(401, 'Incorrect email or password.')
   }
+  await clearAttempts(account)
   const user = userFrom(row)
   const token = await startSession(user.id)
   return { user, token }

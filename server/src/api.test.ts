@@ -96,6 +96,33 @@ describe('auth and role protection', () => {
     expect(researcher.status).toBe(400)
   })
 
+  it('lets the owner sign in after repeated wrong passwords', async () => {
+    await request(app).post('/api/auth/register').send({
+      name: 'Amina',
+      email: 'amina@school.test',
+      password: PASSWORD,
+      role: 'student',
+    })
+    for (let i = 0; i < 8; i += 1) {
+      const failed = await request(app).post('/api/auth/login').send({
+        email: 'amina@school.test',
+        password: 'not-the-password',
+      })
+      expect(failed.status).toBe(401)
+    }
+    const stillWrong = await request(app).post('/api/auth/login').send({
+      email: 'amina@school.test',
+      password: 'not-the-password',
+    })
+    expect(stillWrong.status).toBe(429)
+    const owner = await request(app).post('/api/auth/login').send({
+      email: 'amina@school.test',
+      password: PASSWORD,
+    })
+    expect(owner.status).toBe(200)
+    expect(owner.body.user).toMatchObject({ email: 'amina@school.test' })
+  })
+
   it('uses one message for an unknown email and a wrong password', async () => {
     await request(app).post('/api/auth/register').send({
       name: 'Amina',

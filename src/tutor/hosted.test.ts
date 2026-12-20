@@ -95,19 +95,37 @@ describe('hosted tutor function', () => {
 
   it('does not give a new allowance to a forged forwarding header', async () => {
     const question = { message: 'Why does ice float?', page: 'chemistry', lang: 'en' }
+    let cookie = ''
     let last = 0
     for (let index = 0; index < 21; index += 1) {
+      const headers: Record<string, string> = {
+        'content-type': 'application/json',
+        'x-real-ip': `203.0.113.${index}`,
+        'x-forwarded-for': `198.51.100.${index}, 10.0.0.1`,
+      }
+      if (cookie) headers.cookie = cookie
       const request = new Request('https://lab.test/api/tutor', {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-real-ip': `203.0.113.${index}`,
-          'x-forwarded-for': `198.51.100.${index}, 10.0.0.1`,
-        },
+        headers,
         body: JSON.stringify(question),
       })
-      last = (await handler(request)).status
+      const response = await handler(request)
+      last = response.status
+      const issued = response.headers.getSetCookie().find((value) => value.startsWith('ph_visitor='))
+      if (issued) cookie = issued.split(';')[0] ?? ''
     }
+    expect(cookie.startsWith('ph_visitor=')).toBe(true)
     expect(last).toBe(429)
+
+    const other = new Request('https://lab.test/api/tutor', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-real-ip': '203.0.113.90',
+        'x-forwarded-for': '198.51.100.90, 10.0.0.1',
+      },
+      body: JSON.stringify(question),
+    })
+    expect((await handler(other)).status).not.toBe(429)
   })
 })

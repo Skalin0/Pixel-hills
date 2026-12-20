@@ -14,14 +14,15 @@ import {
   userForToken,
 } from './accounts'
 import {
-  clientAddress,
   fail,
   json,
   pathTail,
   readJson,
   sessionToken,
+  visitorLimit,
   withClearedSession,
   withSessionCookie,
+  withVisitorCookie,
 } from './http'
 
 const STUDY_MODULES = new Set(['reaction-lab', 'biology', 'physics'])
@@ -38,25 +39,29 @@ function zodMessage(err: ZodError): Response {
 
 export async function handleRegister(request: Request): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405)
+  const visitor = visitorLimit(request)
   try {
     const parsed = registerSchema.safeParse(await readJson(request))
     if (!parsed.success) return zodMessage(parsed.error)
-    const result = await registerAccount({ ...parsed.data, address: clientAddress(request) })
-    return json({ user: result.user }, 201, withSessionCookie(result.token, request))
+    const result = await registerAccount({ ...parsed.data, address: visitor.key })
+    return json({ user: result.user }, 201, withVisitorCookie(withSessionCookie(result.token, request), visitor.freshId, request))
   } catch (err) {
-    return fail(err)
+    const response = fail(err)
+    return new Response(response.body, { status: response.status, headers: withVisitorCookie(new Headers(response.headers), visitor.freshId, request) })
   }
 }
 
 export async function handleLogin(request: Request): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405)
+  const visitor = visitorLimit(request)
   try {
     const parsed = loginSchema.safeParse(await readJson(request))
     if (!parsed.success) return zodMessage(parsed.error)
-    const result = await loginAccount({ ...parsed.data, address: clientAddress(request) })
-    return json({ user: result.user }, 200, withSessionCookie(result.token, request))
+    const result = await loginAccount({ ...parsed.data, address: visitor.key })
+    return json({ user: result.user }, 200, withVisitorCookie(withSessionCookie(result.token, request), visitor.freshId, request))
   } catch (err) {
-    return fail(err)
+    const response = fail(err)
+    return new Response(response.body, { status: response.status, headers: withVisitorCookie(new Headers(response.headers), visitor.freshId, request) })
   }
 }
 

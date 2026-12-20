@@ -83,16 +83,16 @@ export function authRouter(deps: AuthDeps): Router {
       const key = accountKey(body.email)
       const now = Date.now()
       const recent = (failedLogins.get(key) ?? []).filter((at) => at >= now - LOGIN_WINDOW_MS)
-      if (recent.length >= FAILED_LOGINS_PER_ACCOUNT) {
-        failedLogins.set(key, recent)
-        res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' })
-        return
-      }
       const found = findUserWithPassword(deps.db, body.email)
       // Always run a compare so an unknown email is not obviously faster.
       const passwordHash = found?.passwordHash ?? deps.dummyHash
       const matches = await verifyPassword(body.password, passwordHash)
       if (!found || !matches) {
+        if (recent.length >= FAILED_LOGINS_PER_ACCOUNT) {
+          failedLogins.set(key, recent)
+          res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' })
+          return
+        }
         recent.push(now)
         failedLogins.set(key, recent)
         res.status(401).json({ error: 'Incorrect email or password.' })

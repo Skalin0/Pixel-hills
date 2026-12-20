@@ -46,7 +46,12 @@ function bridge(methods: Record<string, (request: Request) => Promise<Response>>
       }
       const response = await fn(new Request(url, init))
       res.statusCode = response.status
-      for (const [key, value] of response.headers) res.setHeader(key, value)
+      const cookies = response.headers.getSetCookie()
+      if (cookies.length > 0) res.setHeader('set-cookie', cookies)
+      for (const [key, value] of response.headers) {
+        if (key === 'set-cookie') continue
+        res.setHeader(key, value)
+      }
       res.end(Buffer.from(await response.arrayBuffer()))
     })().catch(() => {
       res.statusCode = 500
@@ -99,6 +104,8 @@ describe('hosted account routes on the node bridge', () => {
     expect(created.status).toBe(201)
     expect(created.headers.get('content-type')).toContain('application/json')
     expect(JSON.parse(createdText).user).toMatchObject({ email: 'bridge@school.test', role: 'student' })
-    expect(created.headers.get('set-cookie')).toContain('ph_session=')
+    const cookies = created.headers.getSetCookie()
+    expect(cookies.some((value) => value.startsWith('ph_session='))).toBe(true)
+    expect(cookies.some((value) => value.startsWith('ph_visitor='))).toBe(true)
   })
 })

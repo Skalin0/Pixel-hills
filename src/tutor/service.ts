@@ -80,6 +80,7 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
   const perMinute = options.perMinute ?? 20
   const perVisitorHourly = options.perVisitorHourly ?? 40
   const hourlyCap = options.hourlyCap ?? 240
+  const sitePerMinute = 300
   const wrongCodesHourly = options.wrongCodesHourly ?? 10
   const requests = new Counter(MINUTE)
   const visitorCalls = new Counter(HOUR)
@@ -90,7 +91,8 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
   function access(request: TutorRequest, visitor: TutorVisitor, time: number): GeminiAccess {
     if (!gemini) return 'off'
     if (visitor.trusted) return 'on'
-    if (!options.classCode) return 'off'
+    // A short class code is treated as unset, so a guessable code cannot unlock Gemini.
+    if (options.classCode.length < 6) return 'off'
     if (!request.classCode) return 'needs_code'
     if (wrongCodes.count(visitor.key, time) >= wrongCodesHourly) return 'wrong_code'
     if (codesMatch(request.classCode, options.classCode)) return 'on'
@@ -101,7 +103,9 @@ export function createTutorService(options: TutorServiceOptions): TutorService {
   return async (request, visitor) => {
     const time = now()
     if (requests.count(visitor.key, time) >= perMinute) return 'rate_limited'
+    if (requests.count('site', time) >= sitePerMinute) return 'rate_limited'
     requests.add(visitor.key, time)
+    requests.add('site', time)
 
     const allowed = access(request, visitor, time)
     let model: TutorModel | null = null

@@ -1,6 +1,5 @@
 import { asksForTestAnswer } from './guard'
 import type { FetchLike } from './lookup'
-import { lookupSubject, speakReference } from './lookup'
 import { labPassages, type Passage, type Subject } from './passages'
 import { anchorHits, guessedSubject, otherSubject } from './subjects'
 import { askSentence, contentTokens } from './text'
@@ -59,25 +58,6 @@ const OFF_SUBJECT: Record<Subject, { en: string; rw: string }> = {
   geography: {
     en: 'That does not look like a question about the geography of Rwanda. Ask about the land, a province, the climate, or the water. Which of those is it?',
     rw: 'Iki ntikigaragara n’ikibazo cya jeografi ya Rwanda. Baza ku butaka, intara, ikirere, cyangwa amazi. Ni ikihe muri ibyo?',
-  },
-}
-
-const LOOKUP_FAILED: Record<Subject, { en: string; rw: string }> = {
-  chemistry: {
-    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
-    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
-  },
-  biology: {
-    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
-    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
-  },
-  physics: {
-    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
-    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
-  },
-  geography: {
-    en: 'I could not open a reference just now, and the lab notes do not use those words. Try the idea in simpler words. What should I explain?',
-    rw: 'Sinshoboye gufungura inyandiko ubu, kandi inyandiko za laboratwari ntizikoresha ayo magambo. Gerageza amagambo yoroheje. Ni iki nakubwira?',
   },
 }
 
@@ -240,10 +220,6 @@ export async function tutorAnswer(
   lang: 'en' | 'rw',
   fetchImpl?: FetchLike,
 ): Promise<string> {
-  const local = localReply(message, page, lang)
-  if (local.kind === 'final') return local.text
-  const found = await lookupSubject(message, local.subject, lang, fetchImpl)
-  if (found && found !== 'error') return speakReference(found, lang)
-  if (found === 'error') return line(LOOKUP_FAILED[local.subject], lang)
-  return line(OFF_SUBJECT[local.subject], lang)
+  void fetchImpl
+  return tutorReply(message, page, lang)
 }

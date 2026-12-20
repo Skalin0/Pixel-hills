@@ -40,7 +40,7 @@ async function bodyOf(response: Response): Promise<Record<string, unknown>> {
 }
 
 function cookieOf(response: Response): string {
-  const set = response.headers.get('set-cookie')
+  const set = response.headers.getSetCookie().find((value) => value.startsWith('ph_session='))
   expect(set).toBeTruthy()
   const pair = set?.split(';')[0]
   expect(pair?.startsWith('ph_session=')).toBe(true)
@@ -313,14 +313,39 @@ describe('hosted accounts', () => {
       )
       expect(failed.status).toBe(401)
     }
-    const locked = await handleLogin(
+    const stillWrong = await handleLogin(
       request('/api/auth/login', {
         method: 'POST',
         ip: '203.0.113.40',
+        body: JSON.stringify({ email: student.email, password: 'not-the-password' }),
+      }),
+    )
+    expect(stillWrong.status).toBe(429)
+    const owner = await handleLogin(
+      request('/api/auth/login', {
+        method: 'POST',
+        ip: '203.0.113.41',
         body: JSON.stringify({ email: student.email, password: student.password }),
       }),
     )
-    expect(locked.status).toBe(429)
+    expect(owner.status).toBe(200)
+  })
+
+  it('does not put visitors with no host address on one shared signup count', async () => {
+    const first = await handleRegister(
+      request('/api/auth/register', { method: 'POST', body: JSON.stringify({ ...student, email: 'one@school.test' }) }),
+    )
+    expect(first.status).toBe(201)
+    const cookie = first.headers.getSetCookie().find((value) => value.startsWith('ph_visitor='))
+    expect(cookie).toBeTruthy()
+    const second = await handleRegister(
+      request('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ ...student, email: 'two@school.test' }),
+      }),
+    )
+    expect(second.status).toBe(201)
+    expect(second.headers.getSetCookie().some((value) => value.startsWith('ph_visitor='))).toBe(true)
   })
 
   it('slows repeated signups from one address', async () => {
