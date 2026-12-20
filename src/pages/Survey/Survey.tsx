@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/LanguageContext'
 import type { MessageKey } from '../../i18n/locales/en'
 import { fetchSurvey, submitSurvey, type ReadySurvey, type SurveyItem } from '../../survey/api'
+import { ProgressButton } from '../../components/motion/ProgressButton'
 import './survey.css'
 
 const SECTION_KEY: Record<SurveyItem['section'], MessageKey> = {
@@ -179,9 +180,9 @@ export default function Survey() {
         )
       })}
       {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="auth-submit" disabled={busy || !complete}>
+      <ProgressButton type="submit" className="auth-submit" busy={busy} disabled={!complete}>
         {t('survey.submit')}
-      </button>
+      </ProgressButton>
     </form>
   )
 }

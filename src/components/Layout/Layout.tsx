@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/LanguageContext'
 import type { MessageKey } from '../../i18n/locales/en'
 import Tutor from '../Tutor/Tutor'
+import { GlidePills } from '../motion/GlidePills'
 import './Layout.css'
 
 const links: Array<{ to: string; label: MessageKey; end?: boolean }> = [
@@ -96,14 +97,14 @@ export default function Layout({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-        <div className="lang-toggle" role="group" aria-label={t('lang.label')}>
+        <GlidePills className="lang-toggle" role="group" aria-label={t('lang.label')}>
           <button type="button" aria-pressed={lang === 'en'} className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>
             EN
           </button>
           <button type="button" aria-pressed={lang === 'rw'} className={lang === 'rw' ? 'on' : ''} onClick={() => setLang('rw')}>
             KIN
           </button>
-        </div>
+        </GlidePills>
         <button
           className={`nav-toggle${menuOpen ? ' open' : ''}`}
           aria-label={t('lang.menu')}

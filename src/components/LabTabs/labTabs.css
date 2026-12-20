@@ -21,7 +21,12 @@
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.12s ease;
+}
+
+.lab-tab:active {
+  transform: scale(0.96);
 }
 
 .lab-tab:hover {
@@ -97,5 +102,8 @@
   }
   .lab-tab {
     transition: none;
+  }
+  .lab-tab:active {
+    transform: none;
   }
 }

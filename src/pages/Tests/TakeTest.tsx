@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ProgressButton } from '../../components/motion/ProgressButton'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../../api/client'
 import { useI18n } from '../../i18n/LanguageContext'
@@ -226,14 +227,15 @@ export default function TakeTest() {
             {t('test.backBtn')}
           </button>
           {last ? (
-            <button
+            <ProgressButton
               type="button"
               className="auth-submit"
-              disabled={busy || answeredCount !== attempt.questions.length}
+              busy={busy}
+              disabled={answeredCount !== attempt.questions.length}
               onClick={finish}
             >
               {t('test.submit')}
-            </button>
+            </ProgressButton>
           ) : (
             <button type="button" className="auth-submit" onClick={() => setIndex((current) => current + 1)}>
               {t('test.next')}

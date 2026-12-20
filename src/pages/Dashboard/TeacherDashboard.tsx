@@ -10,6 +10,8 @@ import {
   SUBJECTS,
 } from '../../data/store'
 import { useSurface } from '../../i18n/surface'
+import { HoldButton } from '../../components/motion/HoldButton'
+import { ProgressButton } from '../../components/motion/ProgressButton'
 import { subjectColor } from './subjectColor'
 
 export default function TeacherDashboard() {
@@ -129,9 +131,9 @@ export default function TeacherDashboard() {
           {notice && <p className="form-notice">{notice}</p>}
           {error && <p className="form-error">{error}</p>}
 
-          <button type="submit" className="auth-submit" disabled={busy}>
+          <ProgressButton type="submit" className="auth-submit" busy={busy}>
             {d.publish}
-          </button>
+          </ProgressButton>
         </form>
       </section>
 
@@ -160,9 +162,14 @@ export default function TeacherDashboard() {
                     ))}
                   </ul>
                 )}
-                <button className="course-btn leave" onClick={() => remove(course)}>
+                <HoldButton
+                  className="course-btn leave"
+                  holdLabel={d.holdDelete}
+                  disabled={busy}
+                  onConfirm={() => remove(course)}
+                >
                   {d.delete}
-                </button>
+                </HoldButton>
               </article>
             ))}
           </div>

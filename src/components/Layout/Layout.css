@@ -103,6 +103,14 @@
   color: #04231d;
 }
 
+.lang-toggle.glide-track button.on {
+  background: transparent;
+}
+
+.lang-toggle button:active {
+  transform: scale(0.94);
+}
+
 .app-nav {
   display: flex;
   gap: 6px;
@@ -233,14 +241,16 @@
     border-bottom: 1px solid var(--panel-border);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
 
-    /* Collapsed by default */
+    /* Collapsed by default. The menu opens from the hamburger at the top right. */
     max-height: 0;
     padding-top: 0;
     padding-bottom: 0;
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    transition: max-height 260ms ease, opacity 200ms ease, padding 260ms ease;
+    transform-origin: calc(100% - 28px) 0;
+    transform: scale(0.96) translateY(-8px);
+    transition: max-height 260ms ease, opacity 200ms ease, padding 260ms ease, transform 220ms ease;
   }
 
   .nav-collapse.open {
@@ -250,6 +260,7 @@
     opacity: 1;
     pointer-events: auto;
     overflow-y: auto;
+    transform: none;
   }
 
   .app-nav {
@@ -273,5 +284,17 @@
   .auth-login-btn {
     text-align: center;
     flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-toggle button:active {
+    transform: none;
+  }
+
+  .nav-toggle span,
+  .nav-collapse {
+    transition: none;
+    transform: none;
   }
 }

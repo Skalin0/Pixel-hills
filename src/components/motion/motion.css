@@ -1,0 +1,159 @@
+.glide-track {
+  position: relative;
+}
+
+.glide-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: inherit;
+  background: var(--post-transition-metal);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+}
+
+.glide-pill.ready {
+  opacity: 1;
+  transition: transform 220ms ease, width 220ms ease, height 220ms ease;
+}
+
+.glide-track > button {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.glide-track > button.on,
+.glide-track > button.active {
+  background: transparent;
+}
+
+.progress-btn {
+  position: relative;
+}
+
+.progress-btn.is-busy .progress-label {
+  opacity: 0;
+}
+
+.progress-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid rgba(4, 35, 29, 0.25);
+  border-top-color: var(--bg-color);
+  border-radius: 50%;
+  animation: progress-spin 0.7s linear infinite;
+}
+
+@keyframes progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(253, 114, 114, 0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 0;
+}
+
+.hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-skeleton {
+  max-width: 920px;
+  margin: 28px auto;
+  padding: 0 24px;
+}
+
+.skel {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #1c222c 0%, #2a3340 45%, #1c222c 90%);
+  background-size: 200% 100%;
+  animation: skel-shine 1.2s ease-in-out infinite;
+}
+
+.skel-title {
+  height: 28px;
+  width: 42%;
+  margin-bottom: 12px;
+}
+
+.skel-line {
+  height: 14px;
+  width: 68%;
+  margin-bottom: 22px;
+}
+
+.skel-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.skel-card {
+  height: 160px;
+}
+
+.page-handoff {
+  animation: page-handoff 280ms ease-out;
+}
+
+@keyframes skel-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes page-handoff {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .skel-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide-pill.ready,
+  .progress-spin,
+  .skel,
+  .page-handoff {
+    animation: none;
+    transition: none;
+  }
+}

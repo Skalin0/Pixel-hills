@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/LanguageContext'
 import { Role } from '../../data/store'
+import { GlidePills } from '../../components/motion/GlidePills'
+import { ProgressButton } from '../../components/motion/ProgressButton'
 import './login.css'
 
 type Tab = 'login' | 'signup'
@@ -17,17 +19,24 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<Role>('student')
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
+    setBusy(true)
     setError(null)
     void (async () => {
-      const result =
-        tab === 'login' ? await login(email, password) : await signup(name, email, password, role)
-      if (result.ok) {
-        navigate('/dashboard')
-      } else {
-        setError(result.error ?? 'Something went wrong.')
+      try {
+        const result =
+          tab === 'login' ? await login(email, password) : await signup(name, email, password, role)
+        if (result.ok) {
+          navigate('/dashboard')
+        } else {
+          setError(result.error ?? 'Something went wrong.')
+        }
+      } finally {
+        setBusy(false)
       }
     })()
   }
@@ -35,20 +44,22 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-tabs">
+        <GlidePills className="auth-tabs">
           <button
+            type="button"
             className={tab === 'login' ? 'auth-tab active' : 'auth-tab'}
             onClick={() => { setTab('login'); setError(null) }}
           >
             {t('auth.login')}
           </button>
           <button
+            type="button"
             className={tab === 'signup' ? 'auth-tab active' : 'auth-tab'}
             onClick={() => { setTab('signup'); setError(null) }}
           >
             {t('auth.signup')}
           </button>
-        </div>
+        </GlidePills>
 
         <form onSubmit={submit} className="auth-form">
           {tab === 'signup' && (
@@ -102,9 +113,9 @@ export default function Login() {
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit" className="auth-submit">
+          <ProgressButton type="submit" className="auth-submit" busy={busy}>
             {tab === 'login' ? t('auth.login') : t('auth.create')}
-          </button>
+          </ProgressButton>
         </form>
       </div>
     </div>

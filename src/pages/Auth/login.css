@@ -39,6 +39,14 @@
   color: var(--bg-color);
 }
 
+.auth-tabs.glide-track .auth-tab.active {
+  background: transparent;
+}
+
+.auth-tab:active {
+  transform: scale(0.97);
+}
+
 .auth-form {
   display: flex;
   flex-direction: column;
@@ -123,4 +131,10 @@
   padding: 2px 6px;
   border-radius: 6px;
   color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tab:active {
+    transform: none;
+  }
 }

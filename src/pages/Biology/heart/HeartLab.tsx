@@ -78,6 +78,10 @@ export default function HeartLab() {
   const phase = squeezing ? fraction / 0.35 : (fraction - 0.35) / 0.65
   const bluePath = squeezing ? TO_LUNGS : INTO_RIGHT
   const redPath = squeezing ? TO_BODY : INTO_LEFT
+  // Full at the end of filling, nearly empty at the end of the squeeze.
+  const fill = squeezing ? 1 - phase : phase
+  const wave = elapsed
+  const ripple = reduced ? 0 : 5
   const blue = [0, 0.22, 0.44].map((offset) => along(bluePath, phase - offset)).filter((point) => point !== null)
   const red = [0, 0.22, 0.44].map((offset) => along(redPath, phase - offset)).filter((point) => point !== null)
 
@@ -120,8 +124,24 @@ export default function HeartLab() {
             />
             <ellipse cx="206" cy="252" rx="62" ry="52" fill="#1a4f86" />
             <ellipse cx="404" cy="246" rx="58" ry="48" fill="#9a2436" />
-            <path d="M148 332 C 136 430, 176 520, 258 536 C 292 470, 276 390, 236 338 C 204 304, 168 304, 148 332 Z" fill="#143e70" stroke="#8eb6f2" strokeWidth={squeezing ? 7 : 3} />
-            <path d="M312 328 C 324 438, 372 528, 418 500 C 496 454, 512 348, 462 304 C 418 270, 348 286, 312 328 Z" fill="#7a1c2c" stroke="#f0a0a8" strokeWidth={squeezing ? 11 : 6} />
+            <defs>
+              <clipPath id="heart-right-ventricle">
+                <path d="M148 332 C 136 430, 176 520, 258 536 C 292 470, 276 390, 236 338 C 204 304, 168 304, 148 332 Z" />
+              </clipPath>
+              <clipPath id="heart-left-ventricle">
+                <path d="M312 328 C 324 438, 372 528, 418 500 C 496 454, 512 348, 462 304 C 418 270, 348 286, 312 328 Z" />
+              </clipPath>
+            </defs>
+            <path d="M148 332 C 136 430, 176 520, 258 536 C 292 470, 276 390, 236 338 C 204 304, 168 304, 148 332 Z" fill="#143e70" />
+            <path d="M312 328 C 324 438, 372 528, 418 500 C 496 454, 512 348, 462 304 C 418 270, 348 286, 312 328 Z" fill="#7a1c2c" />
+            <g clipPath="url(#heart-right-ventricle)">
+              <path d={liquidPath(536 - fill * 196, 120, 310, wave, ripple)} fill="#2f78c4" />
+            </g>
+            <g clipPath="url(#heart-left-ventricle)">
+              <path d={liquidPath(528 - fill * 210, 290, 530, wave + 0.8, ripple)} fill="#c43b4e" />
+            </g>
+            <path d="M148 332 C 136 430, 176 520, 258 536 C 292 470, 276 390, 236 338 C 204 304, 168 304, 148 332 Z" fill="none" stroke="#8eb6f2" strokeWidth={squeezing ? 7 : 3} />
+            <path d="M312 328 C 324 438, 372 528, 418 500 C 496 454, 512 348, 462 304 C 418 270, 348 286, 312 328 Z" fill="none" stroke="#f0a0a8" strokeWidth={squeezing ? 11 : 6} />
             <path d="M286 312 C 304 400, 318 480, 332 540" fill="none" stroke="#f3c9cf" strokeWidth="10" strokeLinecap="round" />
             <path d="M160 300 h78" stroke="#f7f1e8" strokeWidth="4" strokeLinecap="round" />
             <path d="M352 292 h78" stroke="#f7f1e8" strokeWidth="4" strokeLinecap="round" />
@@ -214,6 +234,17 @@ const TO_BODY: Point[] = [
   { x: 420, y: 110 },
   { x: 300, y: 55 },
 ]
+
+/** A filled band whose top edge is a slow wave, clipped later to a ventricle. */
+function liquidPath(level: number, x0: number, x1: number, time: number, ripple: number): string {
+  const points: string[] = [`M ${x0} 560`]
+  for (let x = x0; x <= x1; x += 10) {
+    const y = level + Math.sin(x / 16 + time * 4) * ripple
+    points.push(`L ${x} ${y.toFixed(1)}`)
+  }
+  points.push(`L ${x1} 560 Z`)
+  return points.join(' ')
+}
 
 function along(points: Point[], t: number): Point | null {
   if (t < 0) return null

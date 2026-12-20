@@ -26,7 +26,7 @@
 - **Microscope** — 40×, 100× and 400×, with focus. Onion cells show up easily. Red blood cells need 400×. Bacteria are specks at 400× and invisible at 40×.
 - **DNA** — A pairs with T (two hydrogen bonds) and G pairs with C (three). The paired strand is built as the student types.
 - **Genetics** — one-gene Punnett squares for pea colour and height. Two heterozygous parents give three dominant phenotypes and one recessive.
-- **Heart** — both sides beat together. The right side goes to the lungs and the left side to the body. Output uses a 70 mL stroke volume. Reduced motion replaces the animation with a slider.
+- **Heart** — both sides beat together. The right side goes to the lungs and the left side to the body. Output uses a 70 mL stroke volume. The ventricle fill rises and falls with the beat. Reduced motion replaces the animation with a slider.
 - **Digestion** — starch starts in the mouth and finishes in the small intestine, protein starts in the stomach, fat is mainly broken down in the small intestine, and the large intestine takes back water.
 - **Staying well** — handwashing, safe water, malaria nets and same-day fever tests, what a vaccine does, HIV facts without everyday-contact myths, and covering a cough. The page says it is not a diagnosis.
 

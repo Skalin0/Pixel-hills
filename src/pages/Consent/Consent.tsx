@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/LanguageContext'
 import { acceptConsent, fetchConsentForm, type ConsentForm } from '../../study/api'
+import { ProgressButton } from '../../components/motion/ProgressButton'
 import './consent.css'
 
 export default function Consent() {
@@ -86,9 +87,9 @@ export default function Consent() {
         {closed && <p className="form-error">{t('consent.closed')}</p>}
         {error && <p className="form-error">{error}</p>}
         <div className="consent-actions">
-          <button type="submit" className="auth-submit" disabled={!ready || busy}>
+          <ProgressButton type="submit" className="auth-submit" busy={busy} disabled={!ready}>
             {t('consent.agree')}
-          </button>
+          </ProgressButton>
           <button type="button" className="consent-decline" onClick={decline} disabled={busy}>
             {t('consent.decline')}
           </button>

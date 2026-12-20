@@ -1,5 +1,6 @@
 import { ReactNode, Suspense, lazy } from 'react'
 import { LabEntry, LabTabs, useLabHash } from '../../components/LabTabs/LabTabs'
+import { LabSkeleton } from '../../components/LazyPage'
 import { useCopy } from '../../i18n/copy'
 import { useI18n } from '../../i18n/LanguageContext'
 import MapExplorer from './MapExplorer'
@@ -65,7 +66,7 @@ export default function Geography() {
   const c = useCopy({ en, rw })
 
   const load = (node: ReactNode) => (
-    <Suspense fallback={<p className="page-status">{c.loading}</p>}>{node}</Suspense>
+    <Suspense fallback={<LabSkeleton label={c.loading} />}>{node}</Suspense>
   )
   const labs: LabEntry[] = [
     { id: 'map-explorer', label: c.mapTab, blurb: c.mapBlurb, render: () => <MapExplorer />, bare: true },
